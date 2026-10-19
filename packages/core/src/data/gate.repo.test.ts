@@ -55,6 +55,15 @@ describe('gateApi (BRDC-DOOM-002)', () => {
     expect(pouch?.keep.gatesNear).toBeGreaterThanOrEqual(gate.rings <= 3 ? 1 : 0);
   });
 
+  it('open() names where the open gates stand, and drops a sealed one (Infinite 2026-10-19)', async () => {
+    const { gates, gate } = await withGate();
+    const before = await gates.open();
+    expect(before).toContain(gate.h3);
+    await gates.close(gate.id, T0);
+    // Two dawns can open on the same hex, so count rather than look for the hex.
+    expect(await gates.open()).toHaveLength(before.length - 1);
+  });
+
   it('a test must be taken standing on the gate; a pass seals it and tells the Doom', async () => {
     const { gates, gate } = await withGate();
     expect(await gates.attempt(gate.id, null, T0)).toEqual({ ok: false, refused: 'not-there' });

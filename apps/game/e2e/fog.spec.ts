@@ -61,3 +61,21 @@ test('a rival’s shared ground stays hidden until it has been seen', async ({ p
   await expect(page.locator('.es-player__core')).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => drawn(page, FAR), { timeout: 15_000 }).toBe(true);
 });
+
+/** Whether the map's cell source carries this hex at all — on screen or not (the map moves). */
+const inSource = (page: Page, h3: string) =>
+  page.evaluate(async (h) => {
+    const map = (globalThis as unknown as { __esMap: import('maplibre-gl').Map }).__esMap;
+    const data = (await (map.getSource('cells') as import('maplibre-gl').GeoJSONSource).getData()) as { features: { id?: unknown; properties?: { h3?: string } }[] };
+    return data.features.some((f) => f.id === h || f.properties?.h3 === h);
+  }, h3);
+
+test('an open gate is drawn wherever it stands, past the fog (Infinite 2026-10-19)', async ({ page }) => {
+  test.setTimeout(150_000);
+  await openMap(page, HERE);
+  // A gate four rings out — the hex no walk has come near.
+  await put(page, 'gates', { gates: [{ id: 'fog-gate', h3: FAR, openedAt: Date.now() }], dawn: 999, bitten: {}, outbox: [] });
+  await page.reload();
+  await expect(page.locator('.es-player__core')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(() => inSource(page, FAR), { timeout: 15_000 }).toBe(true);
+});

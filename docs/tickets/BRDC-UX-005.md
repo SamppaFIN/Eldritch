@@ -7,7 +7,7 @@
 | **Effort** | M |
 | **Riippuvuudet** | UX-001 |
 | **Lähde** | Käytettävyyskatselmus 2026-10-09 (27 ruutukaappausta 360 px, rikas valtakunta); Infinite: *"joo, tee tiketti ja jatka"* |
-| **Status** | `done` — 2026-10-09 |
+| **Status** | `done` — 2026-10-09 · More-taitto purettu 2026-10-19 (BRDC-UX-009) |
 
 ## 🔴 RED
 

@@ -10,6 +10,10 @@
  *   expires they stop being produced and the ground goes dark again by itself. No timer,
  *   no cleanup, the same read-time model as decay.
  *
+ * An open gate lifts the fog over its own hex, so it can be seen and tapped wherever it
+ * stands (Infinite 2026-10-19: *"haluan nähdä joka portaalin kartalla vaikka ei olisikaan
+ * minun mailla"*).
+ *
  * Lifted out of `MapView`, which was at its four-hundred-line ceiling for the third time
  * in a day. This is a real seam rather than a place to put spare lines: it answers one
  * question, and both halves of the answer belong to it.
@@ -39,8 +43,9 @@ export function useShownCells({ cells, owned, active, xp, now, repository = null
   useEffect(() => {
     if (!repository) return;
     let live = true;
-    void Promise.all([repository.getSighted(), repository.getRevealed()]).then(([s, r]) => {
-      if (live) setSeen(new Set([...Object.keys(s), ...Object.keys(r)]));
+    // An open gate shows wherever it stands, mine or not (Infinite 2026-10-19).
+    void Promise.all([repository.getSighted(), repository.getRevealed(), repository.gates.open()]).then(([s, r, g]) => {
+      if (live) setSeen(new Set([...Object.keys(s), ...Object.keys(r), ...g]));
     });
     return () => {
       live = false;

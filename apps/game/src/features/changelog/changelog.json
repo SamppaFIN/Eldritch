@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.11.14",
+    "date": "2026-10-19",
+    "notes": [
+      "A hex card shows every action at once. The More button is gone.",
+      "Tap a hex with an anomaly and the study starts. Tap it again when the study is done and you take what it found.",
+      "Every open gate shows on the map, wherever it stands — no longer hidden in the fog past your border."
+    ]
+  },
+  {
     "version": "0.11.13",
     "date": "2026-10-16",
     "notes": [

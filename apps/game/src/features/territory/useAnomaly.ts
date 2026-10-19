@@ -3,8 +3,12 @@
  *
  * Lifted out of `useSelection` — its own fetch, its own state, one `binding` back. Investigate, look, and choose all pay or change the pouch,
  * so each runs `afterSpend` to refresh it.
+ *
+ * The tap is the verb (Infinite 2026-10-19: *"tutkiminen aloitetaan suoraan klikkaamalla
+ * heksaa"*): selecting a hex whose anomaly sleeps starts the study, and selecting one whose
+ * study is done takes the find. A story's choices still wait on the card.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Anomaly, GameRepository, H3Index, ResourcePool } from '@es3/core';
 
 export type AnomalyRefusal = string;
@@ -65,19 +69,33 @@ export function useAnomaly(
   );
 
   const current = all.find((a) => a.h3 === selected) ?? null;
+  const onInvestigate = () => selected && repository && run(() => repository.investigateAnomaly(selected, now()));
+  const onResolve = () =>
+    selected &&
+    repository &&
+    run(async () => {
+      const r = await repository.resolveAnomaly(selected, now());
+      if (r.ok && r.reward) setFound({ h3: selected, text: current?.sign.found ?? null, gains: r.reward.pool, xp: r.reward.xp });
+      return r;
+    });
+
+  // Once per tap: a refetch after the study starts must not start it again. Closing the
+  // card forgets it, so the next tap on the same hex acts again.
+  const tapped = useRef<H3Index | null>(null);
+  useEffect(() => {
+    if (selected === null) tapped.current = null;
+    if (!current || current.afar || tapped.current === selected) return;
+    tapped.current = selected;
+    if (current.state === 'dormant') onInvestigate();
+    else if (current.state === 'ready') onResolve();
+  });
+
   return {
     current,
     found,
     refusal,
-    onInvestigate: () => selected && repository && run(() => repository.investigateAnomaly(selected, now())),
-    onResolve: () =>
-      selected &&
-      repository &&
-      run(async () => {
-        const r = await repository.resolveAnomaly(selected, now());
-        if (r.ok && r.reward) setFound({ h3: selected, text: current?.sign.found ?? null, gains: r.reward.pool, xp: r.reward.xp });
-        return r;
-      }),
+    onInvestigate,
+    onResolve,
     onChoose: (i) =>
       selected &&
       repository &&

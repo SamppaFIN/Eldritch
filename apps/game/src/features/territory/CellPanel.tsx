@@ -155,7 +155,9 @@ export function CellPanel({
   // The page is a dialog of its own: ESC there closes the page, not the card beneath it.
   useEscape(h3 !== null && !works.open, onClose);
   const [open, setOpen] = useState<ActionId | null>(null);
-  useEffect(() => setOpen(null), [h3]);
+  // A hex with an anomaly opens on it: the tap has just started the study (useAnomaly).
+  const anomalyHere = Boolean(anomaly?.current) && (cell?.ownerId === me || anomaly?.current?.afar === true);
+  useEffect(() => setOpen(anomalyHere ? 'anomaly' : null), [h3, anomalyHere]);
   // Read afresh when a card opens: a hex revealed from the ledger ("Reveal all") is not in
   // the map's copy yet, and the card offered to reveal known ground (field report 2026-09-30).
   const [known, setKnown] = useState(false);

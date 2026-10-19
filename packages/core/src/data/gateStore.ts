@@ -84,6 +84,8 @@ export interface GateApi {
   /** Open the gates the dawns since the last look drew, let the Horrors bite. */
   sync(season: SeasonClock | null, realm: string, now: number): Promise<void>;
   view(now: number): Promise<GateView | null>;
+  /** Where the open gates stand — one read, no pouch, for the map's fog (Infinite 2026-10-19). */
+  open(): Promise<H3Index[]>;
   /** Roll the Lore test at a gate you stand on. Stamina is paid now. */
   attempt(gateId: string, standing: H3Index | null, now: number, rng?: () => number): Promise<GateOutcome>;
   /** Spend a clue to reroll one die of the pending roll. */
@@ -172,6 +174,8 @@ export function gateApi(store: () => KeyValueStore, owned: (now: number) => Prom
         pending: pending ?? null,
       };
     },
+
+    open: async () => (await book()).gates.filter(isOpen).map((g) => g.h3),
 
     attempt: async (gateId, standing, now, rng = Math.random) => {
       if (!(await hasKeep(now))) return { ok: false, refused: 'no-keep' };

@@ -2,19 +2,9 @@ import { expect, test } from '@playwright/test';
 import { openMap as open } from './hearth.js';
 import type { Page } from '@playwright/test';
 
-/**
- * Three actions up front, the rest behind More (BRDC-UX-005) — and the row fills in as the
- * hex's tale and Works load, so a press can slip behind More after the first look. Open
- * More until `target` shows.
- */
-async function behindMore(row: import('@playwright/test').Locator, target: import('@playwright/test').Locator) {
-  const more = row.getByRole('button', { name: /^More · / });
-  await expect
-    .poll(async () => {
-      if (await more.isVisible().catch(() => false)) await more.click().catch(() => undefined);
-      return target.isVisible().catch(() => false);
-    }, { timeout: 15_000 })
-    .toBe(true);
+/** The row fills in as the hex's tale and Works load; wait until `target` is in it. */
+async function inRow(target: import('@playwright/test').Locator) {
+  await expect(target).toBeVisible({ timeout: 15_000 });
 }
 
 /**
@@ -66,7 +56,7 @@ test('and it can be spent on the building it is sized for', async ({ page }) => 
   // could be built here at all.
   const row = card.getByRole('group', { name: 'Actions on this hex' }).first();
   await expect(row).toBeVisible({ timeout: 10_000 });
-  await behindMore(row, card.getByRole('button', { name: 'Works', exact: true }));
+  await inRow(card.getByRole('button', { name: 'Works', exact: true }));
   await card.getByRole('button', { name: 'Works', exact: true }).click();
   await expect(card).toContainText('Monument');
   const build = card.getByRole('button', { name: 'Build', exact: true }).first();
@@ -100,7 +90,7 @@ test('a greyed action says what it is waiting for (BRDC-UI-002)', async ({ page 
   const row = card.getByRole('group', { name: 'Actions on this hex' }).first();
   await expect(row).toBeVisible({ timeout: 10_000 });
   const ward = card.getByRole('button', { name: /^Ward/ });
-  await behindMore(row, ward);
+  await inRow(ward);
   await ward.click();
   await expect(page.locator('.hud__chip[data-resource="wood"]')).toContainText('15', { timeout: 15_000 });
 
@@ -112,7 +102,7 @@ test('a greyed action says what it is waiting for (BRDC-UI-002)', async ({ page 
   const nextRow = next.getByRole('group', { name: 'Actions on this hex' }).first();
   await expect(nextRow).toBeVisible({ timeout: 10_000 });
   const greyWard = next.getByRole('button', { name: /^Ward/ });
-  await behindMore(nextRow, greyWard); // a grey press waits behind More
+  await inRow(greyWard);
   await expect(greyWard).toBeDisabled();
   // It names the shortfall in the game's own words.
   await expect(next).toContainText(/Short .*timber/);
@@ -168,7 +158,7 @@ test('Ward explains itself on ground that is already as safe as it gets', async 
   await expect(card).toBeVisible({ timeout: 15_000 });
   const row = card.getByRole('group', { name: 'Actions on this hex' }).first();
   await expect(row).toBeVisible({ timeout: 10_000 });
-  await behindMore(row, card.getByRole('button', { name: /^Ward/ })); // a grey press waits behind More
+  await inRow(card.getByRole('button', { name: /^Ward/ }));
   await expect(card).toContainText(/Already at full strength/, { timeout: 15_000 });
 });
 
@@ -227,7 +217,7 @@ test('ground says what it is for, even when you cannot build it yet', async ({ p
   await expect(card).toBeVisible({ timeout: 15_000 });
   const row = card.getByRole('group', { name: 'Actions on this hex' }).first();
   await expect(row).toBeVisible({ timeout: 10_000 });
-  await behindMore(row, card.getByRole('button', { name: 'Works', exact: true }));
+  await inRow(card.getByRole('button', { name: 'Works', exact: true }));
   await card.getByRole('button', { name: 'Works', exact: true }).click();
 
   // What belongs on this hex but is out of reach is named, with the reason.
