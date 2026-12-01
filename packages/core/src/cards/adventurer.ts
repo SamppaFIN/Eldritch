@@ -1,0 +1,163 @@
+/**
+ * The adventurer: a name, three attributes, a mind that breaks in three steps (BRDC-ADVENTURER-001,
+ * `files/SEASON4-RULES.md` §1, §4, §5).
+ *
+ * Pure. Randomness comes in as `rng`.
+ */
+import { KEEP_CARDS, MADNESS } from './content/keep.js';
+import { classOf, hasWeakness, type ClassId } from './classes.js';
+import { ATTRIBUTES, type Adventurer, type Attribute, type KeepCard } from './types.js';
+
+export const ATTR_POINTS = 6;
+export const ATTR_MIN = 1;
+export const ATTR_START_MAX = 4;
+export const ATTR_CAP = 5;
+export const MIND_BASE = 6;
+export const OVERNIGHT_MIND = 3;
+export const HORROR_FLIP = 3;
+export const INSANITY_END = 5;
+export const ITEM_CAP = 2;
+export const SKILL_CAP = 4;
+export const SPELL_CAP = 2;
+export const XP_FIRST = 10;
+export const XP_STEP = 6;
+
+/** Why a build is not allowed, or null. */
+export function buildProblem(attrs: Record<Attribute, number>): string | null {
+  const sum = ATTRIBUTES.reduce((s, a) => s + attrs[a], 0);
+  if (ATTRIBUTES.some((a) => !Number.isInteger(attrs[a]) || attrs[a] < ATTR_MIN || attrs[a] > ATTR_START_MAX)) {
+    return `Each attribute is ${ATTR_MIN}–${ATTR_START_MAX}.`;
+  }
+  if (sum !== ATTR_POINTS) return `Share exactly ${ATTR_POINTS} points (now ${sum}).`;
+  return null;
+}
+
+export const maxMind = (a: Pick<Adventurer, 'attrs' | 'cls'>): number =>
+  MIND_BASE + a.attrs.composure - (hasWeakness(a.cls, 'night-shift') ? 1 : 0);
+
+export function createAdventurer(name: string, cls: ClassId, day: string): Adventurer {
+  const def = classOf(cls);
+  const problem = buildProblem(def.attrs);
+  if (problem) throw new Error(problem);
+  const start = KEEP_CARDS.find((c) => c.id === def.start);
+  const trimmed = name.trim() || def.name;
+  const base = { cls, attrs: { ...def.attrs } };
+  return {
+    name: trimmed.slice(0, 32),
+    ...base,
+    mind: maxMind(base),
+    horror: 0,
+    insanity: 0,
+    madness: [],
+    items: start?.kind === 'item' ? [start.id] : [],
+    skills: start?.kind === 'skill' ? [start.id] : [],
+    spells: start?.kind === 'spell' ? [start.id] : [],
+    xp: 0,
+    levels: 0,
+    steps: 0,
+    restDay: day,
+    tales: 0,
+    ended: false,
+  };
+}
+
+const keepCard = (id: string): KeepCard | undefined => KEEP_CARDS.find((c) => c.id === id);
+
+/** Dice for a test before the moment's extras (skill, spell, mythos, pity, wound). */
+export function baseDice(a: Adventurer, attr: Attribute): number {
+  const fromItems = a.items.filter((id) => keepCard(id)?.attr === attr).length;
+  // Items that help against a kind of card count in the tale, where the card is known.
+  return a.attrs[attr] + 1 + fromItems;
+}
+
+export interface MindChange {
+  adventurer: Adventurer;
+  /** The mind broke at least once: a horror card went face down. */
+  broke: boolean;
+  /** Three horrors turned over: the madness card that stayed. */
+  madness?: string;
+}
+
+/** A horror card face down; three turn over together and one stays as madness. */
+export function gainHorror(a: Adventurer, rng: () => number): MindChange {
+  const horror = a.horror + 1;
+  if (horror < HORROR_FLIP) return { adventurer: { ...a, horror }, broke: true };
+  const left = MADNESS.filter((m) => !a.madness.includes(m.id));
+  const pool = left.length ? left : MADNESS;
+  const card = pool[Math.floor(rng() * pool.length)] ?? MADNESS[0]!;
+  const insanity = a.insanity + 1;
+  return {
+    adventurer: { ...a, horror: 0, insanity, madness: [...a.madness, card.id], ended: insanity >= INSANITY_END },
+    broke: true,
+    madness: card.id,
+  };
+}
+
+/**
+ * Lose mind. At zero it breaks — a horror card, and the mind comes back to half — but
+ * the walk always goes on. `allowHorror` is false once the walk has had its two.
+ */
+export function loseMind(a: Adventurer, n: number, rng: () => number, allowHorror = true): MindChange {
+  if (n <= 0 || a.ended) return { adventurer: a, broke: false };
+  const mind = a.mind - n;
+  if (mind > 0) return { adventurer: { ...a, mind }, broke: false };
+  const half = Math.ceil(maxMind(a) / 2);
+  if (!allowHorror) return { adventurer: { ...a, mind: 1 }, broke: false };
+  const changed = gainHorror({ ...a, mind: half }, rng);
+  return changed;
+}
+
+export const healMind = (a: Adventurer, n: number): Adventurer => ({ ...a, mind: Math.min(maxMind(a), a.mind + n) });
+
+/** The night's rest, once per calendar day. Horror and insanity never heal. */
+export function rest(a: Adventurer, day: string): Adventurer {
+  if (day === a.restDay) return a;
+  return { ...healMind(a, OVERNIGHT_MIND - (hasWeakness(a.cls, 'insomnia') ? 1 : 0)), restDay: day };
+}
+
+export interface Reward {
+  adventurer: Adventurer;
+  /** A kept card's id, or 'mind' for a point of mind back. */
+  gained: string;
+}
+
+/** A find, a finished act, a won tale: 40 % skill, 30 % item, 15 % spell, 15 % mind. */
+export function reward(a: Adventurer, rng: () => number): Reward {
+  const r = rng();
+  const pick = (kind: KeepCard['kind'], held: readonly string[]): string | null => {
+    const pool = KEEP_CARDS.filter((c) => c.kind === kind && (kind === 'skill' || !held.includes(c.id)));
+    return pool.length ? pool[Math.floor(rng() * pool.length)]!.id : null;
+  };
+  if (r < 0.4 && a.skills.length < SKILL_CAP) {
+    const id = pick('skill', a.skills);
+    if (id) return { adventurer: { ...a, skills: [...a.skills, id] }, gained: id };
+  }
+  if (r < 0.7 && a.items.length < ITEM_CAP) {
+    const id = pick('item', a.items);
+    if (id) return { adventurer: { ...a, items: [...a.items, id] }, gained: id };
+  }
+  if (r < 0.85 && a.spells.length < SPELL_CAP) {
+    const id = pick('spell', a.spells);
+    if (id) return { adventurer: { ...a, spells: [...a.spells, id] }, gained: id };
+  }
+  return { adventurer: healMind(a, 1), gained: 'mind' };
+}
+
+export const xpForNext = (a: Pick<Adventurer, 'levels'>): number => XP_FIRST + XP_STEP * a.levels;
+
+/** Spend experience: each level raises the lowest attribute under the cap. */
+export function levelUp(a: Adventurer): Adventurer {
+  let next = a;
+  while (next.xp >= xpForNext(next)) {
+    const open = ATTRIBUTES.filter((k) => next.attrs[k] < ATTR_CAP);
+    if (!open.length) return next;
+    const lowest = open.reduce((lo, k) => (next.attrs[k] < next.attrs[lo] ? k : lo), open[0]!);
+    next = {
+      ...next,
+      xp: next.xp - xpForNext(next),
+      levels: next.levels + 1,
+      attrs: { ...next.attrs, [lowest]: next.attrs[lowest] + 1 },
+    };
+  }
+  return next;
+}

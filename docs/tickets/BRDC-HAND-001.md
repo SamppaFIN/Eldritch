@@ -7,7 +7,7 @@
 | **Effort** | M |
 | **Riippuvuudet** | RULESET-001 |
 | **Lähde** | `BRDC-S4-000` · issuet #7, #8, #9 |
-| **Status** | `todo` |
+| **Status** | `in-progress` — moottori 2026-12-01: `packages/core/src/cards/` (`tale.ts`, `adventurer.ts`, `pace.ts`), 45 testiä; esikatselu `?s4` |
 
 ## 🔴 RED
 

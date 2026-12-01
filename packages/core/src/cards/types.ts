@@ -1,0 +1,159 @@
+/**
+ * Season 4's card game, the types (BRDC-HAND-001, `files/SEASON4-RULES.md`).
+ *
+ * One walk is one tale. Cards are data, never functions — the same rule `MythosEffect`
+ * follows — so the content in `content/` can be read, tested and later shared as JSON.
+ */
+
+export type Attribute = 'courage' | 'attention' | 'composure';
+export const ATTRIBUTES: readonly Attribute[] = ['courage', 'attention', 'composure'];
+export const ATTRIBUTE_NAME: Readonly<Record<Attribute, string>> = {
+  courage: 'Courage',
+  attention: 'Attention',
+  composure: 'Composure',
+};
+
+/** Where on Earth the walk is (BRDC-ROUTESEED-001): it weights the deck, never replaces it. */
+export type ToneZone = 'arctic' | 'northern' | 'temperate' | 'tropical' | 'southern';
+export type Zone = ToneZone | 'any';
+
+export type TaleEncounterKind = 'scene' | 'monster' | 'horror' | 'find' | 'gate';
+
+export interface TaleOption {
+  attr: Attribute;
+  label: string;
+}
+
+export interface EncounterCard {
+  id: string;
+  kind: TaleEncounterKind;
+  zone: Zone;
+  title: string;
+  text: string;
+  /** The card's own test first; any others need one more success (SEASON4-RULES §3). A find has none. */
+  options: readonly TaleOption[];
+  /** Successes the first option needs before the season's ramp. */
+  diff: 1 | 2;
+  pass: string;
+  fail: string;
+  footnote?: string;
+  /** A real, sourced fact, shown on the result side (`docs/backlog/cards-lore.md`). */
+  truth?: string;
+}
+
+export interface PreludeCard {
+  id: string;
+  zone: ToneZone;
+  title: string;
+  text: string;
+  footnote?: string;
+  truth?: string;
+}
+
+/** Cards the adventurer keeps between walks. */
+export type KeepKind = 'item' | 'skill' | 'spell';
+export interface KeepCard {
+  id: string;
+  kind: KeepKind;
+  title: string;
+  text: string;
+  /** Items: the attribute their die goes to… */
+  attr?: Attribute;
+  /** …or the kind of card it helps against, whatever the attribute (a spell: one die more there). */
+  vs?: TaleEncounterKind;
+  truth?: string;
+}
+
+export interface MadnessCard {
+  id: string;
+  title: string;
+  text: string;
+  goal: string;
+}
+
+export interface EpilogueCard {
+  id: string;
+  /** Shown when at least one act was completed. */
+  won: boolean;
+  title: string;
+  text: string;
+}
+
+import type { ClassId } from './classes.js';
+
+export interface Adventurer {
+  name: string;
+  cls: ClassId;
+  attrs: Record<Attribute, number>;
+  mind: number;
+  /** Face-down horror cards; three turn over together. */
+  horror: number;
+  insanity: number;
+  madness: string[];
+  /** Permanent extra dice, from items. */
+  items: string[];
+  /** One-shot +1 die each. */
+  skills: string[];
+  /** +2 dice, once per walk, the price revealed when cast. */
+  spells: string[];
+  xp: number;
+  levels: number;
+  /** Steps banked for mythos cards (BRDC-STEPCOIN-001). */
+  steps: number;
+  /** The local calendar day the night's rest was last taken, `YYYY-MM-DD`. */
+  restDay: string;
+  tales: number;
+  /** Insanity reached its end: the story goes to the Chronicles. */
+  ended: boolean;
+}
+
+export type PendingPhase = 'choose' | 'rolled' | 'result';
+
+export interface PendingEncounter {
+  cardId: string;
+  phase: PendingPhase;
+  /** Difficulty of the card's own option this time (the ramp may raise it). */
+  diff: number;
+  optionIndex?: number;
+  faces?: number[];
+  need?: number;
+  successes?: number;
+  pass?: boolean;
+  /** Whether this result came from pressing on (*Deeper?*). */
+  pressed?: boolean;
+  message?: string;
+  /** What arrived with the result: a kept card id, or the follower's news. */
+  gained?: string;
+  /** The Librarian may cross-reference this failed roll. */
+  canAbility?: boolean;
+  events: string[];
+}
+
+export interface TaleState {
+  id: string;
+  cls: ClassId;
+  /** The class's once-a-walk ability has been used. */
+  abilityUsed: boolean;
+  /** The Night Watchman's first blow has been turned. */
+  wardUsed: boolean;
+  seed: string;
+  zone: ToneZone;
+  fast: boolean;
+  startedAt: number;
+  startDistanceM: number;
+  prelude: string;
+  shadow: number;
+  agendas: number;
+  clues: number;
+  actsDone: number;
+  encounters: number;
+  streak: number;
+  follower: boolean;
+  wounds: Partial<Record<Attribute, number>>;
+  spellUsed: boolean;
+  horrorThisTale: number;
+  lastAt: number;
+  lastDistanceM: number;
+  seen: string[];
+  current: PendingEncounter | null;
+}

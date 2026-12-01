@@ -1,0 +1,90 @@
+/**
+ * Season 4's card game on the phone: what is saved, and the preview switch (BRDC-FAST-001).
+ *
+ * The preview is behind a flag until the season opens on the Worker with `ruleset: 'cards'`
+ * (BRDC-RULESET-001): `?s4` turns it on for this device, `?s4=off` turns it off. Everyone
+ * else keeps Season 3 exactly as it is.
+ */
+import { load, remove, saveNow } from '@es3/core';
+import type { Adventurer, TaleState } from '@es3/core';
+
+const FLAG = 'preview-s4';
+const ADVENTURER = 'tale-adventurer';
+const CURRENT = 'tale-current';
+
+/** Read `?s4` once, remember it, and answer whether the preview is on. */
+export function previewOn(search: string = typeof location === 'undefined' ? '' : location.search): boolean {
+  const q = new URLSearchParams(search);
+  if (q.has('s4')) {
+    if (q.get('s4') === 'off') remove(FLAG);
+    else saveNow(FLAG, true);
+  }
+  return load<boolean>(FLAG, false);
+}
+
+export interface SavedTale {
+  tale: TaleState | null;
+  /** Metres walked since the game started counting, across runs. */
+  walkedM: number;
+  /** The trail's own run distance last seen, to turn it into a delta. */
+  prevDistanceM: number;
+  /** The tale's own clock: walking time summed fix to fix, never going back. */
+  clockMs: number;
+  /** The last fix time seen, to turn it into a delta. */
+  prevAt: number;
+}
+
+/** A preview adventurer from before the six callings has no class: start again. */
+export const loadAdventurer = (): Adventurer | null => {
+  const a = load<Adventurer | null>(ADVENTURER, null);
+  return a && a.cls ? a : null;
+};
+export const saveAdventurer = (a: Adventurer | null): void => {
+  if (a) saveNow(ADVENTURER, a);
+  else remove(ADVENTURER);
+};
+export function loadTale(distanceM: number, at: number): SavedTale {
+  const s = load<Partial<SavedTale>>(CURRENT, {});
+  return { tale: s.tale ?? null, walkedM: s.walkedM ?? 0, prevDistanceM: s.prevDistanceM ?? distanceM, clockMs: s.clockMs ?? 0, prevAt: s.prevAt ?? at };
+}
+export const saveTale = (s: SavedTale): void => void saveNow(CURRENT, s);
+
+/** The local calendar day, for the night's rest. */
+export function localDay(t: number): string {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** A new run starts its distance at zero; count that as walked, not as a step back. */
+export const walkedDelta = (prev: number, now: number): number => (now >= prev ? now - prev : now);
+
+/** A fix earlier than the last one (a new run, a route played back) adds no time. */
+export const clockDelta = (prev: number, at: number): number => Math.max(0, at - prev);
+
+let audio: AudioContext | null = null;
+
+/** Call from a tap: phones only let sound start after one. */
+export function unlockAudio(): void {
+  const C = typeof window === 'undefined' ? undefined : window.AudioContext;
+  if (!C) return;
+  audio ??= new C();
+  if (audio.state === 'suspended') void audio.resume();
+}
+
+/** A card has arrived: a short buzz and two soft notes (432 and 648 Hz, a fifth). */
+export function cue(sound: boolean, vibration: boolean): void {
+  if (vibration && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate([60, 40, 60]);
+  if (!sound || !audio) return;
+  const t0 = audio.currentTime;
+  for (const [f, at] of [[432, 0], [648, 0.12]] as const) {
+    const osc = audio.createOscillator();
+    const g = audio.createGain();
+    osc.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0 + at);
+    g.gain.exponentialRampToValueAtTime(0.12, t0 + at + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.6);
+    osc.connect(g).connect(audio.destination);
+    osc.start(t0 + at);
+    osc.stop(t0 + at + 0.65);
+  }
+}

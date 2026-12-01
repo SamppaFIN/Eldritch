@@ -56,6 +56,7 @@ import { useSharedWorld } from '../features/territory/useSharedWorld.js';
 import { keepIfSame } from '../features/map/keepIfSame.js';
 import { nextLoaded } from '../features/map/viewportHysteresis.js';
 import { SeasonGate } from '../features/season/SeasonGate.js';
+import { TaleLayer, previewOn } from '../features/tale/index.js';
 import './mapview.css';
 
 export interface MapViewProps {
@@ -69,6 +70,7 @@ export function MapView({ onLeave }: MapViewProps) {
   const [places, setPlaces] = useState<RevealedPlace[]>([]);
   const [settings, onSettingsChange] = useSettings();
   const [nation] = useNation();
+  const [taleOn] = useState(previewOn); // Season 4 preview, `?s4` (BRDC-FAST-001)
 
   // A lit screen + near-silent loop is the only way a backgrounded page keeps getting fixes.
   const keepAlive = useKeepAlive();
@@ -248,7 +250,7 @@ export function MapView({ onLeave }: MapViewProps) {
       <ClaimBurst claim={territory.lastClaim} />
       <MomentFx moments={moments} />
       <AdventureOverlays
-        isRoute={isRoute}
+        isRoute={isRoute || taleOn /* Season 4 preview: Season 3's moments wait (BRDC-RULESET-001) */}
         discovery={discovery}
         owned={territory.owned}
         onOpenCell={inspect.onCellTap}
@@ -347,6 +349,7 @@ export function MapView({ onLeave }: MapViewProps) {
       {/* Spelled out, not imported: only a literal lets the build drop the panel (BRDC-SIM-002). */}
       {import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? <PlaybackDev playback={playback} walked={trail.points} /> : null}
       <PouchGain collected={latestGain(latestGain(collected, discovery.revealGain), aside.landsGain)} settings={settings} />
+      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} sound={settings.sound} vibration={settings.vibration} /> : null}
 
       <SettingsMenu
         settings={settings}

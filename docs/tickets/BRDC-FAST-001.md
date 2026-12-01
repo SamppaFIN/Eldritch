@@ -7,7 +7,7 @@
 | **Effort** | L |
 | **Riippuvuudet** | HAND-001, ADVENTURER-001, ROUTESEED-001, STEPCOIN-001 |
 | **Lähde** | issue #7 (tupla #10) · Infinite 2026-12-01: fast mode on oletus |
-| **Status** | `todo` |
+| **Status** | `in-progress` — esikatselu 2026-12-01 `?s4`-lipun takana (`features/tale/`): tahdistus, värinä + 432/648 Hz merkkiääni, e2e 360 px. Reittimuisti ja asetus *rauhallinen tahti* puuttuvat |
 
 ## 🔴 RED
 

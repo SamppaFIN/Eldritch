@@ -653,6 +653,10 @@ Järjestys: RULESET-001 → HAND-001 → ADVENTURER-001 → ROUTESEED-001 → ST
 FAST-001 → ANCHOR-001 → WINTER-001. LORE-001 kirjoitetaan datana heti; ART-009:n teema
 rinnalla, kytkentä HAND-001:n jälkeen. Numerot tiketeissä ovat oletuksia.
 
+**Tila 2026-12-01:** pelattava esikatselu `?s4`-lipun takana (oletuksena pois, `?s4=off`
+sulkee). Moottori `packages/core/src/cards/`, kuusi kutsumusta ja 124 korttia; HAND-001,
+ADVENTURER-001, FAST-001 ja LORE-001 `in-progress`.
+
 | Tiketti | Mitä | Effort | Riippuu |
 |---|---|---|---|
 | [BRDC-S4-000](BRDC-S4-000.md) | ✅ Päätökset: uusi sääntösetti, 4X tauolle, fast mode oletus | — | — |

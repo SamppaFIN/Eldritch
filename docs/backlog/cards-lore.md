@@ -67,6 +67,22 @@ It is *patient*, which is worse.
 | **Number 1882** | A ticket stub that is warm, sentient and desperate to be called. | Recurring item and running joke |
 | **The Clerk Beyond the Lights** | The season's Ancient One. Not a monster: *the counter itself.* | The Reckoning |
 
+### The six callings
+
+Every walker is someone the town already half-knows. Four of them are the people the old
+season's investigators left behind; two are new. Each calling takes one of the four
+board-game roles (seeker, explorer, guardian, mystic, survivor, rogue) under its own name
+and lore. Rules: `packages/core/src/cards/classes.ts`.
+
+| Calling | Role | Courage / Attention / Composure | Why they walk |
+|---|---|---|---|
+| **The Librarian** | seeker | 1 / 4 / 1 | Learned from Agnes Lowe that the terrible thing is always in the footnote. A book is always overdue somewhere. |
+| **The Surveyor** | explorer | 2 / 3 / 1 | Carries Tobias Wren's measurements of a lake that grows a metre every spring, and his doubts. |
+| **The Dockworker** | guardian | 4 / 1 / 1 | Was on Mara Quill's barge when a crate answered back. Kept the crowbar. Has not slept properly since. |
+| **The Medium** | mystic | 1 / 2 / 3 | Sat at Elias Dunmore's table the night the fake séance rapped back. The other side remembers them. |
+| **The Night Watchman** | survivor | 2 / 2 / 2 | Walked the factory yards until the mills closed, and kept walking them. Something has to. |
+| **The Smuggler** | rogue | 3 / 2 / 1 | Moved things across Pyhäjärvi that did not want to be moved. The Department of Northern Lights has a file. |
+
 ### The season in five chapters
 
 The chapters follow the Doom track; the Mythos headline of the dawn announces each turn.
@@ -87,6 +103,9 @@ The chapters follow the Doom track; the Mythos headline of the dawn announces ea
 ---
 
 ## First batch
+
+> **The card bank now lives in code** (`packages/core/src/cards/content/`, 124 cards,
+> 2026-12-01). This section keeps the first drafts; when the two differ, the code wins.
 
 Tone zones from `BRDC-ROUTESEED-001`: arctic, northern, temperate, tropical, southern.
 Attributes: **Courage**, **Attention**, **Composure**. The first option tests the card's

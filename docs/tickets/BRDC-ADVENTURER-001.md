@@ -7,7 +7,7 @@
 | **Effort** | M–L |
 | **Riippuvuudet** | HAND-001 |
 | **Lähde** | issue #8 (tupla #11) |
-| **Status** | `todo` |
+| **Status** | `in-progress` — kuusi kutsumusta 2026-12-01 (`cards/classes.ts`), luonti esikatselussa (`TaleCreate.tsx`) |
 
 ## 🔴 RED
 
@@ -17,9 +17,20 @@ tilalle, eikä kerätty siirry seuraavaan päivään.
 
 ## 🟢 GREEN
 
-- [ ] Hahmoluonti ennen ensimmäistä kävelyä: nimi ja 6 pistettä kolmeen ominaisuuteen,
-      **rohkeus**, **tarkkaavaisuus** ja **vakaus**, kukin 1–4 (oletukset)
-- [ ] Noppia = ominaisuus + 1, `investigator.ts`:n moottorilla (asteikko alkaa ykkösestä).
+- [x] Hahmoluonti ennen ensimmäistä kävelyä: nimi ja **kutsumus** (Infinite 2026-12-01:
+      *"6 eri hahmoluokkaa"*). Kutsumus korvaa vapaan pistejaon: kukin on laillinen 6 pisteen
+      jako kolmeen ominaisuuteen, **rohkeus**, **tarkkaavaisuus** ja **vakaus**, kukin 1–4.
+      Jokaisella kyky, heikkous ja aloituskortti (Arkham-sarjan roolit omin nimin):
+
+      | Kutsumus | Rohk/Tark/Vak | Kyky | Heikkous | Aloittaa |
+      |---|---|---|---|---|
+      | Kirjastonhoitaja | 1/4/1 | *Cross-Reference*: kerran kävelyllä epäonnistuneet tarkkaavaisuusnopat uudelleen | *Overdue*: Varjo alkaa 1:stä | Palautettu kirja |
+      | Maanmittari | 2/3/1 | *Pace Count*: seuraaja jää 150 m:ssä (230) | *Measured Twice*: Akti 1 vaatii +1 johtolangan | Teodoliitti |
+      | Satamatyöläinen | 4/1/1 | *Fair Day's Work*: +1 noppa olentoja vastaan | *Night Shift*: Mieli −1 | Sorkkarauta |
+      | Meedio | 1/2/3 | *Second Sitting*: loitsut eivät ota hintaa | *Something Answered*: kauhukortit +1 menestys | Loitsu *Table-Rap* |
+      | Yövartija | 2/2/2 | *Seen Worse*: kävelyn ensimmäinen isku menee ohi | *Day Sleeper*: lepo +2 (3) | Vartijan lyhty |
+      | Salakuljettaja | 3/2/1 | *Deep Pockets*: syvemmälle meno ei maksa Mieltä | *Known to Management*: Varjon kynnys −1 | Väärennetty lippu |
+- [x] Noppia = ominaisuus + 1, `investigator.ts`:n moottorilla (asteikko alkaa ykkösestä).
       Kohtauksen ensimmäinen valinta testaa kortin omaa ominaisuutta, muut ovat yhden
       menestyksen vaikeampia (pelitesti: muuten 4/1/1-hahmo jyräsi)
 - [ ] Mieli (sanity) = 6 + Vakaus. Nollassa: kauhukortti kuvapuoli alas, Mieli puoleen, kävely
@@ -30,7 +41,7 @@ tilalle, eikä kerätty siirry seuraavaan päivään.
 - [ ] Päivästä toiseen: esineet, taidot ja loitsut säilyvät. Mieli palautuu yön yli +3,
       kauhu ja insanity eivät. XP-hinta 10, 16, 22… per ominaisuuspiste, katto 5
 - [ ] HUD näyttää sanityn ja insanityn omina mittareinaan, numerona ja tekstinä, ei pelkkänä värinä
-- [ ] Vitest: pisteiden jako, nopat, sanity → insanity, yön palautus
+- [x] Vitest: pisteiden jako, kutsumukset, nopat, sanity → insanity, yön palautus
 - [ ] e2e: luonti ennen ensimmäistä peliä; reppu säilyy päivän vaihtuessa kellon kelauksella
 - [ ] `pnpm test && pnpm typecheck && pnpm lint:lines`
 
