@@ -7,7 +7,7 @@
 | **Effort** | M–L |
 | **Riippuvuudet** | teema: — · kytkentä peliin: HAND-001 |
 | **Lähde** | Infinite 2026-12-01: korttiteema Claude Designilla, hienot ääniefektit, viivoja ja matemaattisia kaavoja; tekniikat Infinite-portfoliosta |
-| **Status** | `todo` |
+| **Status** | `in-progress` — teema Claude Designissa 2026-12-01 (*Kävelijän tarinat — korttiteema*, https://claude.ai/artifact/LQtxTxh5Nuh6sqEFXVMFt6), odottaa Infiniten hyväksyntää |
 
 ## 🔴 RED
 
@@ -21,7 +21,9 @@ tavaramerkittyjä nimiä.
       loitsu, myytos, hulluus): kehys, otsikko, lore-teksti, hinta askelina ja testirivi
 - [ ] Grafiikka koodista: viivat ja kuviot generoidaan kaavoista (Metatronin kuutio,
       ruusukäyrät, Lissajous-käyrät, kultainen spiraali) stroke-SVG:nä, `claude.md` §12:n mukaisesti
-- [ ] Värit vain `tokens.css`:stä (§13). Uudet korttivärit lisätään tokeneiksi OKLCH:na
+- [ ] Värit vain `tokens.css`:stä (§13). Uudet korttivärit lisätään tokeneiksi OKLCH:na.
+      Ehdotus kankaalla: `--card-spell: oklch(0.78 0.12 300)`, `--card-horror: oklch(0.66 0.17 318)`,
+      `--card-madness: oklch(0.74 0.17 350)`. Kaikki lajivärit ovat mitattuna ≥ 4,9:1 kortin pinnalla
 - [ ] Äänet syntetisoidaan `AudioContext`illa: kortin nosto, käännös, testin onnistuminen ja
       epäonnistuminen sekä sanity-isku. Ei äänitiedostoja; mykistys asetuksista
       (`BRDC-S4-000` kohta 7)
