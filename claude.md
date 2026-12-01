@@ -58,8 +58,8 @@ v2's most concrete failure was 112 markdown files with no source of truth.
   "projekti": "Eldritch Sanctuary v3",
   "kuvaus": "Kävele oikeassa maailmassa: heksa, jolle astut, on sinun — ja sen voi viedä muilta.",
   "tila": "toteutus",
-  "vaihe": "3 — Season 3 The Long Tide, julkaistu v0.10.0 2026-10-11 (docs/tickets/README.md)",
-  "edellinen_vaihe": "2.8 — Ominaisuuskierros lokakuu 2026 (v0.9.0, valmis 2026-10-06)",
+  "vaihe": "4 — Season 4: uusi sääntösetti (korttipeli), tiketit 2026-12-01, haara season-4 (docs/tickets/BRDC-S4-000.md)",
+  "edellinen_vaihe": "3 — Season 3 The Long Tide, julkaistu v0.10.0 2026-10-11, tagi season-3-final",
   "juurihakemisto": "c:/Projects/Klitoritari-FinalFantasy",
   "kohdelaite": "Samsung S23 Ultra (mobile-first), desktop simulaatiotilassa",
   "jakelu": "Vaiheet 0–3: standalone GitHub Pages. Vaihe 4: allekirjoitettu APK.",
@@ -211,6 +211,8 @@ Se on tämän säännön koko olemassaolon syy.
    Parked, with no mechanic to land in: TTS, themes, and all audio except the claim's
    two-note `AudioContext` chime and buzz on a taken cell, switchable off.
    v2's failure was shipping the content *as* the system. Do not do that.
+   Amended 2026-12-01 (`BRDC-S4-000`): card sound effects are unparked, same shape as the
+   chime — synthesized `AudioContext`, no audio files, switchable off (`BRDC-ART-009`).
 7. **Run `pnpm test && pnpm typecheck` before declaring any task done.** No exceptions.
 8. Ask before adding a dependency.
 9. **No API keys, no secrets, no external accounts yet.** Phases 0–4 run entirely offline
@@ -275,6 +277,13 @@ files/              MASTERPLAN, EXTRACTION, PROMPTS — strategy documents
 three spell schools, the Doom track and gates, the Reckoning, Legacy and heirlooms. Twenty
 tickets (`SEASON-002…008`, `PROG-001…008`, `DOOM-001…004`, `COUNSEL-001`) are all built
 before Season 2 opens as v0.7.0. Factions are parked; season length is decided later.
+
+**Season 4 (added 2026-12-01).** A new ruleset: a light, solo Lovecraftian card game on top of
+the territory game, where one walk is one session (`BRDC-S4-000`). The 4X layer — works,
+research, wonders, mana and rites, citizens — is **paused, not deleted**: its code and saves
+stay, the season's `ruleset` decides what shows (`BRDC-RULESET-001`), and the Season 3 game is
+tagged `season-3-final`. Fast mode is the default. Own mythology only: no "Arkham Horror" name,
+no Fantasy Flight / Asmodee art, card text or characters.
 
 **Renumbered 2026-08-31, on Infinite's direction.** Supabase is no longer Phase 3: it
 shrinks to subscription-model data and chat persistence, and moves behind the APK.

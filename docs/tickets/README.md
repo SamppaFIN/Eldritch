@@ -642,6 +642,31 @@ paikat tarkistettava paikan päällä.
 | [BRDC-CHIMNEY-001](BRDC-CHIMNEY-001.md) | Finlaysonin piiput merkkitulina | S–M | LANDMARK-001, BUILD-013 |
 | [BRDC-PAGES-001](BRDC-PAGES-001.md) | Kirjan sivut | M | PROG-007, DOOM-003 |
 
+## Season 4: uusi sääntösetti, korttipeli (2026-12-01) → haara `season-4`
+
+Issuet #2–#12 ja Infiniten linjaus 2026-12-01: kevyt, yksin pelattava Lovecraft-korttipeli,
+jossa yksi kävely on istunto. **4X on tauolla, ei poistettu**: rakennukset, tutkimus ja ihmeet
+piilotetaan, koodi ja tallennukset säilyvät, ja Season 3 -peli on tagissa `season-3-final`.
+Fast mode on oletus. Päätökset ja issueiden kartta: [BRDC-S4-000](BRDC-S4-000.md).
+
+Järjestys: RULESET-001 → HAND-001 → ADVENTURER-001 → ROUTESEED-001 → STEPCOIN-001 →
+FAST-001 → ANCHOR-001 → WINTER-001. LORE-001 kirjoitetaan datana heti; ART-009:n teema
+rinnalla, kytkentä HAND-001:n jälkeen. Numerot tiketeissä ovat oletuksia.
+
+| Tiketti | Mitä | Effort | Riippuu |
+|---|---|---|---|
+| [BRDC-S4-000](BRDC-S4-000.md) | ✅ Päätökset: uusi sääntösetti, 4X tauolle, fast mode oletus | — | — |
+| [BRDC-RULESET-001](BRDC-RULESET-001.md) | Sääntösetti on kauden kenttä: 4X tauolle, koodi säilyy | M | SEASON-002, ONBOARD-005 |
+| [BRDC-HAND-001](BRDC-HAND-001.md) | Korttipelin runko: kortti, pakka ja reppu | M | RULESET-001 |
+| [BRDC-ADVENTURER-001](BRDC-ADVENTURER-001.md) | Seikkailijan luonti, mieli ja päivästä toiseen kulkeva reppu (#8) | M–L | HAND-001 |
+| [BRDC-ROUTESEED-001](BRDC-ROUTESEED-001.md) | GPS-reitti siemenenä: sisältö mihin tahansa paikkaan (#2) | M | HAND-001 |
+| [BRDC-STEPCOIN-001](BRDC-STEPCOIN-001.md) | Askeleet valuuttana myytoskorteille (#3) | S–M | HAND-001, ADVENTURER-001 |
+| [BRDC-FAST-001](BRDC-FAST-001.md) | Fast mode: yksi kävely on kokonainen istunto (#7) | L | HAND-001, ADVENTURER-001, ROUTESEED-001, STEPCOIN-001 |
+| [BRDC-ANCHOR-001](BRDC-ANCHOR-001.md) | Vanhat ankkurit kiinteinä kohtauksina (#5) | S–M | FAST-001, LORE-001 |
+| [BRDC-WINTER-001](BRDC-WINTER-001.md) | Talvi kauden päälle: lumimyrsky, revontulet, jäätyneet portit (#4) | M | FAST-001, MOON-001, DOOM-002 |
+| [BRDC-LORE-001](BRDC-LORE-001.md) | Lore-pankki: kortit, joilla on tarina (#9) | M | — / HAND-001 |
+| [BRDC-ART-009](BRDC-ART-009.md) | Korttiteema ja äänet: oma ilme kaavoista | M–L | — / HAND-001 |
+
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`
 
 Infinite: *"joo, tee tiketti ja jatka.. sitten sen jälkeen tehdään graafinen päivitys"*.
