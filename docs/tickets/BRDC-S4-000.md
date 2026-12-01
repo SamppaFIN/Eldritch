@@ -39,7 +39,14 @@ yhdessä paikassa.
 8. **Korttiteema haetaan Claude Designilla** (`BRDC-ART-009`). Grafiikka piirretään
    kaavoista koodina; tekniikat Infinite-portfoliosta (`SamppaFIN/Infinite`).
 
+9. **Sääntösetti on yhdessä paikassa:** [`files/SEASON4-RULES.md`](../../files/SEASON4-RULES.md),
+   pelitestattu 2026-12-01 simulaattorilla `files/playtest/season4_sim.py`. Tikettien luvut
+   tulevat sieltä. Pohjana on kaikkien neljän Arkham-sarjan pelin korttityypit, lainattuna
+   rooleina, ei niminä (Infinite 2026-12-01).
+
 ## Avoimet (Infinite päättää)
+
+- **Sääntösetin hyväksyntä** (`SEASON4-RULES.md` on ehdotus v0.1).
 
 - Kauden nimi. Työnimi *Revontulien kutsu* (#4, #6).
 - Pidetäänkö kartta kauden vaihtuessa (Season 2 → 3 pidettiin) vai pyyhitäänkö. Valitaan

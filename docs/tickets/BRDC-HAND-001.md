@@ -18,12 +18,15 @@ kortilla on lore, ei pelkkä mekaaninen rivi.
 
 ## 🟢 GREEN
 
-- [ ] `Card`: `kind: 'scene' | 'item' | 'skill' | 'spell' | 'mythos' | 'madness'`, `id`, `name`,
+- [ ] Säännöt: [`files/SEASON4-RULES.md`](../../files/SEASON4-RULES.md) §2–§5 (pelitestattu 2026-12-01)
+- [ ] `Card`: `kind: 'prelude' | 'scene' | 'item' | 'skill' | 'spell' | 'mythos' | 'horror' | 'madness' | 'epilogue'`, `id`, `name`,
       `lore: { origin, text }`, `cost?` (askelina, STEPCOIN-001), `effect` dataa eikä funktio
       (sama periaate kuin `MythosEffect`), `sanity?`, `insanity?`
 - [ ] Kohtauskortti noudattaa olemassa olevaa rakennetta (#7): kuvaus → 2–3 valintaa →
       noppatesti `investigator.ts`:n nopilla → seuraus läpäisystä tai hylkäyksestä. Ei uutta noppakoodia
-- [ ] Reppu: esineet, taidot ja loitsut, raja 8 (oletus, Infinite säätää)
+- [ ] Tarinan radat: Varjo (kynnys 6, sitten 7, 8…) ja Akti (johtolankoja 2, 3, 4, 4…);
+      *Syvemmälle?*-painallus; armo kahden epäonnistumisen jälkeen (+1 noppa)
+- [ ] Reppu: esineet (2), taidot (4) ja loitsut (2); loitsun hinta paljastuu lausuttaessa
 - [ ] Nosto on deterministinen: hash(kauden siemen, päivä, h3, järjestysnumero). Ei
       `Math.random()`ia (`encounter.ts`:n sääntö 1)
 - [ ] Vitest: sama siemen → sama kortti; valinta ja nopat → oikea seuraus; reppu ei ylitä rajaa

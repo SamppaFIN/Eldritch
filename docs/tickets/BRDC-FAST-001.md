@@ -17,9 +17,14 @@ kävely tuottaa vähintään 3 kohtaamista, 30 minuutin vähintään 8.
 
 ## 🟢 GREEN
 
-- [ ] Tahdistus: uusi kohtaus, kun edellisestä on kulunut vähintään 3 min **ja** kävelty
-      vähintään 150 m (oletukset). 12 min → 4, 30 min → 10 myös 3 km/h vauhdilla.
-      Paikallaan seisominen ei tuota kohtauksia
+- [ ] Tahdistus (pelitestattu, [`SEASON4-RULES.md`](../../files/SEASON4-RULES.md) §3 ja §8):
+      esinäytös alussa; ensimmäinen kohtaus 1 min ja 50 m jälkeen; sitten kun on kulunut
+      ≥ 2¾ min **ja** kävelty ≥ 130 m; loppukortti aina, ilman testiä. Simuloitu: 12 min →
+      4,9 korttia (min 3), 30 min → 10,6 (alle 8 vain 0,01 %:ssa). Paikallaan seisominen ei
+      tuota kohtauksia
+- [ ] Asetus *rauhallinen tahti*: matkaraja 80 m alle 2,8 km/h kävelijöille
+- [ ] Turvallisuus: kortti odottaa ilman aikarajaa, saapumisesta värinä ja ääni; enintään
+      45 sanaa ja yksi napautus; mikään ei vaadi juoksemista eikä ruudun katsomista liikkeessä
 - [ ] Kohtaus on kuvaus, valinta ja seuraus (`BRDC-HAND-001`), luettavissa alle 30 sekunnissa,
       yksi kerrallaan reunakorttina (`BRDC-UX-002`)
 - [ ] Askelvaluutta kuluu nopeammin: myytoskortin hinta × 1,5 fast modessa (oletus)

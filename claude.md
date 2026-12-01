@@ -676,6 +676,7 @@ Nothing else may run an install script.
 | `docs/tickets/` | **The implementation plan.** One BRDC ticket per feature, RED → GREEN | fi |
 | `docs/backlog/` | v2 content. Fills finished mechanics from Phase 3 on, never a feature | en |
 | `files/MASTERPLAN.md` | Strategy and locked decisions | fi |
+| `files/SEASON4-RULES.md` | Season 4 card-game ruleset, playtested (`files/playtest/`) | fi |
 | `files/EXTRACTION.md` | What comes across from v2 and what does not | fi |
 | `files/PROMPTS.md` | Per-phase prompts | fi |
 | `ANALYSIS.md` | v2's measured state. A citation source, not a plan | fi |

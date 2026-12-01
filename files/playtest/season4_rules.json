@@ -1,0 +1,1 @@
+{"dice_base": 1, "item_cap": 2, "mythos_cost": 500, "pace_min": 2.75, "pace_m": 130, "scene_diff2_p": 0.4, "shadow_threshold": 6, "shadow_escalate": 1, "xp_per_attr": 10, "xp_escalate": 6, "ramp": 0.45, "horror_mode": true, "overnight_heal": 3, "clean_acts": 4, "epilogue": true, "alt_harder": true, "pity_after": 2}

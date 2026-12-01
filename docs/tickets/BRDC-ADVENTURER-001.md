@@ -19,13 +19,16 @@ tilalle, eikä kerätty siirry seuraavaan päivään.
 
 - [ ] Hahmoluonti ennen ensimmäistä kävelyä: nimi ja 6 pistettä kolmeen ominaisuuteen,
       **rohkeus**, **tarkkaavaisuus** ja **vakaus**, kukin 1–4 (oletukset)
-- [ ] Ominaisuus antaa noppia samalla kaavalla kuin `investigator.ts` (2 + arvo). Kohtauksen
-      valinta kertoo, mitä ominaisuutta se testaa
-- [ ] Sanity 0–10 laskee kohtauksista. Kun se putoaa nollaan: insanity +1, seikkailija saa
-      hulluuskortin (pysyvä haitta, HAND-001 `madness`) ja sanity palautuu puoleen.
-      Insanity 5 päättää seikkailijan tarinan Chroniclesiin (oletukset)
-- [ ] Päivästä toiseen: esineet, taidot ja loitsut säilyvät. Sanity palautuu yön yli +2,
-      insanity ei koskaan (oletukset)
+- [ ] Noppia = ominaisuus + 1, `investigator.ts`:n moottorilla (asteikko alkaa ykkösestä).
+      Kohtauksen ensimmäinen valinta testaa kortin omaa ominaisuutta, muut ovat yhden
+      menestyksen vaikeampia (pelitesti: muuten 4/1/1-hahmo jyräsi)
+- [ ] Mieli (sanity) = 6 + Vakaus. Nollassa: kauhukortti kuvapuoli alas, Mieli puoleen, kävely
+      jatkuu. Enintään 2 kauhukorttia per kävely. **Kolme kauhukorttia kääntyy:** insanity +1
+      ja yksi jää hulluuskortiksi (salainen tavoite tai pysyvä outous). Insanity 5 päättää
+      tarinan Chroniclesiin; uusi seikkailija perii yhden esineen
+      ([`SEASON4-RULES.md`](../../files/SEASON4-RULES.md) §4)
+- [ ] Päivästä toiseen: esineet, taidot ja loitsut säilyvät. Mieli palautuu yön yli +3,
+      kauhu ja insanity eivät. XP-hinta 10, 16, 22… per ominaisuuspiste, katto 5
 - [ ] HUD näyttää sanityn ja insanityn omina mittareinaan, numerona ja tekstinä, ei pelkkänä värinä
 - [ ] Vitest: pisteiden jako, nopat, sanity → insanity, yön palautus
 - [ ] e2e: luonti ennen ensimmäistä peliä; reppu säilyy päivän vaihtuessa kellon kelauksella

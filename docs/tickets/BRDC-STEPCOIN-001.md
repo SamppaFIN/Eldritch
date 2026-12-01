@@ -19,7 +19,9 @@ laskee hitaammin; klaanissa bossin voima skaalautuu pelaajamäärällä.
 
 - [ ] Askeleet = hyväksytty GPS-matka ÷ askelpituus 0,75 m (oletus). Vain `claude.md` §15:n
       suodattimen läpäisseet pisteet kerryttävät, joten väärennetty reitti ei tuota askelia
-- [ ] Askelkukkaro kertyy kävellessä ja kuluu myytoskortin ostoon tai aktivointiin (`Card.cost`)
+- [ ] Askelkukkaro kertyy kävellessä ja kuluu myytoskortin ostoon tai aktivointiin (`Card.cost`).
+      Hinta 500 askelta, fast modessa 750: +2 noppaa testiin, Varjo +1. Pelitesti: 1,3 korttia
+      per 12 min kävely ([`SEASON4-RULES.md`](../../files/SEASON4-RULES.md) §3)
 - [ ] Yksin pelaavan sanity-menetys kerrotaan 0,75:llä (oletus)
 - [ ] Klaanissa Reckoningin Muinainen skaalautuu jo pelaajamäärällä (`bossMaxHp`, 900 per
       valtakunta). Tarkistetaan, että `cards`-säännöt käyttävät samaa kaavaa, ei uutta
