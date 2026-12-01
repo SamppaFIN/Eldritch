@@ -7,10 +7,12 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  acceptRoll, addSteps, beginTale, cellAt, choose, createAdventurer, crossReference, dismiss, drawEncounter, encounterDue, endTale,
-  pressOn, rerollWithClue, rest, toneZone,
+  acceptRoll, addSteps, anchorDue, anchorWithin, beginTale, cellAt, choose, createAdventurer, crossReference, dismiss, drawEncounter,
+  encounterDue, endTale, pressOn, rerollWithClue, rest, routeKey, terrainAt, toneZone,
 } from '@es3/core';
-import type { Adventurer, ClassId, Ending, Extras, LatLng, TaleState } from '@es3/core';
+import type { Adventurer, ClassId, Ending, Extras, LatLng, TaleState, Where } from '@es3/core';
+import { seasonOnce } from '../../data/season.js';
+import { taleAnchorSites } from './anchorSites.js';
 import { clockDelta, cue, loadAdventurer, loadTale, localDay, saveAdventurer, saveTale, unlockAudio, walkedDelta, type SavedTale } from './taleStore.js';
 
 /** Until the Worker opens Season 4 with its own seed (BRDC-RULESET-001). */
@@ -51,26 +53,48 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false }
   });
   const [saved, setSaved] = useState<SavedTale>(() => loadTale(distanceM, at));
   const [ending, setEnding] = useState<Ending | null>(null);
-  const ref = useRef({ adventurer, saved });
-  ref.current = { adventurer, saved };
+  // The season's Doom ramps the hard cards (SEASON4-RULES §7); 0 until the Worker answers.
+  const [doom, setDoom] = useState(0);
+  const ref = useRef({ adventurer, saved, doom });
+  ref.current = { adventurer, saved, doom };
+
+  useEffect(() => {
+    let live = true;
+    void seasonOnce().then((s) => {
+      if (live && s?.phase === 'open') setDoom(s.doom);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => saveAdventurer(adventurer), [adventurer]);
   useEffect(() => saveTale(saved), [saved]);
 
   // Every accepted metre is a step for the purse, and the pace decides when a card is due.
   useEffect(() => {
-    const { adventurer: a, saved: s } = ref.current;
+    const { adventurer: a, saved: s, doom: d } = ref.current;
     const delta = walkedDelta(s.prevDistanceM, distanceM);
     if (s.prevDistanceM === distanceM && s.prevAt === at) return;
     const walkedM = s.walkedM + delta;
     const clockMs = s.clockMs + clockDelta(s.prevAt, at);
     let next = a && delta > 0 ? addSteps(a, delta) : a;
     let tale = s.tale;
-    if (next && !next.ended && tale && !tale.current && point && encounterDue(tale, clockMs, walkedM, calm)) {
-      const step = drawEncounter(tale, next, cellAt(point), clockMs, walkedM, 0, Math.random);
-      tale = step.tale;
-      next = step.adventurer;
-      cue(sound, vibration);
+    if (next && !next.ended && tale && !tale.current && point) {
+      // A fixed place within reach deals its own card, early; otherwise the deck, at its pace.
+      const day = localDay(at);
+      const cell = cellAt(point);
+      const site = anchorWithin(next, day, point, taleAnchorSites());
+      const where: Where | null =
+        site && anchorDue(tale, clockMs, walkedM) ? { anchor: { site, day } }
+        : encounterDue(tale, clockMs, walkedM, calm) ? { terrain: terrainAt(cell).kind }
+        : null;
+      if (where) {
+        const step = drawEncounter(tale, next, routeKey(day, cell), clockMs, walkedM, d, Math.random, where);
+        tale = step.tale;
+        next = step.adventurer;
+        cue(sound, vibration);
+      }
     }
     setSaved({ tale, walkedM, prevDistanceM: distanceM, clockMs, prevAt: at });
     if (next !== a) setAdventurer(next);

@@ -58,6 +58,7 @@ export function createAdventurer(name: string, cls: ClassId, day: string): Adven
     restDay: day,
     tales: 0,
     ended: false,
+    anchors: {},
   };
 }
 

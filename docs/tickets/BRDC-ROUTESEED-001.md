@@ -7,7 +7,7 @@
 | **Effort** | M |
 | **Riippuvuudet** | HAND-001 |
 | **Lähde** | issue #2 |
-| **Status** | `todo` |
+| **Status** | `in-progress` — `routeKey` ja maastopainotus 2026-12-01 (`cards/route.ts`, `content/terrain.ts`) |
 
 ## 🔴 RED
 
@@ -17,13 +17,15 @@ siemen, ja ympäristö, kohtaamiset ja myytoskorttien sävy tulevat sijainnista.
 
 ## 🟢 GREEN
 
-- [ ] `routeSeed(seasonSeed, day, cells)` johdetaan reitin kävellyistä res 9 -soluista.
-      Sama reitti samana päivänä antaa saman siemenen kaikille pelaajille
-- [ ] Sävy sijainnista ilman verkkoa: leveyspiirin vyöhyke (arktinen, pohjoinen, lauhkea,
+- [x] `routeKey(day, h3)`: päivä ja res 9 -solu (n. 170 m), kauden siemen ja kortin
+      järjestysnumero mukaan nostossa. Sama reitti samana päivänä antaa samat kortit kaikille,
+      uusi päivä uudet, eikä GPS:n heilunta vaihda korttia
+- [x] Sävy sijainnista ilman verkkoa: leveyspiirin vyöhyke (arktinen, pohjoinen, lauhkea,
       trooppinen, eteläinen) ja heksan maasto, jos se tunnetaan (`TerrainKind`), muuten
-      `plain`. Sävy painottaa pakkaa, ei vaihda sitä
-- [ ] Ei uutta verkkokutsua eikä avainta (`claude.md` §6 sääntö 9)
-- [ ] Vitest: Härmälä (61,5 N), Anchorage (61,2 N, eri pituuspiiri) ja Alice Springs
+      `plain`. Sävy painottaa pakkaa, ei vaihda sitä: maastoon kuuluva kortti ×3 saman lajin
+      sisällä (`CARD_TERRAIN`), järvellä kuoro, kaupungissa lomakkeet
+- [x] Ei uutta verkkokutsua eikä avainta (`claude.md` §6 sääntö 9)
+- [x] Vitest: Härmälä (61,5 N), Anchorage (61,2 N, eri pituuspiiri) ja Alice Springs
       (23,7 S) tuottavat odotetun sävyn; sama syöte → sama tulos
 - [ ] `pnpm test && pnpm typecheck && pnpm lint:lines`
 

@@ -37,7 +37,8 @@ export interface SavedTale {
 /** A preview adventurer from before the six callings has no class: start again. */
 export const loadAdventurer = (): Adventurer | null => {
   const a = load<Adventurer | null>(ADVENTURER, null);
-  return a && a.cls ? a : null;
+  // A walker made before the anchors (v0.12.0) has none visited yet.
+  return a && a.cls ? { ...a, anchors: a.anchors ?? {} } : null;
 };
 export const saveAdventurer = (a: Adventurer | null): void => {
   if (a) saveNow(ADVENTURER, a);

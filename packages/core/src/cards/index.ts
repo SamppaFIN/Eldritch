@@ -8,3 +8,6 @@ export * from './tale.js';
 export { ENCOUNTERS, FINDS, GATES, HORRORS, MONSTERS } from './content/encounters.js';
 export { SCENES } from './content/scenes.js';
 export { EPILOGUES, KEEP_CARDS, MADNESS, PRELUDES } from './content/keep.js';
+export * from './anchors.js';
+export { ANCHOR_CARDS, ANCHOR_SITES, anchorCard } from './content/anchors.js';
+export * from './route.js';

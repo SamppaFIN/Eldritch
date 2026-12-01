@@ -39,6 +39,8 @@ export interface EncounterCard {
   footnote?: string;
   /** A real, sourced fact, shown on the result side (`docs/backlog/cards-lore.md`). */
   truth?: string;
+  /** A find that mends instead of rewarding: Mind back, or one horror card returned (BRDC-ANCHOR-001). */
+  boon?: { mind?: number; horror?: number };
 }
 
 export interface PreludeCard {
@@ -105,6 +107,8 @@ export interface Adventurer {
   tales: number;
   /** Insanity reached its end: the story goes to the Chronicles. */
   ended: boolean;
+  /** Anchor site → the local day its card was last drawn: once a day each (BRDC-ANCHOR-001). */
+  anchors: Record<string, string>;
 }
 
 export type PendingPhase = 'choose' | 'rolled' | 'result';

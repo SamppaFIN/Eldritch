@@ -8,10 +8,13 @@
 import { rollTest, type Roll } from '../rules/investigator.js';
 import { baseDice, gainHorror, healMind, levelUp, loseMind, reward } from './adventurer.js';
 import { hasAbility, hasWeakness, type ClassId } from './classes.js';
+import { anchorCard } from './content/anchors.js';
 import { ENCOUNTERS } from './content/encounters.js';
+import { CARD_TERRAIN, TERRAIN_WEIGHT } from './content/terrain.js';
 import { EPILOGUES, KEEP_CARDS, PRELUDES } from './content/keep.js';
 import { OUTWALK_M, OUTWALK_M_SURVEYOR, hardShare, mythosCost, stepsFor } from './pace.js';
 import { seeded, weighted } from './rng.js';
+import type { TerrainKind } from '../types/domain.js';
 import type { Adventurer, EncounterCard, TaleEncounterKind, EpilogueCard, TaleState, ToneZone } from './types.js';
 
 export const MIX: Readonly<Record<TaleEncounterKind, number>> = { scene: 55, monster: 18, horror: 12, find: 10, gate: 5 };
@@ -24,7 +27,8 @@ export const SPELL_PRICE = 1 / 3;
 
 export const actNeed = (actsDone: number): number => ACT_NEEDS[Math.min(actsDone, ACT_NEEDS.length - 1)]!;
 export const shadowThreshold = (agendas: number): number => SHADOW_FIRST + agendas;
-export const taleCard = (id: string): EncounterCard | undefined => ENCOUNTERS.find((c) => c.id === id);
+export const taleCard = (id: string): EncounterCard | undefined =>
+  ENCOUNTERS.find((c) => c.id === id) ?? (id.startsWith('anchor-') ? anchorCard(id.slice(7)) : undefined);
 /** A kept card's name for the news line. */
 export const gainedName = (id: string): string => (id === 'mind' ? '+1 Mind' : KEEP_CARDS.find((k) => k.id === id)?.title ?? id);
 
@@ -101,13 +105,45 @@ function actsCheck(s: Step, rng: () => number, events: string[]): Step {
 }
 
 /** The next card, drawn from the season, the day and where you stand (`key`). */
-export function drawEncounter(t: TaleState, a: Adventurer, key: string, now: number, distanceM: number, doom: number, rng: () => number): Step {
-  const r = seeded(`${t.seed}:${key}:${t.encounters}`);
+/** A fixed place within reach, and the local day it is drawn on (BRDC-ANCHOR-001). */
+export interface AnchorVisit {
+  site: string;
+  day: string;
+}
+
+/** Where the card is drawn: the ground underfoot weights the deck, a fixed place replaces it. */
+export interface Where {
+  terrain?: TerrainKind;
+  anchor?: AnchorVisit;
+}
+
+function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefined): EncounterCard {
   const kind = weighted(MIX, r());
   const ofKind = ENCOUNTERS.filter((c) => c.kind === kind && (c.zone === t.zone || c.zone === 'any'));
   const fresh = ofKind.filter((c) => !t.seen.includes(c.id));
   const pool = fresh.length ? fresh : ofKind.length ? ofKind : ENCOUNTERS.filter((c) => c.kind === kind);
-  const card = pool[Math.floor(r() * pool.length)]!;
+  const weights = Object.fromEntries(pool.map((c, i) => [i, terrain && CARD_TERRAIN[c.id]?.includes(terrain) ? TERRAIN_WEIGHT : 1]));
+  return pool[Number(weighted(weights, r()))]!;
+}
+
+/** A shrine mends: horror cards return first, whatever is left over comes back as Mind. */
+function mend(a: Adventurer, boon: NonNullable<EncounterCard['boon']>, events: string[]): Adventurer {
+  const back = Math.min(a.horror, boon.horror ?? 0);
+  const mended = healMind({ ...a, horror: a.horror - back }, (boon.mind ?? 0) + (boon.horror ?? 0) - back);
+  const mind = mended.mind - a.mind;
+  if (back) events.push(`${back} horror card${back === 1 ? '' : 's'} returned.`);
+  events.push(mind ? `Mind +${mind}.` : back ? 'Your Mind was already whole.' : 'Your Mind was already whole. Rest anyway.');
+  return mended;
+}
+
+export function drawEncounter(
+  t: TaleState, a0: Adventurer, key: string, now: number, distanceM: number, doom: number, rng: () => number, where: Where = {},
+): Step {
+  const r = seeded(`${t.seed}:${key}:${t.encounters}`);
+  const { anchor, terrain } = where;
+  const fixed = anchor ? anchorCard(anchor.site) : undefined;
+  const card = fixed ?? fromDeck(t, r, terrain);
+  const a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
   const ramp = (hardShare(doom) - hardShare(0)) / (1 - hardShare(0));
   const ramped = card.diff === 1 && card.kind !== 'find' && r() < ramp ? 2 : card.diff;
   const diff = ramped + (card.kind === 'horror' && hasWeakness(t.cls, 'something-answered') ? 1 : 0);
@@ -129,6 +165,10 @@ export function drawEncounter(t: TaleState, a: Adventurer, key: string, now: num
     }
   }
   s = shadowCheck(s, rng, events);
+  if (card.kind === 'find' && card.boon) {
+    const mended = mend(s.adventurer, card.boon, events);
+    return { adventurer: mended, tale: { ...s.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, events } } };
+  }
   if (card.kind === 'find') {
     const got = reward(s.adventurer, rng);
     s = { adventurer: got.adventurer, tale: s.tale };

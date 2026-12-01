@@ -5,6 +5,7 @@ export type Opt = readonly [Attribute, string];
 export interface Extra {
   footnote?: string;
   truth?: string;
+  boon?: NonNullable<EncounterCard['boon']>;
 }
 
 export function card(

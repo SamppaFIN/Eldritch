@@ -21,6 +21,24 @@ function gpxNorth(n: number): string {
   return `<?xml version="1.0"?><gpx version="1.1" creator="test"><trk><trkseg>${body}</trkseg></trk></gpx>`;
 }
 
+/**
+ * A visit: 54 m east to `to`, then two slow laps 15 m around it — the way a walker lingers
+ * at a place. Fixes 10 s apart.
+ */
+function gpxVisit(to: { lat: number; lng: number }): string {
+  const t0 = Date.UTC(2026, 11, 1, 9);
+  const mLat = 1 / 111_320, mLng = 1 / (111_320 * Math.cos((to.lat * Math.PI) / 180));
+  const approach = Array.from({ length: 6 }, (_, i) => ({ lat: to.lat, lng: to.lng + (i - 6) * 9 * mLng }));
+  const laps = Array.from({ length: 17 }, (_, i) => {
+    const a = Math.PI + (i * Math.PI) / 4;
+    return { lat: to.lat + 15 * Math.sin(a) * mLat, lng: to.lng + 15 * Math.cos(a) * mLng };
+  });
+  const body = [...approach, ...laps]
+    .map((p, i) => `<trkpt lat="${p.lat}" lon="${p.lng}"><time>${new Date(t0 + i * 10_000).toISOString()}</time></trkpt>`)
+    .join('');
+  return `<?xml version="1.0"?><gpx version="1.1" creator="test"><trk><trkseg>${body}</trkseg></trk></gpx>`;
+}
+
 const shot = (page: Page, name: string) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : Promise.resolve());
 
 test('Season 4 preview: a story begins, a card arrives on the walk, the tale ends', async ({ page }) => {
@@ -62,6 +80,30 @@ test('Season 4 preview: a story begins, a card arrives on the walk, the tale end
   await page.locator('.tale-sheet[data-kind="epilogue"]').getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('button', { name: 'Begin a tale' })).toBeVisible();
   await shot(page, 'tale-bar');
+});
+
+test('a landmark deals its own card: the healing shrine mends (BRDC-ANCHOR-001)', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
+  await openMap(page, HERE);
+  await page.getByRole('button', { name: 'Season 4: begin a story' }).click();
+  await page.getByRole('radio', { name: /The Medium/ }).click();
+  await page.getByRole('button', { name: 'Begin your story' }).click();
+  await page.getByRole('button', { name: 'Begin a tale' }).click();
+  await page.getByRole('button', { name: 'Start walking' }).click();
+
+  // Walk to the shrine and linger: once a minute and 50 m have passed, the place's own card
+  // comes before the deck's. ×10, not ×60: playback flushes the trail once a real second,
+  // and at ×60 that is a whole minute of walking per flush.
+  const shrine = { lat: 61.47295360880876, lng: 23.726675342590156 };
+  await playRoute(page, { text: gpxVisit(shrine), name: 'shrine.gpx' }, 10);
+  const card = page.locator('.tale-sheet[data-landmark]');
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card.getByRole('heading', { name: 'The Healing Shrine' })).toBeVisible();
+  await expect(card.getByText('Landmark · Find')).toBeVisible();
+  await shot(page, 'tale-landmark');
+  await page.getByRole('button', { name: 'Walk on' }).click();
+  await expect(card).toHaveCount(0);
 });
 
 test('without the flag, Season 3 is untouched', async ({ page }) => {

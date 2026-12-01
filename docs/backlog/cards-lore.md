@@ -293,6 +293,12 @@ past the Statue of the Boy and do not say anything to it. Out loud.*
 
 ### Anchors (deeper stories)
 
+> **In code since 2026-12-01:** `packages/core/src/cards/content/anchors.ts`, 19 cards, one
+> for every fixed place on the map: the 15 sites of the Fuming Lake and the airfield, the
+> fishing village and the three chimneys. Each is the *next chapter* of the deck card set
+> in the same place (the deck's Boy counts; at the statue, he asks you what to do). The two
+> shrines mend instead of testing: the sauna gives Mind back, the bench returns a horror card.
+
 **The Statue of the Boy** — He holds the propeller a little higher this winter. If you
 listen, he is counting under his breath, and he is very close to his own number.
 
@@ -327,9 +333,23 @@ morning your ticket says a slightly higher number. Tuulikki calls that *progress
 | Tammerkoski 18 m drop, power for industry | [Tammerkoski, Wikipedia](https://en.wikipedia.org/wiki/Tammerkoski) |
 | Pyynikki: tallest longitudinal esker, 160 m asl, 80 m above Pyhäjärvi | [Pyynikki Esker, Wikipedia](https://en.wikipedia.org/wiki/Pyynikinharju) |
 | Lovecraft died 1937 | [Techdirt: The Confusing Case of Lovecraft's Copyrights](https://www.techdirt.com/2011/07/14/confusing-case-lovecrafts-copyrights/) |
+| Fresh snow is 90–95 % trapped air; snow insulates the ground | [NSIDC: Why snow matters](https://nsidc.org/learn/parts-cryosphere/snow/why-snow-matters) |
+| Fastest CMEs reach Earth in 15–18 hours, slower ones in several days | [NOAA SWPC: Coronal mass ejections](https://www.spaceweather.gov/phenomena/coronal-mass-ejections) |
+| Ice fishing free under everyone's rights, except rapids and streams important for migratory fish | [vesi.fi: Fishing and everyone's rights](https://www.vesi.fi/en/water-topics/fishing-and-everyones-rights/) |
+| Everyone's rights: walk, ski, stay almost anywhere in nature without harm | [luontoon.fi: Everyman's rights](https://www.luontoon.fi/en/articles/everymans-rights) |
+| Tampella = Tampereen Pellava- ja Rautateollisuus, 1861 merger of a linen mill and a foundry; built locomotives | [Tampella, Wikipedia](https://en.wikipedia.org/wiki/Tampella) |
+| About 3.3 million saunas in Finland | [finland.fi](https://finland.fi/?fact=16806) |
+| Finnish sauna culture on UNESCO's intangible heritage list, 2020 | [UNESCO](https://ich.unesco.org/en/RL/sauna-culture-01596) |
+| Water is densest near 4 °C; the bottom of a frozen lake stays near it | [Britannica: When is water the most dense?](https://www.britannica.com/question/When-is-water-the-most-dense) |
+| Sound: about 1,480 m/s in water, 343 m/s in air | [OpenStax University Physics 17.2](https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound) |
+| Aircraft VHF airband 118–137 MHz | [Airband, Wikipedia](https://en.wikipedia.org/wiki/Airband) |
+| A windsock points downwind | [Windsock, Wikipedia](https://en.wikipedia.org/wiki/Windsock) |
+| Runway number = magnetic heading ÷ 10 | [Runway, Wikipedia](https://en.wikipedia.org/wiki/Runway) |
+| Bridges ice before roads: they lose heat from above and below | [UW–Madison SSEC: Why do bridges ice before the road?](https://wxguys.ssec.wisc.edu/?p=124) |
 | Solfeggio frequencies: 1970s, Puleo, no evidence for health claims | [Science Feedback, 2022](https://science.feedback.org/review/no-evidence-support-claim-solfeggio-frequencies-remove-toxins-from-body/) |
 
 **Still to source before shipping** (general knowledge, not yet checked against a citation):
 aurora colours and heights (557.7 nm, 100–250 km); polar night; southern lights mechanism;
 the 1859 storm reaching the tropics; geomagnetic storms moving the oval south; the golden
-angle in sunflowers; "The Colour Out of Space" published 1927; EU life + 70 → public domain 2008.
+angle in sunflowers; "The Colour Out of Space" published 1927; EU life + 70 → public domain 2008;
+*löyly* as the word for sauna steam; *lentokone* = flying machine (lentää + kone).

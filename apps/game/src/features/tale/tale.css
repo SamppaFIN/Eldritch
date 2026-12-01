@@ -62,6 +62,8 @@
 .tale-sheet[data-kind='prelude'],
 .tale-sheet[data-kind='epilogue'] { border-color: var(--sacred-gold); }
 .tale-sheet[data-kind='gate'] { border-color: var(--awareness-green); }
+/* A landmark card: the old places keep their own story (BRDC-ANCHOR-001). */
+.tale-sheet[data-landmark] { border-width: 2px; border-style: double; border-color: var(--sacred-gold); }
 
 @media (min-width: 720px) {
   .tale-sheet { left: auto; width: 26rem; right: var(--space-4); }

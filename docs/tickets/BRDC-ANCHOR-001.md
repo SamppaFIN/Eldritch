@@ -7,7 +7,7 @@
 | **Effort** | S–M |
 | **Riippuvuudet** | FAST-001, LORE-001 |
 | **Lähde** | issue #5 |
-| **Status** | `todo` |
+| **Status** | `in-progress` — 19 ankkurikorttia 2026-12-01 (`cards/anchors.ts`, `content/anchors.ts`), esikatselussa `?s4` |
 
 ## 🔴 RED
 
@@ -19,13 +19,18 @@ alle. Ne, joiden ainoa toiminto on 4X:ää, katoaisivat `cards`-säännöillä k
 
 - [ ] Ankkurit pysyvät kiinteinä pisteinä kaikille: `anchorQuestSites(null)` ja
       `anchorCityStates(null)` ennallaan
-- [ ] Ankkurin säteellä (40 m, oletus) fast moden seuraava kohtaus on ankkurin oma kortti eikä
-      reittisiemenen. Kerran päivässä per ankkuri
-- [ ] Jokaisella ankkurilla vähintään yksi oma kohtauskortti; lore `BRDC-LORE-001`:stä (#9:
-      "syvemmät tarinat")
+- [x] Ankkurin säteellä (40 m, oletus) fast moden seuraava kohtaus on ankkurin oma kortti eikä
+      reittisiemenen. Kerran päivässä per ankkuri. 🟡 Kortti tulee *heti* kun edellisestä on
+      minuutti ja 50 m: 80 m:n ympyrän ohittaa minuutissa, ja pakan tahdilla (2¾ min) kaksi
+      paikkaa kolmesta jäisi väliin
+- [x] Jokaisella ankkurilla vähintään yksi oma kohtauskortti; lore `BRDC-LORE-001`:stä (#9:
+      "syvemmät tarinat"): 15 Fuming Laken ja lentokentän paikkaa, kalastajakylä ja kolme
+      piippua. Kortti on saman paikan pakkakortin *seuraava luku*. Pyhätöt parantavat:
+      sauna +2 Mieltä, penkki palauttaa kauhukortin
 - [ ] Ankkuri, jonka toiminto on 4X:ää (esim. kaupunkivaltion kauppa), näkyy kartalla ja toimii
       kohtauksena; 4X-toiminnon piilottaa `BRDC-RULESET-001`
-- [ ] Vitest: ankkurin säteellä nostettu kortti on ankkurin; toinen kerta samana päivänä → reittisiemen
+- [x] Vitest: ankkurin säteellä nostettu kortti on ankkurin; toinen kerta samana päivänä → reittisiemen
+      (`anchors.test.ts`)
 - [ ] `pnpm test && pnpm typecheck && pnpm lint:lines`
 
 ## Todennus

@@ -4,6 +4,7 @@ import {
   gainHorror, healMind, levelUp, loseMind, maxMind, rest, reward, xpForNext,
 } from './adventurer.js';
 import { CLASSES } from './classes.js';
+import { ANCHOR_CARDS } from './content/anchors.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { EPILOGUES, KEEP_CARDS, MADNESS, PRELUDES } from './content/keep.js';
 import { FIRST_AFTER_M, FIRST_AFTER_MS, PACE_M, PACE_M_CALM, PACE_MS, encounterDue, hardShare, mythosCost, stepsFor, toneZone } from './pace.js';
@@ -156,7 +157,7 @@ describe('adventurer', () => {
 describe('content', () => {
   const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
   it('ids are unique across every kind of card', () => {
-    const ids = [...ENCOUNTERS, ...PRELUDES, ...KEEP_CARDS, ...MADNESS, ...EPILOGUES].map((c) => c.id);
+    const ids = [...ENCOUNTERS, ...ANCHOR_CARDS, ...PRELUDES, ...KEEP_CARDS, ...MADNESS, ...EPILOGUES].map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
   it('a card reads in under 30 seconds: ≤ 45 words', () => {
@@ -176,14 +177,14 @@ describe('content', () => {
     expect(keep('item')).toBeGreaterThanOrEqual(16);
     expect(keep('skill')).toBe(10);
     expect(keep('spell')).toBe(12);
-    expect([MADNESS.length, PRELUDES.length, EPILOGUES.length, CLASSES.length]).toEqual([9, 8, 4, 6]);
+    expect([MADNESS.length, PRELUDES.length, EPILOGUES.length, CLASSES.length, ANCHOR_CARDS.length]).toEqual([9, 8, 4, 6, 19]);
     for (const z of ['arctic', 'northern', 'temperate', 'tropical', 'southern'] as const) {
       expect(PRELUDES.some((p) => p.zone === z), z).toBe(true);
       expect(ENCOUNTERS.some((c) => c.kind === 'scene' && (c.zone === z || c.zone === 'any')), z).toBe(true);
     }
   });
   it('no name from the board games (BRDC-S4-000 §6)', () => {
-    const all = JSON.stringify([ENCOUNTERS, PRELUDES, KEEP_CARDS, MADNESS, EPILOGUES]);
+    const all = JSON.stringify([ENCOUNTERS, ANCHOR_CARDS, PRELUDES, KEEP_CARDS, MADNESS, EPILOGUES]);
     expect(all).not.toMatch(/Arkham|Fantasy Flight|Asmodee|Eldritch Horror/i);
   });
 });

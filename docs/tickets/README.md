@@ -654,8 +654,10 @@ FAST-001 → ANCHOR-001 → WINTER-001. LORE-001 kirjoitetaan datana heti; ART-0
 rinnalla, kytkentä HAND-001:n jälkeen. Numerot tiketeissä ovat oletuksia.
 
 **Tila 2026-12-01:** pelattava esikatselu `?s4`-lipun takana (oletuksena pois, `?s4=off`
-sulkee). Moottori `packages/core/src/cards/`, kuusi kutsumusta ja 124 korttia; HAND-001,
-ADVENTURER-001, FAST-001 ja LORE-001 `in-progress`.
+sulkee). Moottori `packages/core/src/cards/`, kuusi kutsumusta ja 143 korttia (124 pakassa,
+19 ankkurikorttia kiinteissä paikoissa); HAND-001, ADVENTURER-001, FAST-001, LORE-001,
+ROUTESEED-001 ja ANCHOR-001 `in-progress`. Nosto: päivä + res 9 -solu, maasto painottaa,
+kauden Doom nostaa vaikeiden korttien osuutta.
 
 | Tiketti | Mitä | Effort | Riippuu |
 |---|---|---|---|

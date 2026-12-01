@@ -41,10 +41,11 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const spellDice = 2 + (spellSuits(adventurer, card) ? 1 : 0);
   const extraDice = (extras.skill ? 1 : 0) + (extras.spell ? spellDice : 0) + (extras.mythos ? 2 : 0);
   const shortByOne = p.need !== undefined && p.successes === p.need - 1 && tale.clues > 0;
+  const landmark = card.id.startsWith('anchor-');
 
   return (
-    <section className="es-glass tale-sheet" aria-labelledby="tale-card-title" data-kind={card.kind}>
-      <p className="tale-kind">{KIND[card.kind]} · card {tale.encounters}</p>
+    <section className="es-glass tale-sheet" aria-labelledby="tale-card-title" data-kind={card.kind} data-landmark={landmark || undefined}>
+      <p className="tale-kind">{landmark ? 'Landmark · ' : ''}{KIND[card.kind]} · card {tale.encounters}</p>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
       <p className="tale-text">{card.text}</p>
       {p.phase === 'choose' && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
