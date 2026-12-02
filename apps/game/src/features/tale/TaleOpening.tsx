@@ -1,0 +1,58 @@
+/**
+ * The story's first page: six callings in coloured words, and a tap on one begins
+ * (BRDC-ADVENTURER-001).
+ *
+ * Infinite 2026-12-02: *"se hahmon valinta eka, mutta värikkäänä tekstinä"* — no grid of
+ * boxes, no name field, no second button. Each line is the calling's name in its own
+ * colour and the one thing it is good at; the whole line is the tap target.
+ */
+import type { CSSProperties } from 'react';
+import { CLASSES } from '@es3/core';
+import type { ClassId } from '@es3/core';
+import { TaleFrame } from './parts.js';
+
+/** Each calling's colour and the half-line that says who they are. */
+export const CALLING: Readonly<Record<ClassId, { colour: string; who: string }>> = {
+  librarian: { colour: 'var(--sacred-gold)', who: 'who reads the footnotes' },
+  surveyor: { colour: 'var(--mystic-cyan)', who: 'who measures twice' },
+  dockworker: { colour: 'var(--s4-copper)', who: 'who lifts what others will not' },
+  medium: { colour: 'var(--s4-spell)', who: 'who listens back' },
+  watchman: { colour: 'var(--awareness-green)', who: 'who has seen worse' },
+  smuggler: { colour: 'var(--s4-madness)', who: 'who knows a way round' },
+};
+
+export interface TaleOpeningProps {
+  demo: boolean;
+  onPick: (cls: ClassId) => void;
+  /** Offered only outside the demo: try the whole thing without walking. */
+  onDemo?: (() => void) | undefined;
+}
+
+export function TaleOpening({ demo, onPick, onDemo }: TaleOpeningProps) {
+  return (
+    <TaleFrame kind="prelude" id="opening" titleId="tale-open-title" head={demo ? 'Demo walk' : 'Season 4'} side="The Call of the Aurora">
+      <h2 id="tale-open-title" className="tale-title">Who walks tonight?</h2>
+      <p className="tale-text">The aurora has come down to the streetlights, and the queue in the old terminal is moving again. Somebody has to walk.</p>
+      <ul className="tale-callings">
+        {CLASSES.map((c) => (
+          <li key={c.id}>
+            <button type="button" className="tale-calling" style={{ '--calling': CALLING[c.id].colour } as CSSProperties} aria-label={`${c.name}, ${CALLING[c.id].who}`} onClick={() => onPick(c.id)}>
+              <span className="tale-calling__name">{c.name.replace(/^The /, '')}</span>
+              <span className="tale-calling__who">{CALLING[c.id].who}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="tale-foot">
+        {demo
+          ? 'Tap a name: the story begins, and the demo walks the lake for you, eight times faster.'
+          : 'Tap a name and the story begins.'}
+      </p>
+      {onDemo ? (
+        <button type="button" className="tale-link" onClick={onDemo}>
+          Try it first as a demo walk →
+        </button>
+      ) : null}
+    </TaleFrame>
+  );
+}

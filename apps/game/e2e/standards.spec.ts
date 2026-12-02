@@ -165,7 +165,6 @@ test('nothing shifts under the player as the map arrives', async ({ page }) => {
   // while a thumb is heading for it.
   await page.goto('/');
   await page.getByRole('button', { name: 'Begin the Awakening' }).click();
-  await page.getByRole('button', { name: 'Begin the Adventure' }).click();
   await acceptHearth(page, HERE);
   await expect(page.locator('.es-player__core')).toBeVisible({ timeout: 20_000 });
 

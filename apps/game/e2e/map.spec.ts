@@ -214,7 +214,6 @@ test('survives with no tiles at all', async ({ page }) => {
 
   await page.goto('/');
   await page.getByRole('button', { name: 'Begin the Awakening' }).click();
-  await page.getByRole('button', { name: 'Begin the Adventure' }).click();
   // The Hearth needs the sky, not the streets, so it works with no tiles at all.
   await acceptHearth(page, HERE);
 

@@ -1,13 +1,22 @@
 /**
- * Season 4 on the map (BRDC-FAST-001): the bar with Mind, Shadow and Act, the prelude,
- * the card, the epilogue. Behind the preview flag (`taleStore.previewOn`).
+ * Season 4 on the map (BRDC-FAST-001): the tiles along the top, then one card at a time —
+ * the opening, the prelude, the walk's cards, the epilogue. Behind the preview flag
+ * (`taleStore.previewOn`).
+ *
+ * The demo walk (`?s4=demo`, or the link on the opening card) swaps the trail for a
+ * walker of its own and keeps its own save; the story underneath is the same code.
  */
-import { useEffect, useRef, useState } from 'react';
-import { RitualButton } from '@es3/ui';
-import { HORROR_FLIP, INSANITY_END, MADNESS, PRELUDES, classOf, maxMind, taleActNeed, taleShadowThreshold } from '@es3/core';
+import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { HORROR_FLIP, INSANITY_END, PRELUDES, classOf, taleActNeed, taleShadowThreshold } from '@es3/core';
 import type { LatLng } from '@es3/core';
+import { DemoBar } from './DemoBar.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
-import { TaleCreate } from './TaleCreate.js';
+import { TaleHud } from './TaleHud.js';
+import { CALLING, TaleOpening } from './TaleOpening.js';
+import { Liquid, TaleFrame } from './parts.js';
+import { DEMO_NS, clearDemo, demoAsked } from './taleStore.js';
+import { useDemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
 import './tale.css';
 
@@ -17,95 +26,120 @@ export interface TaleLayerProps {
   point: LatLng | null;
   sound: boolean;
   vibration: boolean;
+  /** Where the demo walker is, for the map's dot; null outside the demo. */
+  onDemoPosition?: (p: LatLng | null) => void;
 }
 
-export function TaleLayer(props: TaleLayerProps) {
-  const api = useTale(props);
-  const { adventurer: a, tale, ending } = api;
-  const [creating, setCreating] = useState(false);
-  const [preludeRead, setPreludeRead] = useState<string | null>(null);
-  const bar = useRef<HTMLDivElement>(null);
+interface StageProps {
+  ns: string;
+  distanceM: number;
+  at: number;
+  point: LatLng | null;
+  sound: boolean;
+  vibration: boolean;
+  demo: boolean;
+  demoDone: boolean;
+  onHold: (held: boolean) => void;
+  onDemo?: (() => void) | undefined;
+}
 
-  // The walking sheet rises by the bar's own height, so the bar never hides its buttons.
+function TaleStage({ ns, distanceM, at, point, sound, vibration, demo, demoDone, onHold, onDemo }: StageProps) {
+  const api = useTale({ distanceM, at, point, sound, vibration, ns });
+  const { adventurer: a, tale, ending } = api;
+  const [preludeRead, setPreludeRead] = useState<string | null>(null);
+  const prelude = a && tale && tale.encounters === 0 && preludeRead !== tale.id ? PRELUDES.find((p) => p.id === tale.prelude) : undefined;
+  // A card is read standing still: the demo walker waits while one is open.
+  const held = !a || !!prelude || !!tale?.current || !!ending;
+  useEffect(() => onHold(held), [held, onHold]);
+
+  // The demo's lap is walked: the tale ends and the epilogue is read.
+  const { end } = api;
+  const ready = demo && demoDone && !!tale && !tale.current;
+  useEffect(() => {
+    if (ready) end();
+  }, [ready, end]);
+
   useEffect(() => {
     const root = document.documentElement;
-    const el = bar.current;
     root.setAttribute('data-tale', '');
-    const fit = () => root.style.setProperty('--tale-bar-h', `${(el?.offsetHeight ?? 0) + 12}px`);
-    fit();
-    const ro = typeof ResizeObserver === 'undefined' || !el ? null : new ResizeObserver(fit);
-    if (ro && el) ro.observe(el);
-    return () => {
-      ro?.disconnect();
-      root.removeAttribute('data-tale');
-      root.style.removeProperty('--tale-bar-h');
-    };
-  }, [a === null, creating]);
+    return () => root.removeAttribute('data-tale');
+  }, []);
 
-  if (!a) {
-    return creating ? (
-      <TaleCreate onCreate={(n, cls) => { api.create(n, cls); setCreating(false); }} onClose={() => setCreating(false)} />
-    ) : (
-      <div className="tale-bar es-glass" ref={bar}>
-        <RitualButton onClick={() => setCreating(true)}>Season 4: begin a story</RitualButton>
-      </div>
-    );
-  }
-
-  const prelude = tale && tale.encounters === 0 && preludeRead !== tale.id ? PRELUDES.find((p) => p.id === tale.prelude) : undefined;
-  const goals = a.madness.map((id) => MADNESS.find((m) => m.id === id)).filter((m) => m !== undefined);
+  if (!a) return <TaleOpening demo={demo} onPick={(cls) => api.create('', cls)} onDemo={onDemo} />;
+  const cls = classOf(a.cls);
 
   return (
     <>
-      <div className="tale-bar es-glass" aria-label="Season 4 tale" ref={bar}>
-        <dl className="tale-stats">
-          <div><dt>Mind</dt><dd>{a.mind}/{maxMind(a)}</dd></div>
-          {tale ? <div><dt>Shadow</dt><dd>{tale.shadow}/{taleShadowThreshold(tale)}</dd></div> : null}
-          {tale ? <div><dt>Act {tale.actsDone + 1}</dt><dd>{tale.clues}/{taleActNeed(tale)}</dd></div> : null}
-          <div><dt>Steps</dt><dd>{a.steps.toLocaleString('en-GB')}</dd></div>
-          {a.horror || a.insanity ? <div><dt>Horror</dt><dd>{a.horror}/{HORROR_FLIP} · {a.insanity}/{INSANITY_END}</dd></div> : null}
-        </dl>
-        {a.ended ? (
-          <RitualButton variant="ghost" onClick={api.newAdventurer}>Story told · new adventurer</RitualButton>
-        ) : tale ? (
-          <RitualButton variant="ghost" onClick={api.end}>End the walk</RitualButton>
-        ) : (
-          <RitualButton onClick={api.begin}>Begin a tale</RitualButton>
-        )}
-      </div>
-
-      {goals.length && !tale?.current ? (
-        <p className="tale-goals">Madness: {goals.map((g) => g.goal).join(' · ')}</p>
-      ) : null}
+      <TaleHud adventurer={a} tale={tale} onEnd={api.end} onNew={api.newAdventurer} />
 
       {prelude && tale ? (
-        <section className="es-glass tale-sheet" aria-labelledby="tale-prelude-title" data-kind="prelude">
-          <p className="tale-kind">Prelude · {a.name}, {classOf(a.cls).name}</p>
+        <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
           <h2 id="tale-prelude-title" className="tale-title">{prelude.title}</h2>
           <p className="tale-text">{prelude.text}</p>
           {prelude.footnote ? <p className="tale-foot">¹ {prelude.footnote}</p> : null}
-          <p className="tale-note">Act 1 needs {taleActNeed(tale)} clues. The Shadow turns at {taleShadowThreshold(tale)}. Walk, and the first card comes in about a minute.</p>
+          <p className="tale-note tale-gift" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}><strong>{cls.ability.name}.</strong> {cls.ability.text}</p>
+          <p className="tale-foot"><strong>{cls.weakness.name}.</strong> {cls.weakness.text}</p>
+          <p className="tale-note">Act 1 needs {taleActNeed(tale)} clues; the Shadow turns at {taleShadowThreshold(tale)}. The first card comes in about a minute.</p>
           <div className="tale-actions">
-            <RitualButton onClick={() => setPreludeRead(tale.id)}>Start walking</RitualButton>
+            <Liquid onClick={() => setPreludeRead(tale.id)}>Walk</Liquid>
           </div>
-        </section>
+        </TaleFrame>
       ) : null}
 
       {tale?.current ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
 
       {ending ? (
-        <section className="es-glass tale-sheet" aria-labelledby="tale-end-title" data-kind="epilogue">
-          <p className="tale-kind">Epilogue · {a.name}</p>
+        <TaleFrame kind="epilogue" id={ending.epilogue.id} titleId="tale-end-title" head="Epilogue" side={a.name}>
           <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
           {ending.events.length ? <ul className="tale-events">{ending.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
-          <p className="tale-note">Tales told: {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
+          <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
           <div className="tale-actions">
-            <RitualButton onClick={api.closeEnding}>Close</RitualButton>
+            <Liquid onClick={api.closeEnding}>Close</Liquid>
           </div>
-        </section>
+        </TaleFrame>
       ) : null}
+    </>
+  );
+}
+
+export function TaleLayer({ distanceM, at, point, sound, vibration, onDemoPosition }: TaleLayerProps) {
+  // `?s4=demo` opens straight into a fresh demo.
+  const [demo, setDemo] = useState(() => {
+    const asked = demoAsked();
+    if (asked) clearDemo();
+    return asked;
+  });
+  const [run, setRun] = useState(0);
+  const [held, setHeld] = useState(true);
+  const walk = useDemoWalk(demo, held);
+  const { restart } = walk;
+
+  useEffect(() => onDemoPosition?.(demo ? walk.point : null), [demo, walk.point, onDemoPosition]);
+
+  const startDemo = () => {
+    clearDemo();
+    restart();
+    setRun((r) => r + 1);
+    setDemo(true);
+  };
+  const feed = demo ? { distanceM: walk.distanceM, at: walk.at, point: walk.point } : { distanceM, at, point };
+
+  return (
+    <>
+      <TaleStage
+        key={demo ? `demo-${run}` : 'story'}
+        ns={demo ? DEMO_NS : ''}
+        {...feed}
+        sound={sound}
+        vibration={vibration}
+        demo={demo}
+        demoDone={walk.done}
+        onHold={setHeld}
+        onDemo={demo ? undefined : startDemo}
+      />
+      {demo ? <DemoBar walk={walk} onAgain={startDemo} onExit={() => setDemo(false)} /> : null}
     </>
   );
 }

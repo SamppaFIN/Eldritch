@@ -1,90 +1,117 @@
-/* Season 4 card game on the map (BRDC-FAST-001). Colours and sizes from tokens.css only. */
+/* Season 4 card game on the map (BRDC-FAST-001, BRDC-ART-009).
+   Drawn from the Claude Design board "Kävelijän tarinat": a cone-of-light rim, a corner
+   bloom, a figure from a formula; buttons are liquid glass in a metal ring.
+   Colours and sizes from tokens.css only. */
 
-.tale-bar {
-  position: fixed;
-  left: var(--space-2);
-  right: var(--space-2);
-  bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-  z-index: var(--z-hud);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-lg);
+@property --rim {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 210deg;
 }
 
-.tale-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: 0;
-}
-.tale-stats div { display: flex; flex-direction: column; min-width: 3.2rem; }
-.tale-stats dt { font-size: var(--text-sm); color: var(--text-muted); }
-.tale-stats dd { margin: 0; font-family: var(--font-numeric); font-weight: var(--weight-bold); color: var(--text); }
-
-.tale-goals {
-  position: fixed;
-  left: var(--space-2);
-  right: var(--space-2);
-  bottom: calc(var(--tale-bar-h, 5.5rem) + env(safe-area-inset-bottom, 0px));
-  z-index: var(--z-hud);
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--glass-tint-deep);
+/* --- Liquid glass in a metal ring ------------------------------------------------ */
+.liquid {
+  position: relative;
+  isolation: isolate;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--liquid-fill), var(--liquid-tint-gold);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  box-shadow: var(--liquid-shine);
   color: var(--text);
-  font-size: var(--text-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), filter var(--dur) var(--ease);
 }
+.liquid[data-metal='steel'] { background: var(--liquid-fill), var(--liquid-tint-steel); }
+/* The ring: polished metal, cut out of a full disc so the middle stays clear. */
+.liquid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--metal-gold);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.liquid[data-metal='steel']::before { background: var(--metal-steel); }
+/* One soft highlight on the top of the drop. */
+.liquid::after {
+  content: '';
+  position: absolute;
+  inset: 2px 14% 52%;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--text) 42%, transparent), transparent);
+  pointer-events: none;
+}
+.liquid__label { position: relative; text-shadow: 0 1px 2px var(--plate); }
+.liquid[data-metal='gold'] .liquid__label { color: var(--sacred-gold); }
+.liquid[data-small] { min-height: var(--touch-min); padding: 0 var(--space-4); font-size: var(--text-sm); }
+.liquid:hover { filter: brightness(1.15); }
+.liquid:active { transform: scale(0.97); }
+.liquid:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 3px; }
+.liquid[aria-pressed='true'] { filter: brightness(1.25); }
 
+/* --- The card ------------------------------------------------------------------- */
 .tale-sheet {
   position: fixed;
   left: var(--space-2);
   right: var(--space-2);
   bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-modal);
-  max-height: 82vh;
+  max-height: 84vh;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
   border-radius: var(--radius-lg);
-  border: 1.5px solid var(--mystic-cyan);
   box-shadow: var(--glass-shadow);
   animation: tale-rise var(--dur-slow) var(--ease-out) both;
 }
-.tale-sheet[data-kind='monster'] { border-color: var(--danger); }
-.tale-sheet[data-kind='horror'] { border-color: var(--cosmic-purple); }
-.tale-sheet[data-kind='find'],
-.tale-sheet[data-kind='prelude'],
-.tale-sheet[data-kind='epilogue'] { border-color: var(--sacred-gold); }
-.tale-sheet[data-kind='gate'] { border-color: var(--awareness-green); }
-/* A landmark card: the old places keep their own story (BRDC-ANCHOR-001). */
-.tale-sheet[data-landmark] { border-width: 2px; border-style: double; border-color: var(--sacred-gold); }
-
-@media (min-width: 720px) {
-  .tale-sheet { left: auto; width: 26rem; right: var(--space-4); }
-  .tale-bar { left: auto; right: var(--space-4); width: 26rem; }
+.tale-rim {
+  padding: 1.5px;
+  border-radius: var(--radius-lg);
+  background: conic-gradient(from var(--rim), var(--accent), color-mix(in oklch, var(--text) 5%, transparent) 22%,
+    color-mix(in oklch, var(--text) 55%, transparent) 34%, var(--accent) 46%, color-mix(in oklch, var(--text) 5%, transparent) 70%, var(--accent));
+  animation: tale-rimspin 9s linear infinite;
 }
-
-@keyframes tale-rise {
-  from { transform: translateY(24px); opacity: 0; }
-  to { transform: none; opacity: 1; }
+.tale-face {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-radius: calc(var(--radius-lg) - 1.5px);
+  background: var(--glass-bloom), linear-gradient(160deg, var(--surface-raised), var(--surface));
 }
-@media (prefers-reduced-motion: reduce) {
-  .tale-sheet { animation: none; }
-}
-
-.tale-kind {
+.tale-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.tale-kind, .tale-side {
   margin: 0;
   font-family: var(--font-numeric);
   font-size: var(--text-sm);
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--mystic-cyan);
+  color: var(--accent);
+}
+.tale-side { font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: var(--text-muted); }
+.tale-sigil { display: block; width: 100%; height: clamp(64px, 11vh, 108px); }
+.tale-sigil__ring { fill: none; stroke: var(--glass-border); stroke-width: 0.6; }
+.tale-sigil__path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tale-draw 2.4s var(--ease-out) forwards;
 }
 .tale-title {
   margin: 0;
@@ -101,6 +128,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
   background: var(--glass-tint-deep);
   font-size: var(--text-sm);
   color: var(--text);
@@ -110,25 +138,27 @@
 
 .tale-options { display: flex; flex-direction: column; gap: var(--space-2); }
 .tale-option {
-  min-height: var(--touch-min);
+  min-height: 52px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--glass-border);
-  background: var(--surface);
+  background: var(--glass-tint-deep);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-.tale-option:hover { transform: translateY(-2px); background: var(--surface-raised); }
+.tale-option:hover { transform: translateY(-2px); border-color: var(--accent); }
 .tale-option:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
+.tale-option__what { display: flex; flex-direction: column; gap: 2px; }
 .tale-option__label { font-weight: var(--weight-semibold); }
-.tale-option__odds { font-family: var(--font-numeric); font-size: var(--text-sm); color: var(--sacred-gold); }
+.tale-option__attr { font-size: var(--text-sm); color: var(--text-muted); }
+.tale-option__odds { font-family: var(--font-numeric); font-size: var(--text-sm); white-space: nowrap; color: var(--sacred-gold); }
 
 .tale-extras { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tale-extras:empty { display: none; }
@@ -139,7 +169,7 @@
   border: 1px dashed var(--awareness-green);
   background: transparent;
   color: var(--awareness-green);
-  font: inherit;
+  font-family: var(--font-numeric);
   font-size: var(--text-sm);
   cursor: pointer;
 }
@@ -154,12 +184,13 @@
   place-items: center;
   border-radius: var(--radius-sm);
   border: 1px solid var(--glass-border);
+  background: var(--glass-tint-deep);
   font-family: var(--font-numeric);
-  font-weight: var(--weight-bold);
+  font-weight: 700;
   color: var(--text-muted);
+  animation: tale-roll var(--dur-slow) var(--ease-out) both;
 }
 .tale-die--hit { border: 2px solid var(--sacred-gold); color: var(--sacred-gold); }
-
 .tale-outcome { margin: 0; font-weight: var(--weight-semibold); }
 .tale-outcome--pass { color: var(--sacred-gold); }
 .tale-outcome--fail { color: var(--danger); }
@@ -167,58 +198,129 @@
 .tale-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tale-actions > * { flex: 1 1 8rem; }
 
-.tale-field { display: flex; flex-direction: column; gap: var(--space-1); color: var(--text-muted); font-size: var(--text-sm); }
-.tale-field input {
-  min-height: var(--touch-min);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--glass-border);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-body);
-}
-.tale-field input:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
-
-.tale-attrs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.tale-attr { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.tale-attr__name { display: flex; flex-direction: column; }
-.tale-attr__name small { color: var(--text-muted); font-size: var(--text-sm); }
-.tale-stepper { display: flex; align-items: center; gap: var(--space-2); }
-.tale-stepper output { min-width: 1.5rem; text-align: center; font-family: var(--font-numeric); font-weight: var(--weight-bold); color: var(--sacred-gold); }
-.tale-stepper button {
-  width: var(--touch-min);
-  height: var(--touch-min);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--glass-border);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 1.25rem;
-  cursor: pointer;
-}
-.tale-stepper button:disabled { opacity: 0.4; cursor: default; }
-.tale-stepper button:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
-
-.tale-classes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.tale-class {
+/* --- The opening: six callings in coloured words -------------------------------- */
+.tale-callings { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-3); }
+.tale-calling {
+  width: 100%;
   min-height: var(--touch-min);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--glass-border);
-  background: var(--surface);
-  color: var(--text);
+  gap: 1px;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.tale-class[aria-checked='true'] { border: 2px solid var(--sacred-gold); background: var(--surface-raised); }
-.tale-class:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
-.tale-class__stats { font-family: var(--font-numeric); font-size: var(--text-sm); color: var(--text-muted); }
-.tale-class-detail { display: flex; flex-direction: column; gap: var(--space-1); }
+.tale-calling__name {
+  font-family: var(--font-display);
+  font-size: calc(var(--text-body) * 1.12);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--calling);
+  text-shadow: 0 0 14px color-mix(in oklch, var(--calling) 55%, transparent);
+}
+.tale-calling__who { font-size: var(--text-sm); color: var(--text-muted); }
+.tale-calling:hover .tale-calling__name { text-decoration: underline; text-underline-offset: 0.2em; }
+.tale-calling:focus-visible { outline: 2px solid var(--calling); outline-offset: 2px; border-radius: var(--radius-sm); }
+.tale-who { color: var(--calling); font-weight: 700; }
+.tale-gift strong { color: var(--calling); }
+.tale-link {
+  align-self: flex-start;
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mystic-cyan);
+  font: inherit;
+  cursor: pointer;
+}
+.tale-link:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
 
-/* The walking sheet sits above the tale bar (TaleLayer measures the bar). */
-:root[data-tale] .hud { bottom: var(--tale-bar-h, 5.5rem); }
+/* --- Four tiles along the top --------------------------------------------------- */
+.tale-hud {
+  position: fixed;
+  z-index: var(--z-hud);
+  top: max(var(--space-3), env(safe-area-inset-top));
+  /* Clear of the menu button in the corner, as the top stack is. */
+  left: calc(min(var(--space-3), 3vw) + var(--touch-min) + var(--space-2));
+  right: min(var(--space-3), 3vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.tale-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); margin: 0; }
+.tale-tiles[data-count='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tale-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--space-2) var(--space-2) 7px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-tint-deep);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+}
+.tale-tile::after {
+  content: '';
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--tile) var(--share), var(--glass-border) var(--share));
+}
+.tale-tile dt { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; }
+.tale-tile dd { margin: 0; font-family: var(--font-numeric); font-weight: 700; color: var(--tile); white-space: nowrap; }
+.tale-hud__row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-2); }
+.tale-hud__row > * { pointer-events: auto; }
+.tale-chip {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--glass-tint-deep);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.tale-chip--madness { color: var(--s4-madness); }
+/* Notices drop in below the tiles. */
+:root[data-tale] .top-stack { top: calc(max(var(--space-3), env(safe-area-inset-top)) + var(--tale-hud-h, 7rem) + var(--space-2)); }
+
+/* --- The demo walk's own bar ---------------------------------------------------- */
+.tale-demo {
+  position: fixed;
+  z-index: var(--z-hud);
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-tint-deep);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+}
+.tale-demo__where { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-numeric); font-size: var(--text-sm); color: var(--text); }
+.tale-demo__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sacred-gold); animation: tale-pulse 2.4s ease-in-out infinite; }
+.tale-demo__do { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+@media (min-width: 720px) {
+  .tale-sheet, .tale-demo { left: auto; right: var(--space-4); width: 27rem; }
+  .tale-hud { left: auto; width: 27rem; }
+}
+
+@keyframes tale-rise { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tale-rimspin { to { --rim: 570deg; } }
+@keyframes tale-draw { to { stroke-dashoffset: 0; } }
+@keyframes tale-roll { from { transform: rotate(-25deg) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tale-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .tale-sheet, .tale-rim, .tale-die, .tale-demo__dot { animation: none; }
+  .tale-sigil__path { animation: none; stroke-dashoffset: 0; }
+  .tale-option:hover, .liquid:active { transform: none; }
+}

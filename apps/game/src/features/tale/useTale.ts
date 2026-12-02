@@ -2,8 +2,16 @@
  * One walk, one tale — the hook between the trail and the card engine (BRDC-FAST-001).
  *
  * The tale's clock is the trail's own: the latest accepted fix's time and the run's
- * accepted distance. A phone in a pocket and a route played back at ×60 both drive it,
- * and standing still never brings a card, because no fix is accepted.
+ * accepted distance. A phone in a pocket, a route played back and the demo walk all drive
+ * it, and standing still never brings a card, because no fix is accepted.
+ *
+ * Infinite 2026-12-02: *"voisko nyt vaan alottaa tarinan"*. No "begin" button: choosing a
+ * calling starts the first tale at once, and after that a tale starts by itself once you
+ * have walked 20 m.
+ *
+ * The walker, the tale and the ending are one state, and every change is computed from
+ * the one before it: the map re-renders many times a second, and a step computed from a
+ * stale copy would quietly undo a tap (a tale begun, then gone).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -18,6 +26,9 @@ import { clockDelta, cue, loadAdventurer, loadTale, localDay, saveAdventurer, sa
 /** Until the Worker opens Season 4 with its own seed (BRDC-RULESET-001). */
 export const PREVIEW_SEED = 's4-preview';
 
+/** Metres walked, with no tale running, before the next tale starts by itself. */
+export const AUTO_BEGIN_M = 20;
+
 export interface UseTaleInput {
   distanceM: number;
   /** The latest accepted fix's time, or the clock. */
@@ -26,6 +37,8 @@ export interface UseTaleInput {
   sound: boolean;
   vibration: boolean;
   calm?: boolean;
+  /** Storage namespace: '' for the real story, `DEMO_NS` for the demo walk. */
+  ns?: string;
 }
 
 export interface TaleApi {
@@ -46,17 +59,65 @@ export interface TaleApi {
   newAdventurer: () => void;
 }
 
-export function useTale({ distanceM, at, point, sound, vibration, calm = false }: UseTaleInput): TaleApi {
-  const [adventurer, setAdventurer] = useState<Adventurer | null>(() => {
-    const a = loadAdventurer();
-    return a ? rest(a, localDay(Date.now())) : null;
+interface Story {
+  adventurer: Adventurer | null;
+  saved: SavedTale;
+  ending: Ending | null;
+  /** Where the walker stood when the last tale ended (or the app opened). */
+  idleFrom: number;
+}
+
+const open = (a: Adventurer, s: SavedTale, day: string, where: LatLng | null): TaleState =>
+  beginTale({ cls: a.cls, seed: PREVIEW_SEED, day, zone: where ? toneZone(where.lat) : 'northern', fast: true, now: s.clockMs, distanceM: s.walkedM });
+
+interface Fix {
+  distanceM: number;
+  at: number;
+  point: LatLng | null;
+  calm: boolean;
+  doom: number;
+}
+
+/** A new fix: steps for the purse, a tale begun after 20 m, a card when one is due. */
+export function advance(cur: Story, { distanceM, at, point, calm, doom }: Fix): Story {
+  const s = cur.saved;
+  if (s.prevDistanceM === distanceM && s.prevAt === at) return cur;
+  const delta = walkedDelta(s.prevDistanceM, distanceM);
+  const walkedM = s.walkedM + delta;
+  const clockMs = s.clockMs + clockDelta(s.prevAt, at);
+  const a = cur.adventurer;
+  let next = a && delta > 0 ? addSteps(a, delta) : a;
+  let tale = s.tale;
+  if (next && !next.ended && !tale && walkedM - cur.idleFrom >= AUTO_BEGIN_M) {
+    tale = open(next, { ...s, walkedM, clockMs }, localDay(at), point);
+  } else if (next && !next.ended && tale && !tale.current && point) {
+    // A fixed place within reach deals its own card, early; otherwise the deck, at its pace.
+    const day = localDay(at);
+    const cell = cellAt(point);
+    const site = anchorWithin(next, day, point, taleAnchorSites());
+    const where: Where | null =
+      site && anchorDue(tale, clockMs, walkedM) ? { anchor: { site, day } }
+      : encounterDue(tale, clockMs, walkedM, calm) ? { terrain: terrainAt(cell).kind }
+      : null;
+    if (where) {
+      const step = drawEncounter(tale, next, routeKey(day, cell), clockMs, walkedM, doom, Math.random, where);
+      tale = step.tale;
+      next = step.adventurer;
+    }
+  }
+  return { ...cur, adventurer: next, saved: { tale, walkedM, prevDistanceM: distanceM, clockMs, prevAt: at } };
+}
+
+export function useTale({ distanceM, at, point, sound, vibration, calm = false, ns = '' }: UseTaleInput): TaleApi {
+  const [story, setStory] = useState<Story>(() => {
+    const a = loadAdventurer(ns);
+    const saved = loadTale(distanceM, at, ns);
+    return { adventurer: a ? rest(a, localDay(Date.now())) : null, saved, ending: null, idleFrom: saved.walkedM };
   });
-  const [saved, setSaved] = useState<SavedTale>(() => loadTale(distanceM, at));
-  const [ending, setEnding] = useState<Ending | null>(null);
   // The season's Doom ramps the hard cards (SEASON4-RULES §7); 0 until the Worker answers.
   const [doom, setDoom] = useState(0);
-  const ref = useRef({ adventurer, saved, doom });
-  ref.current = { adventurer, saved, doom };
+  const here = useRef({ at, point });
+  here.current = { at, point };
 
   useEffect(() => {
     let live = true;
@@ -68,74 +129,67 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false }
     };
   }, []);
 
-  useEffect(() => saveAdventurer(adventurer), [adventurer]);
-  useEffect(() => saveTale(saved), [saved]);
+  useEffect(() => saveAdventurer(story.adventurer, ns), [story.adventurer, ns]);
+  useEffect(() => saveTale(story.saved, ns), [story.saved, ns]);
 
-  // Every accepted metre is a step for the purse, and the pace decides when a card is due.
   useEffect(() => {
-    const { adventurer: a, saved: s, doom: d } = ref.current;
-    const delta = walkedDelta(s.prevDistanceM, distanceM);
-    if (s.prevDistanceM === distanceM && s.prevAt === at) return;
-    const walkedM = s.walkedM + delta;
-    const clockMs = s.clockMs + clockDelta(s.prevAt, at);
-    let next = a && delta > 0 ? addSteps(a, delta) : a;
-    let tale = s.tale;
-    if (next && !next.ended && tale && !tale.current && point) {
-      // A fixed place within reach deals its own card, early; otherwise the deck, at its pace.
-      const day = localDay(at);
-      const cell = cellAt(point);
-      const site = anchorWithin(next, day, point, taleAnchorSites());
-      const where: Where | null =
-        site && anchorDue(tale, clockMs, walkedM) ? { anchor: { site, day } }
-        : encounterDue(tale, clockMs, walkedM, calm) ? { terrain: terrainAt(cell).kind }
-        : null;
-      if (where) {
-        const step = drawEncounter(tale, next, routeKey(day, cell), clockMs, walkedM, d, Math.random, where);
-        tale = step.tale;
-        next = step.adventurer;
-        cue(sound, vibration);
-      }
-    }
-    setSaved({ tale, walkedM, prevDistanceM: distanceM, clockMs, prevAt: at });
-    if (next !== a) setAdventurer(next);
-  }, [distanceM, at, point, sound, vibration, calm]);
+    setStory((cur) => advance(cur, { distanceM, at, point, calm, doom }));
+  }, [distanceM, at, point, calm, doom]);
+
+  // A card arrived, or a tale began by itself: buzz once. A tale begun by a tap stays quiet.
+  const tapped = useRef(false);
+  const tale = story.saved.tale;
+  const beat = `${tale?.id ?? ''}:${tale?.encounters ?? 0}`;
+  const lastBeat = useRef(beat);
+  useEffect(() => {
+    if (beat === lastBeat.current) return;
+    lastBeat.current = beat;
+    if (tale && !tapped.current) cue(sound, vibration);
+    tapped.current = false;
+  }, [beat, tale, sound, vibration]);
 
   const apply = useCallback((f: (t: TaleState, a: Adventurer) => { tale: TaleState; adventurer: Adventurer }) => {
-    const { adventurer: a, saved: s } = ref.current;
-    if (!a || !s.tale) return;
-    const step = f(s.tale, a);
-    setSaved({ ...s, tale: step.tale });
-    setAdventurer(step.adventurer);
+    setStory((cur) => {
+      if (!cur.adventurer || !cur.saved.tale) return cur;
+      const step = f(cur.saved.tale, cur.adventurer);
+      return { ...cur, adventurer: step.adventurer, saved: { ...cur.saved, tale: step.tale } };
+    });
   }, []);
 
   const begin = useCallback(() => {
     unlockAudio();
-    const { adventurer: a, saved: s } = ref.current;
-    if (!a || a.ended) return;
-    const tale = beginTale({
-      cls: a.cls, seed: PREVIEW_SEED, day: localDay(at), zone: point ? toneZone(point.lat) : 'northern',
-      fast: true, now: s.clockMs, distanceM: s.walkedM,
+    tapped.current = true;
+    const { at: t, point: p } = here.current;
+    setStory((cur) => {
+      const a = cur.adventurer;
+      if (!a || a.ended || cur.saved.tale) return cur;
+      return { ...cur, saved: { ...cur.saved, tale: open(a, cur.saved, localDay(t), p) } };
     });
-    setSaved({ ...s, tale });
-  }, [at, point]);
+  }, []);
 
   const end = useCallback(() => {
-    const { adventurer: a, saved: s } = ref.current;
-    if (!a || !s.tale) return;
-    const e = endTale(s.tale, a, Math.random);
-    setAdventurer(e.adventurer);
-    setEnding(e);
-    setSaved({ ...s, tale: null });
+    setStory((cur) => {
+      const a = cur.adventurer;
+      if (!a || !cur.saved.tale) return cur;
+      const e = endTale(cur.saved.tale, a, Math.random);
+      return { adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null }, idleFrom: cur.saved.walkedM };
+    });
   }, []);
 
   return {
-    adventurer,
-    tale: saved.tale,
-    ending,
-    walkedM: saved.walkedM,
+    adventurer: story.adventurer,
+    tale,
+    ending: story.ending,
+    walkedM: story.saved.walkedM,
+    // Choosing a calling is the start of the story: the first tale opens with it.
     create: (name, cls) => {
       unlockAudio();
-      setAdventurer(createAdventurer(name, cls, localDay(Date.now())));
+      tapped.current = true;
+      const { at: t, point: p } = here.current;
+      setStory((cur) => {
+        const a = createAdventurer(name, cls, localDay(Date.now()));
+        return { ...cur, adventurer: a, ending: null, saved: { ...cur.saved, tale: open(a, cur.saved, localDay(t), p) } };
+      });
     },
     begin,
     choose: (index, extras) => apply((t, a) => choose(t, a, index, extras, Math.random)),
@@ -145,10 +199,7 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false }
     press: () => apply((t, a) => pressOn(t, a, Math.random)),
     walkOn: () => apply((t, a) => ({ tale: dismiss(t), adventurer: a })),
     end,
-    closeEnding: () => setEnding(null),
-    newAdventurer: () => {
-      setAdventurer(null);
-      setSaved((s) => ({ ...s, tale: null }));
-    },
+    closeEnding: () => setStory((cur) => ({ ...cur, ending: null })),
+    newAdventurer: () => setStory((cur) => ({ ...cur, adventurer: null, ending: null, saved: { ...cur.saved, tale: null }, idleFrom: cur.saved.walkedM })),
   };
 }

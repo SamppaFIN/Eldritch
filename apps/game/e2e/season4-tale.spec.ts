@@ -4,8 +4,9 @@ import { openMap } from './hearth.js';
 import { playRoute } from './playback.js';
 
 /**
- * BRDC-FAST-001 — Season 4's preview: an adventurer, a tale begun, a card that arrives on
- * the walk, a roll, and the epilogue. Behind the `?s4` flag; everyone else sees Season 3.
+ * BRDC-FAST-001 — Season 4's preview: a calling tapped in the opening text starts the story,
+ * a card arrives on the walk, a roll, the epilogue; the demo walk does the same without
+ * walking. Behind the `?s4` flag; everyone else sees Season 3.
  */
 const HERE = { latitude: 61.47290805, longitude: 23.72588249, accuracy: 8 };
 const SHOTS = process.env['TALE_SHOTS'];
@@ -46,16 +47,15 @@ test('Season 4 preview: a story begins, a card arrives on the walk, the tale end
   await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
   await openMap(page, HERE);
 
-  await page.getByRole('button', { name: 'Season 4: begin a story' }).click();
-  await page.getByRole('radio', { name: /The Night Watchman/ }).click();
-  await page.locator('.tale-sheet input').fill('Agnes');
+  // One tap: the calling's name in the opening text begins the story (Infinite 2026-12-02).
+  await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toBeVisible();
+  await expect(page.locator('.hud')).toHaveCount(0);
   await shot(page, 'tale-create');
-  await page.getByRole('button', { name: 'Begin your story' }).click();
-
-  await page.getByRole('button', { name: 'Begin a tale' }).click();
+  await page.getByRole('button', { name: /The Night Watchman/ }).click();
+  await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toHaveCount(0);
   await expect(page.locator('.tale-sheet[data-kind="prelude"]')).toBeVisible();
   await shot(page, 'tale-prelude');
-  await page.getByRole('button', { name: 'Start walking' }).click();
+  await page.getByRole('button', { name: 'Walk', exact: true }).click();
 
   // Six and a half minutes of walking at ×60: the first card comes after a minute and 50 m.
   await playRoute(page, { text: gpxNorth(40), name: 'north.gpx' }, 60);
@@ -78,26 +78,57 @@ test('Season 4 preview: a story begins, a card arrives on the walk, the tale end
   await expect(page.locator('.tale-sheet[data-kind="epilogue"]')).toBeVisible();
   await shot(page, 'tale-epilogue');
   await page.locator('.tale-sheet[data-kind="epilogue"]').getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('button', { name: 'Begin a tale' })).toBeVisible();
+  // No button to begin again: the next tale starts by itself after 20 m.
+  await expect(page.getByText('Walk, and a tale begins.')).toBeVisible();
   await shot(page, 'tale-bar');
+});
+
+test('the demo walk: tap a calling, the phone walks the lake, cards come (Infinite 2026-12-02)', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
+  await openMap(page, HERE);
+  await page.getByRole('button', { name: /demo walk/ }).click();
+  await expect(page.getByRole('group', { name: 'Demo walk' })).toBeVisible();
+  await page.getByRole('button', { name: /The Medium/ }).click();
+  await page.getByRole('button', { name: 'Walk', exact: true }).click();
+  await page.getByRole('button', { name: /Speed ×8/ }).click(); // ×16
+
+  // A card within seconds; the walker waits while it is open.
+  const card = page.locator('.tale-sheet');
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await shot(page, 'tale-demo-card');
+  const where = await page.locator('.tale-demo__where').textContent();
+  await page.waitForTimeout(1500);
+  expect(await page.locator('.tale-demo__where').textContent()).toBe(where);
+  const option = card.locator('.tale-option').first();
+  if (await option.isVisible().catch(() => false)) {
+    await option.click();
+    const keep = page.getByRole('button', { name: 'Keep it' });
+    await page.waitForTimeout(300);
+    if (await keep.isVisible().catch(() => false)) await keep.click();
+  }
+  await page.getByRole('button', { name: 'Walk on' }).click();
+  await shot(page, 'tale-demo-walk');
+
+  // Out of the demo, the real story is untouched: still no walker chosen.
+  await page.getByRole('button', { name: 'Exit demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Demo walk' })).toHaveCount(0);
 });
 
 test('a landmark deals its own card: the healing shrine mends (BRDC-ANCHOR-001)', async ({ page }) => {
   test.setTimeout(180_000);
   await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
   await openMap(page, HERE);
-  await page.getByRole('button', { name: 'Season 4: begin a story' }).click();
-  await page.getByRole('radio', { name: /The Medium/ }).click();
-  await page.getByRole('button', { name: 'Begin your story' }).click();
-  await page.getByRole('button', { name: 'Begin a tale' }).click();
-  await page.getByRole('button', { name: 'Start walking' }).click();
+  await page.getByRole('button', { name: /The Medium/ }).click();
+  await page.getByRole('button', { name: 'Walk', exact: true }).click();
 
   // Walk to the shrine and linger: once a minute and 50 m have passed, the place's own card
   // comes before the deck's. ×10, not ×60: playback flushes the trail once a real second,
   // and at ×60 that is a whole minute of walking per flush.
   const shrine = { lat: 61.47295360880876, lng: 23.726675342590156 };
   await playRoute(page, { text: gpxVisit(shrine), name: 'shrine.gpx' }, 10);
-  const card = page.locator('.tale-sheet[data-landmark]');
+  const card = page.locator('.tale-sheet[data-kind="landmark"]');
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(card.getByRole('heading', { name: 'The Healing Shrine' })).toBeVisible();
   await expect(card.getByText('Landmark · Find')).toBeVisible();
@@ -108,5 +139,6 @@ test('a landmark deals its own card: the healing shrine mends (BRDC-ANCHOR-001)'
 
 test('without the flag, Season 3 is untouched', async ({ page }) => {
   await openMap(page, HERE);
-  await expect(page.getByRole('button', { name: 'Season 4: begin a story' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toHaveCount(0);
+  await expect(page.locator('.hud')).toBeVisible();
 });

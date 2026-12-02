@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 import { openMap as open } from './hearth.js';
 
 /**
- * BRDC-MODE-001 — choosing between Route mode and Adventure mode, once, before the
- * Hearth, and the gating that choice drives on the map screen.
+ * BRDC-MODE-001 / BRDC-MODE-004 — there is one way to play now: the title screen goes
+ * straight to the Hearth, and the save is an adventure. A route save from before the
+ * change keeps its gating until the season reset clears it.
  */
 const HERE = { latitude: 61.47290805, longitude: 23.72588249, accuracy: 8 };
 test.use({ permissions: ['geolocation'], geolocation: HERE });
@@ -14,12 +15,13 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/submit', (route) => route.fulfill({ status: 200, body: '{"ok":true}' }));
 });
 
-test('the mode-select screen appears before the Hearth, and offers both paths', async ({ page }) => {
+test('no path to choose: the title screen goes straight to the Hearth, as an adventure (BRDC-MODE-004)', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Begin the Awakening' }).click();
-  await expect(page.getByRole('heading', { name: 'Choose Your Path' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Begin the Adventure' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Begin the Route' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose Your Path' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Begin the Route' })).toHaveCount(0);
+  const mode = await page.evaluate(() => window.localStorage.getItem('es3:mode'));
+  expect(JSON.parse(mode ?? '{}')).toMatchObject({ d: { mode: 'adventure' } });
 });
 
 test('route mode hides the Keep, Research and the sanctuary’s own ceremony', async ({ page }) => {

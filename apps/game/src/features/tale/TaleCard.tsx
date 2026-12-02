@@ -1,13 +1,16 @@
 /**
  * The card that arrives on the walk: read it, choose, roll, walk on (BRDC-FAST-001).
  *
- * One thumb, one tap. Every card waits — there is no timer — and the dice roll themselves;
- * the clue reroll is offered only when a single success is missing.
+ * Drawn as on the Claude Design board (Kesken kävelyn): the kind in its accent, the card's
+ * own figure, the title, and each choice as a row with its odds on the right. Every card
+ * waits — there is no timer — and the clue reroll is offered only when one success is
+ * missing.
  */
 import { useEffect, useRef, useState } from 'react';
-import { RitualButton } from '@es3/ui';
 import { ATTRIBUTE_NAME, KEEP_CARDS, canPress, classOf, mythosCost, optionDice, optionNeed, spellSuits, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
+import { Liquid, TaleFrame } from './parts.js';
+import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
 
 const KIND: Readonly<Record<string, string>> = { scene: 'Scene', monster: 'Monster', horror: 'Horror', find: 'Find', gate: 'Frozen window' };
@@ -20,7 +23,7 @@ function Dice({ faces }: { faces: readonly number[] }) {
   return (
     <p className="tale-dice" aria-label={`Dice: ${faces.join(', ')}. ${hits} success${hits === 1 ? '' : 'es'}; five and six succeed.`}>
       {faces.map((f, i) => (
-        <span key={i} className={f >= 5 ? 'tale-die tale-die--hit' : 'tale-die'} aria-hidden="true">{f}</span>
+        <span key={i} className={f >= 5 ? 'tale-die tale-die--hit' : 'tale-die'} style={{ animationDelay: `${i * 0.06}s` }} aria-hidden="true">{f}</span>
       ))}
     </p>
   );
@@ -42,10 +45,10 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const extraDice = (extras.skill ? 1 : 0) + (extras.spell ? spellDice : 0) + (extras.mythos ? 2 : 0);
   const shortByOne = p.need !== undefined && p.successes === p.need - 1 && tale.clues > 0;
   const landmark = card.id.startsWith('anchor-');
+  const kind: SigilKind = landmark ? 'landmark' : card.kind;
 
   return (
-    <section className="es-glass tale-sheet" aria-labelledby="tale-card-title" data-kind={card.kind} data-landmark={landmark || undefined}>
-      <p className="tale-kind">{landmark ? 'Landmark · ' : ''}{KIND[card.kind]} · card {tale.encounters}</p>
+    <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={`${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`} side={`card ${tale.encounters}`}>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
       <p className="tale-text">{card.text}</p>
       {p.phase === 'choose' && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
@@ -55,10 +58,11 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           <div className="tale-options">
             {card.options.map((o, i) => (
               <button key={o.label} type="button" className="tale-option" onClick={() => api.choose(i, extras)}>
-                <span className="tale-option__label">{o.label}</span>
-                <span className="tale-option__odds">
-                  {ATTRIBUTE_NAME[o.attr]} · {optionDice(tale, adventurer, card, i) + extraDice} dice · need {optionNeed(p.diff, i)}
+                <span className="tale-option__what">
+                  <span className="tale-option__label">{o.label}</span>
+                  <span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}{i > 0 ? ' · the harder way' : ''}</span>
                 </span>
+                <span className="tale-option__odds">{optionDice(tale, adventurer, card, i) + extraDice} dice · {optionNeed(p.diff, i)}</span>
               </button>
             ))}
           </div>
@@ -81,9 +85,9 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           <Dice faces={p.faces} />
           <p className="tale-text">{shortByOne ? 'One success short. Spend a clue to roll one die again?' : 'Not enough. Cross-reference it?'}</p>
           <div className="tale-actions">
-            {p.canAbility ? <RitualButton onClick={api.ability}>Cross-Reference</RitualButton> : null}
-            {shortByOne ? <RitualButton onClick={api.reroll}>Reroll ({tale.clues} clue{tale.clues === 1 ? '' : 's'})</RitualButton> : null}
-            <RitualButton variant="ghost" onClick={api.accept}>Keep it</RitualButton>
+            {p.canAbility ? <Liquid onClick={api.ability}>Cross-Reference</Liquid> : null}
+            {shortByOne ? <Liquid onClick={api.reroll}>Reroll · {tale.clues} clue{tale.clues === 1 ? '' : 's'}</Liquid> : null}
+            <Liquid metal="steel" onClick={api.accept}>Keep it</Liquid>
           </div>
         </>
       ) : null}
@@ -97,11 +101,11 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           {card.footnote ? <p className="tale-foot">¹ {card.footnote}</p> : null}
           {card.truth ? <p className="tale-truth"><strong>True thing.</strong> {card.truth}</p> : null}
           <div className="tale-actions">
-            {canPress(tale) ? <RitualButton variant="ghost" onClick={api.press}>Deeper?</RitualButton> : null}
-            <RitualButton onClick={api.walkOn}>Walk on</RitualButton>
+            {canPress(tale) ? <Liquid metal="steel" onClick={api.press}>Deeper?</Liquid> : null}
+            <Liquid onClick={api.walkOn}>Walk on</Liquid>
           </div>
         </>
       ) : null}
-    </section>
+    </TaleFrame>
   );
 }

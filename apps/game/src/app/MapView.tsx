@@ -6,7 +6,7 @@
  * event bus, spawned entities before the map was listening, and lost them silently.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { levelState, load, speedMs, type BBox, type Collected, type RevealedPlace, type TrailPoint } from '@es3/core';
+import { levelState, load, speedMs, type BBox, type Collected, type LatLng, type RevealedPlace, type TrailPoint } from '@es3/core';
 import { GlassPanel } from '@es3/ui';
 import { MapCanvas, type MapHandle } from '../features/map/MapCanvas.js';
 import { useInitialPosition } from '../features/map/useInitialPosition.js';
@@ -71,6 +71,7 @@ export function MapView({ onLeave }: MapViewProps) {
   const [settings, onSettingsChange] = useSettings();
   const [nation] = useNation();
   const [taleOn] = useState(previewOn); // Season 4 preview, `?s4` (BRDC-FAST-001)
+  const [demoAt, setDemoAt] = useState<LatLng | null>(null); // the demo walker's dot
 
   // A lit screen + near-silent loop is the only way a backgrounded page keeps getting fixes.
   const keepAlive = useKeepAlive();
@@ -217,7 +218,7 @@ export function MapView({ onLeave }: MapViewProps) {
       <MapCanvas
         ref={mapRef}
         initialCentre={centre}
-        position={point}
+        position={demoAt ?? point}
         accuracyM={point?.accuracy}
         trail={trail.points}
         walkedPaths={trail.walkedPaths}
@@ -300,17 +301,14 @@ export function MapView({ onLeave }: MapViewProps) {
       />
 
       <TopStack hidden={sheetOpen}>
-        <FirstLook
-          repository={repository} now={clock.now} owned={territory.owned.length}
-          rivalCells={territory.cells.length} rivalBearing={territory.rivalBearing}
-        />
+        {/* Season 4 keeps the screen to its tiles and one card: Season 3's prompts wait (Infinite 2026-12-02). */}
+        {taleOn ? null : <FirstLook repository={repository} now={clock.now} owned={territory.owned.length} rivalCells={territory.cells.length} rivalBearing={territory.rivalBearing} />}
         <WalkPlayer playback={playback} />
-        <GuideNews {...aside.guideNews} />
-        <SurfaceNews news={surfaces.news} onDismiss={surfaces.dismiss} />
+        {taleOn ? null : <><GuideNews {...aside.guideNews} /><SurfaceNews news={surfaces.news} onDismiss={surfaces.dismiss} /></>}
         <MapNotices {...alerts} geo={geoTrouble(permission, status)} worldStirredMs={world.stirredMs} shifted={clock.shifted} offsetDays={clock.offsetDays} />
       </TopStack>
 
-      <Hud
+      {taleOn ? null : <Hud
         compact={sheetOpen}
         profile={profile}
         distanceM={trail.distanceM}
@@ -342,14 +340,14 @@ export function MapView({ onLeave }: MapViewProps) {
         onOpenKeep={castle && !isRoute ? inspect.onCastleTap : undefined}
         onHelp={aside.openHelp} nav={nav}
         onOpenLog={aside.openLog}
-      />
+      />}
 
       {aside.node}
       {EDITOR_AVAILABLE ? <EditorPanel editor={editor} /> : null}
       {/* Spelled out, not imported: only a literal lets the build drop the panel (BRDC-SIM-002). */}
       {import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? <PlaybackDev playback={playback} walked={trail.points} /> : null}
       <PouchGain collected={latestGain(latestGain(collected, discovery.revealGain), aside.landsGain)} settings={settings} />
-      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} sound={settings.sound} vibration={settings.vibration} /> : null}
+      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} sound={settings.sound} vibration={settings.vibration} onDemoPosition={setDemoAt} /> : null}
 
       <SettingsMenu
         settings={settings}

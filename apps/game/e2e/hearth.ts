@@ -59,9 +59,9 @@ export async function acceptHearth(page: Page, at: Coords): Promise<void> {
 }
 
 /**
- * Title screen, mode choice, Hearth, map — the whole opening, in the order a player
- * meets it. `mode` defaults to Adventure so every spec written before BRDC-MODE-001
- * keeps testing exactly what it always has; a route-mode spec passes `'route'`.
+ * Title screen, Hearth, map — the whole opening, in the order a player meets it. There
+ * is no mode choice any more (BRDC-MODE-004): a route-mode spec passes `'route'` and gets
+ * a save that already carries the mark, the way a route walker from before the change does.
  *
  * `everything` switches on "Show everything" (BRDC-ONBOARD-005) the same way, so every
  * spec written before the Charter opened pages one at a time still finds every tab; the
@@ -75,11 +75,16 @@ export async function openMap(
   everything = true,
 ): Promise<void> {
   if (everything) await showEverything(page);
+  if (mode === 'route') {
+    await page.addInitScript(() => {
+      window.localStorage.setItem('es3:mode', JSON.stringify({ v: 1, d: { mode: 'route' } }));
+      const raw = window.localStorage.getItem('es3:settings');
+      const env = raw ? (JSON.parse(raw) as { v: number; d: Record<string, unknown> }) : { v: 1, d: {} };
+      window.localStorage.setItem('es3:settings', JSON.stringify({ ...env, d: { ...env.d, shareWorld: true } }));
+    });
+  }
   await page.goto('/');
   await page.getByRole('button', { name: 'Begin the Awakening' }).click();
-  await page
-    .getByRole('button', { name: mode === 'route' ? 'Begin the Route' : 'Begin the Adventure' })
-    .click();
   await acceptHearth(page, at);
   await expect(page.locator(ready)).toBeVisible({ timeout: 20_000 });
 }

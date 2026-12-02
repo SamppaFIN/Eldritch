@@ -4,8 +4,6 @@ import type { GameMode, LatLng } from '@es3/core';
 import { GlassPanel } from '@es3/ui';
 import { TitleScreen } from './TitleScreen.js';
 import { Hearth } from '../features/hearth/Hearth.js';
-import { loadSettings, saveSettings } from '../features/hud/settings.js';
-import { ModeSelect } from '../features/mode/ModeSelect.js';
 import './mapview.css';
 
 /**
@@ -14,7 +12,7 @@ import './mapview.css';
  */
 const MapView = lazy(async () => ({ default: (await import('./MapView.js')).MapView }));
 
-type View = 'title' | 'mode' | 'hearth' | 'map';
+type View = 'title' | 'hearth' | 'map';
 
 interface Session {
   startedAt: number;
@@ -32,9 +30,10 @@ interface HearthMark {
   at: number;
 }
 
-/** The chosen mode, same shape of note as `HearthMark` — MapView's `useBoot` reads this
- *  once to seed the profile through `setMode` (BRDC-MODE-001). Chosen before the
- *  Hearth, since it changes nothing about the Hearth screen itself. */
+/** The mode, same shape of note as `HearthMark` — MapView's `useBoot` reads this once to
+ *  seed the profile through `setMode` (BRDC-MODE-001). There is no choice any more: every
+ *  new save is an adventure (Infinite 2026-12-02, BRDC-MODE-004). A route save made
+ *  before then keeps its mark until the season reset clears it. */
 interface ModeMark {
   mode: GameMode;
 }
@@ -42,14 +41,12 @@ interface ModeMark {
 /**
  * Where to go next, given only what has been agreed to so far.
  *
- * Mode comes before the Hearth: it changes nothing about founding one, so asking
- * afterwards would just be a second interruption. Shared between resuming a session
- * and starting fresh — both are "a session can outlive the question it never asked"
- * (the Hearth's own reasoning below), now with two questions instead of one. A plain
- * function, not a hook: it closes over nothing but localStorage, read fresh every call.
+ * Shared between resuming a session and starting fresh — both are "a session can outlive
+ * the question it never asked" (the Hearth's own reasoning below). A save without a mode
+ * is written down as an adventure on the way through: nobody is asked (BRDC-MODE-004).
  */
 function nextView(): View {
-  if (!load<ModeMark | null>('mode', null)) return 'mode';
+  if (!load<ModeMark | null>('mode', null)) saveNow<ModeMark>('mode', { mode: 'adventure' });
   return load<HearthMark | null>('hearth', null) ? 'map' : 'hearth';
 }
 
@@ -97,16 +94,8 @@ export function App() {
 
   const begin = useCallback(() => {
     saveNow<Session>('session', { startedAt: Date.now() });
-    // Someone who has already chosen a mode and accepted a Hearth is not asked again —
+    // Someone who has already accepted a Hearth is not asked again —
     // they are walking back into a sanctuary that exists, not founding a new one.
-    setView(nextView());
-  }, []);
-
-  const chooseMode = useCallback((mode: GameMode) => {
-    saveNow<ModeMark>('mode', { mode });
-    // Route mode exists for its leaderboard, and a leaderboard needs the player's figures
-    // to reach the Worker — so choosing it starts with sharing on (BRDC-SEASON-001).
-    if (mode === 'route') saveSettings({ ...loadSettings(), shareWorld: true });
     setView(nextView());
   }, []);
 
@@ -124,8 +113,6 @@ export function App() {
   if (view === 'title') {
     return <TitleScreen onBegin={begin} notice={notice} />;
   }
-
-  if (view === 'mode') return <ModeSelect onChoose={chooseMode} />;
 
   if (view === 'hearth') return <Hearth onAccept={acceptHearth} />;
 

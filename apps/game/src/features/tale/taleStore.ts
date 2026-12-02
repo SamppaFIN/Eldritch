@@ -11,15 +11,28 @@ import type { Adventurer, TaleState } from '@es3/core';
 const FLAG = 'preview-s4';
 const ADVENTURER = 'tale-adventurer';
 const CURRENT = 'tale-current';
+/** The demo walk keeps its own save: a demo never touches the real story (BRDC-FAST-001). */
+export const DEMO_NS = 'demo-';
 
-/** Read `?s4` once, remember it, and answer whether the preview is on. */
-export function previewOn(search: string = typeof location === 'undefined' ? '' : location.search): boolean {
-  const q = new URLSearchParams(search);
+const search = () => (typeof location === 'undefined' ? '' : location.search);
+
+/** Read `?s4` once, remember it, and answer whether the preview is on. `?s4=demo` counts. */
+export function previewOn(q0: string = search()): boolean {
+  const q = new URLSearchParams(q0);
   if (q.has('s4')) {
     if (q.get('s4') === 'off') remove(FLAG);
     else saveNow(FLAG, true);
   }
   return load<boolean>(FLAG, false);
+}
+
+/** `?s4=demo` opens straight into the demo walk. */
+export const demoAsked = (q0: string = search()): boolean => new URLSearchParams(q0).get('s4') === 'demo';
+
+/** A demo starts from nothing: no walker, no tale. */
+export function clearDemo(): void {
+  remove(DEMO_NS + ADVENTURER);
+  remove(DEMO_NS + CURRENT);
 }
 
 export interface SavedTale {
@@ -35,20 +48,20 @@ export interface SavedTale {
 }
 
 /** A preview adventurer from before the six callings has no class: start again. */
-export const loadAdventurer = (): Adventurer | null => {
-  const a = load<Adventurer | null>(ADVENTURER, null);
+export const loadAdventurer = (ns = ''): Adventurer | null => {
+  const a = load<Adventurer | null>(ns + ADVENTURER, null);
   // A walker made before the anchors (v0.12.0) has none visited yet.
   return a && a.cls ? { ...a, anchors: a.anchors ?? {} } : null;
 };
-export const saveAdventurer = (a: Adventurer | null): void => {
-  if (a) saveNow(ADVENTURER, a);
-  else remove(ADVENTURER);
+export const saveAdventurer = (a: Adventurer | null, ns = ''): void => {
+  if (a) saveNow(ns + ADVENTURER, a);
+  else remove(ns + ADVENTURER);
 };
-export function loadTale(distanceM: number, at: number): SavedTale {
-  const s = load<Partial<SavedTale>>(CURRENT, {});
+export function loadTale(distanceM: number, at: number, ns = ''): SavedTale {
+  const s = load<Partial<SavedTale>>(ns + CURRENT, {});
   return { tale: s.tale ?? null, walkedM: s.walkedM ?? 0, prevDistanceM: s.prevDistanceM ?? distanceM, clockMs: s.clockMs ?? 0, prevAt: s.prevAt ?? at };
 }
-export const saveTale = (s: SavedTale): void => void saveNow(CURRENT, s);
+export const saveTale = (s: SavedTale, ns = ''): void => void saveNow(ns + CURRENT, s);
 
 /** The local calendar day, for the night's rest. */
 export function localDay(t: number): string {
