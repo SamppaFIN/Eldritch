@@ -35,12 +35,13 @@ test('the title screen has no automatable accessibility violations', async ({ pa
   expect(report(results.violations)).toBe('');
 });
 
-test('the mode-select screen has no automatable accessibility violations', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Begin the Awakening' }).click();
-  await expect(page.getByRole('heading', { name: 'Choose Your Path' })).toBeVisible();
+// The mode-select screen is gone (BRDC-MODE-004); Season 4's opening takes its place here.
+test('the Season 4 opening has no automatable accessibility violations', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
+  await openMap(page);
+  await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toBeVisible();
 
-  const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const results = await new AxeBuilder({ page }).include('.tale-sheet').withTags(TAGS).analyze();
   expect(report(results.violations)).toBe('');
 });
 

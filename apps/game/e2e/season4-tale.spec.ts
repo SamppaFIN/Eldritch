@@ -40,6 +40,18 @@ function gpxVisit(to: { lat: number; lng: number }): string {
   return `<?xml version="1.0"?><gpx version="1.1" creator="test"><trk><trkseg>${body}</trkseg></trk></gpx>`;
 }
 
+/** Answer whatever the card asks, then walk on. */
+async function resolve(page: Page): Promise<void> {
+  const option = page.locator('.tale-sheet .tale-option').first();
+  if (await option.isVisible().catch(() => false)) {
+    await option.click();
+    const keep = page.getByRole('button', { name: 'Keep it' });
+    await page.waitForTimeout(300);
+    if (await keep.isVisible().catch(() => false)) await keep.click();
+  }
+  await page.getByRole('button', { name: 'Walk on' }).click();
+}
+
 const shot = (page: Page, name: string) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : Promise.resolve());
 
 test('Season 4 preview: a story begins, a card arrives on the walk, the tale ends', async ({ page }) => {
@@ -88,8 +100,9 @@ test('the demo walk: tap a calling, the phone walks the lake, cards come (Infini
   await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
   await openMap(page, HERE);
   await page.getByRole('button', { name: /demo walk/ }).click();
-  await expect(page.getByRole('group', { name: 'Demo walk' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '← Exit demo' })).toBeVisible();
   await page.getByRole('button', { name: /The Medium/ }).click();
+  await expect(page.getByRole('group', { name: 'Demo walk' })).toBeVisible();
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
   await page.getByRole('button', { name: /Speed ×8/ }).click(); // ×16
 
@@ -97,9 +110,9 @@ test('the demo walk: tap a calling, the phone walks the lake, cards come (Infini
   const card = page.locator('.tale-sheet');
   await expect(card).toBeVisible({ timeout: 30_000 });
   await shot(page, 'tale-demo-card');
-  const where = await page.locator('.tale-demo__where').textContent();
+  const where = await page.locator('.walk-bar__where').textContent();
   await page.waitForTimeout(1500);
-  expect(await page.locator('.tale-demo__where').textContent()).toBe(where);
+  expect(await page.locator('.walk-bar__where').textContent()).toBe(where);
   const option = card.locator('.tale-option').first();
   if (await option.isVisible().catch(() => false)) {
     await option.click();
@@ -109,6 +122,13 @@ test('the demo walk: tap a calling, the phone walks the lake, cards come (Infini
   }
   await page.getByRole('button', { name: 'Walk on' }).click();
   await shot(page, 'tale-demo-walk');
+
+  // "Simuloi seuraavaan korttiin": the wait skipped, the next card now.
+  await expect(card).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next card →' }).click();
+  await expect(card).toBeVisible();
+  await expect(card.locator('.tale-side')).toHaveText('card 2');
+  await resolve(page);
 
   // Out of the demo, the real story is untouched: still no walker chosen.
   await page.getByRole('button', { name: 'Exit demo' }).click();

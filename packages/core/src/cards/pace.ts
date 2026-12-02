@@ -40,6 +40,24 @@ export function encounterDue(t: PaceInput, now: number, distanceM: number, calm 
 }
 
 /** The latitude band that tunes the deck. */
+/** How far off the next card is: time and metres still to go, and the share already behind. */
+export interface UntilNext {
+  ms: number;
+  m: number;
+  /** 0 … 1: the slower of the two clocks — a card needs both. */
+  share: number;
+}
+
+export function untilNext(t: PaceInput, now: number, distanceM: number, calm = false): UntilNext {
+  const first = t.encounters === 0;
+  const needMs = first ? FIRST_AFTER_MS : PACE_MS;
+  const needM = first ? FIRST_AFTER_M : calm ? PACE_M_CALM : PACE_M;
+  const doneMs = now - (first ? t.startedAt : t.lastAt);
+  const doneM = distanceM - (first ? t.startDistanceM : t.lastDistanceM);
+  const clamp = (x: number) => Math.max(0, Math.min(1, x));
+  return { ms: Math.max(0, needMs - doneMs), m: Math.max(0, needM - doneM), share: Math.min(clamp(doneMs / needMs), clamp(doneM / needM)) };
+}
+
 export function toneZone(lat: number): ToneZone {
   if (lat >= 66.5) return 'arctic';
   if (lat >= 55) return 'northern';

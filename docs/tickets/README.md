@@ -658,6 +658,10 @@ sulkee). Moottori `packages/core/src/cards/`, kuusi kutsumusta ja 143 korttia (1
 19 ankkurikorttia kiinteissä paikoissa); HAND-001, ADVENTURER-001, FAST-001, LORE-001,
 ROUTESEED-001 ja ANCHOR-001 `in-progress`. Nosto: päivä + res 9 -solu, maasto painottaa,
 kauden Doom nostaa vaikeiden korttien osuutta.
+**2026-12-02:** tarina alkaa yhdellä napautuksella (kutsumukset värikkäinä sanoina), demokävely
+(`?s4=demo`), kortit Claude Designin mukaan ja nestemäiset metallinapit, "Next card" -nappi.
+`BRDC-MODE-004` (vain seikkailumoodi) `done`; `BRDC-SEASON-009` (puhdas pöytä Season 4:n
+avauksessa, Infinite ajaa) `todo`.
 
 | Tiketti | Mitä | Effort | Riippuu |
 |---|---|---|---|

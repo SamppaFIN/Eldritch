@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.12.2",
+    "date": "2026-12-02",
+    "notes": [
+      "A new sanctuary no longer asks you to choose between the Route and the Adventure: every walk is an adventure now. A Route you already have keeps going as it is.",
+      "Behind the scenes: Season 4's test has a demo walk, a one-tap start and a new look."
+    ]
+  },
+  {
     "version": "0.12.1",
     "date": "2026-12-01",
     "notes": [

@@ -10,13 +10,13 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { HORROR_FLIP, INSANITY_END, PRELUDES, classOf, taleActNeed, taleShadowThreshold } from '@es3/core';
 import type { LatLng } from '@es3/core';
-import { DemoBar } from './DemoBar.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
 import { TaleHud } from './TaleHud.js';
+import { WalkBar } from './WalkBar.js';
 import { CALLING, TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { DEMO_NS, clearDemo, demoAsked } from './taleStore.js';
-import { useDemoWalk } from './useDemoWalk.js';
+import { useDemoWalk, type DemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
 import './tale.css';
 
@@ -37,13 +37,16 @@ interface StageProps {
   point: LatLng | null;
   sound: boolean;
   vibration: boolean;
-  demo: boolean;
-  demoDone: boolean;
+  walk: DemoWalk | null;
   onHold: (held: boolean) => void;
   onDemo?: (() => void) | undefined;
+  onAgain: () => void;
+  onExit: () => void;
 }
 
-function TaleStage({ ns, distanceM, at, point, sound, vibration, demo, demoDone, onHold, onDemo }: StageProps) {
+function TaleStage({ ns, distanceM, at, point, sound, vibration, walk, onHold, onDemo, onAgain, onExit }: StageProps) {
+  const demo = walk !== null;
+  const demoDone = walk?.done ?? false;
   const api = useTale({ distanceM, at, point, sound, vibration, ns });
   const { adventurer: a, tale, ending } = api;
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
@@ -65,12 +68,16 @@ function TaleStage({ ns, distanceM, at, point, sound, vibration, demo, demoDone,
     return () => root.removeAttribute('data-tale');
   }, []);
 
-  if (!a) return <TaleOpening demo={demo} onPick={(cls) => api.create('', cls)} onDemo={onDemo} />;
+  if (!a) return <TaleOpening demo={demo} onPick={(cls) => api.create('', cls)} onDemo={onDemo} onExit={onExit} />;
   const cls = classOf(a.cls);
 
   return (
     <>
-      <TaleHud adventurer={a} tale={tale} onEnd={api.end} onNew={api.newAdventurer} />
+      <TaleHud adventurer={a} tale={tale} />
+      <WalkBar
+        adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM}
+        onNext={api.next} onEnd={api.end} onNew={api.newAdventurer} walk={walk} onAgain={onAgain} onExit={onExit}
+      />
 
       {prelude && tale ? (
         <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
@@ -134,12 +141,12 @@ export function TaleLayer({ distanceM, at, point, sound, vibration, onDemoPositi
         {...feed}
         sound={sound}
         vibration={vibration}
-        demo={demo}
-        demoDone={walk.done}
+        walk={demo ? walk : null}
         onHold={setHeld}
         onDemo={demo ? undefined : startDemo}
+        onAgain={startDemo}
+        onExit={() => setDemo(false)}
       />
-      {demo ? <DemoBar walk={walk} onAgain={startDemo} onExit={() => setDemo(false)} /> : null}
     </>
   );
 }

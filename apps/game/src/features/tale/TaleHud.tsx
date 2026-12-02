@@ -1,6 +1,6 @@
 /**
  * Four tiles along the top — Mind, Shadow, the Act, Steps — as on the Claude Design board
- * (Kesken kävelyn), and one steel button to end the walk (BRDC-FAST-001).
+ * (Kesken kävelyn); the buttons live in the walk bar below (BRDC-FAST-001).
  *
  * The tiles measure themselves into `--tale-hud-h`, so notices drop in below them.
  */
@@ -8,7 +8,6 @@ import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { HORROR_FLIP, INSANITY_END, MADNESS, maxMind, taleActNeed, taleShadowThreshold } from '@es3/core';
 import type { Adventurer, TaleState } from '@es3/core';
-import { Liquid } from './parts.js';
 
 interface Tile {
   label: string;
@@ -20,11 +19,9 @@ interface Tile {
 export interface TaleHudProps {
   adventurer: Adventurer;
   tale: TaleState | null;
-  onEnd: () => void;
-  onNew: () => void;
 }
 
-export function TaleHud({ adventurer: a, tale, onEnd, onNew }: TaleHudProps) {
+export function TaleHud({ adventurer: a, tale }: TaleHudProps) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = document.documentElement;
@@ -67,13 +64,6 @@ export function TaleHud({ adventurer: a, tale, onEnd, onNew }: TaleHudProps) {
           <p className="tale-chip">Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
         ) : null}
         {goals.length ? <p className="tale-chip tale-chip--madness">{goals.map((g) => g.goal).join(' · ')}</p> : null}
-        {a.ended ? (
-          <Liquid small onClick={onNew}>Story told · begin again</Liquid>
-        ) : tale ? (
-          <Liquid small metal="steel" onClick={onEnd}>End the walk</Liquid>
-        ) : (
-          <p className="tale-chip">Walk, and a tale begins.</p>
-        )}
       </div>
     </div>
   );

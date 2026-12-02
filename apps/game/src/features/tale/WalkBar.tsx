@@ -1,0 +1,99 @@
+/**
+ * The bar along the bottom while you walk (BRDC-FAST-001): an aurora over the glass, how
+ * close the next card is, and the buttons — "Next card" first.
+ *
+ * Infinite 2026-12-02: *"alapaneeli on tosi väritön ja tylsä.. laita nappi, simuloi
+ * seuraavaan korttiin"*. One bar for both the real walk and the demo; the demo adds pause,
+ * speed and its own way out.
+ */
+import { useId } from 'react';
+import type { CSSProperties } from 'react';
+import { untilNext } from '@es3/core';
+import type { Adventurer, TaleState } from '@es3/core';
+import { Liquid } from './parts.js';
+import type { DemoWalk } from './useDemoWalk.js';
+
+const km = (m: number) => (m / 1000).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.ceil((ms % 60_000) / 1000) % 60).padStart(2, '0')}`;
+
+/** Three aurora curtains, drawn once: two waves each, the light hanging from them. */
+const CURTAINS = [0, 1, 2]
+  .map((c) => {
+    let d = '';
+    for (let x = 0; x <= 400; x += 5) d += `${x ? 'L' : 'M'}${x} ${(14 + c * 6 + 6 * Math.sin(0.03 * x + c * 2) + 3 * Math.sin(0.09 * x - c)).toFixed(1)}`;
+    return d;
+  });
+
+export interface WalkBarProps {
+  adventurer: Adventurer;
+  tale: TaleState | null;
+  clockMs: number;
+  walkedM: number;
+  onNext: () => void;
+  onEnd: () => void;
+  onNew: () => void;
+  walk: DemoWalk | null;
+  onAgain: () => void;
+  onExit: () => void;
+}
+
+export function WalkBar({ adventurer: a, tale, clockMs, walkedM, onNext, onEnd, onNew, walk, onAgain, onExit }: WalkBarProps) {
+  const gid = useId();
+  const until = tale && !tale.current ? untilNext(tale, clockMs, walkedM) : null;
+  const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : 'Walking';
+
+  return (
+    <div className="walk-bar" role="group" aria-label={walk ? 'Demo walk' : 'Walk'}>
+      <svg className="walk-bar__aurora" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={gid} x1="0" x2="1">
+            <stop offset="0" stopColor="var(--mystic-cyan)" />
+            <stop offset="0.5" stopColor="var(--awareness-green)" />
+            <stop offset="1" stopColor="var(--s4-spell)" />
+          </linearGradient>
+        </defs>
+        {CURTAINS.map((d, i) => (
+          <path key={i} d={d} className="walk-bar__curtain" stroke={`url(#${gid})`} style={{ animationDelay: `${i * -2.2}s` } as CSSProperties} />
+        ))}
+      </svg>
+
+      <div className="walk-bar__line">
+        <p className="walk-bar__where" aria-live="polite">
+          <span className="walk-bar__dot" aria-hidden="true" />
+          {where}
+        </p>
+        {until ? (
+          <p className="walk-bar__next">
+            Next card {until.share >= 1 ? 'any moment' : `≈ ${clock(until.ms)} · ${Math.ceil(until.m)} m`}
+          </p>
+        ) : !tale && !a.ended ? (
+          <p className="walk-bar__next">Walk, and a tale begins.</p>
+        ) : null}
+      </div>
+      {until ? (
+        <div className="walk-bar__meter" style={{ '--share': `${Math.round(until.share * 100)}%` } as CSSProperties} role="progressbar" aria-label="Next card" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(until.share * 100)} />
+      ) : null}
+
+      <div className="walk-bar__do">
+        {a.ended ? (
+          <Liquid small onClick={onNew}>Story told · begin again</Liquid>
+        ) : walk?.done && !tale ? (
+          <Liquid small onClick={onAgain}>Walk it again</Liquid>
+        ) : (
+          <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : 'Begin now'}</Liquid>
+        )}
+        {walk && !walk.done ? (
+          <>
+            <Liquid small metal="steel" onClick={walk.togglePause} aria-pressed={walk.paused}>{walk.paused ? 'Walk' : 'Pause'}</Liquid>
+            <Liquid small metal="steel" onClick={walk.faster} aria-label={`Speed ×${walk.speed}, tap for the next`}>×{walk.speed}</Liquid>
+          </>
+        ) : null}
+        {walk ? (
+          <Liquid small metal="steel" onClick={onExit}>Exit demo</Liquid>
+        ) : tale ? (
+          <Liquid small metal="steel" onClick={onEnd}>End the walk</Liquid>
+        ) : null}
+      </div>
+    </div>
+  );
+}

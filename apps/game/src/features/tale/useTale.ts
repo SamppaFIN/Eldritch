@@ -46,7 +46,11 @@ export interface TaleApi {
   tale: TaleState | null;
   ending: Ending | null;
   walkedM: number;
+  /** The tale's own clock, for "how long until the next card". */
+  clockMs: number;
   create: (name: string, cls: ClassId) => void;
+  /** Skip the wait: the next card now (or the tale, if none is running). */
+  next: () => void;
   begin: () => void;
   choose: (index: number, extras: Extras) => void;
   reroll: () => void;
@@ -59,7 +63,7 @@ export interface TaleApi {
   newAdventurer: () => void;
 }
 
-interface Story {
+export interface Story {
   adventurer: Adventurer | null;
   saved: SavedTale;
   ending: Ending | null;
@@ -106,6 +110,24 @@ export function advance(cur: Story, { distanceM, at, point, calm, doom }: Fix): 
     }
   }
   return { ...cur, adventurer: next, saved: { tale, walkedM, prevDistanceM: distanceM, clockMs, prevAt: at } };
+}
+
+/**
+ * "Simuloi seuraavaan korttiin" (Infinite 2026-12-02): the wait skipped, the card dealt as
+ * if it were due — a landmark within reach still deals its own. The pace starts again
+ * from here, so the card after comes at the usual distance.
+ */
+export function drawNow(cur: Story, point: LatLng | null, at: number, doom: number): Story {
+  const a = cur.adventurer, s = cur.saved, tale = s.tale;
+  if (!a || a.ended) return cur;
+  if (!tale) return { ...cur, saved: { ...s, tale: open(a, s, localDay(at), point) } };
+  if (tale.current) return cur;
+  const day = localDay(at);
+  const cell = point ? cellAt(point) : null;
+  const site = point ? anchorWithin(a, day, point, taleAnchorSites()) : null;
+  const where: Where = site ? { anchor: { site, day } } : cell ? { terrain: terrainAt(cell).kind } : {};
+  const step = drawEncounter(tale, a, cell ? routeKey(day, cell) : `${day}:here`, s.clockMs, s.walkedM, doom, Math.random, where);
+  return { ...cur, adventurer: step.adventurer, saved: { ...s, tale: step.tale } };
 }
 
 export function useTale({ distanceM, at, point, sound, vibration, calm = false, ns = '' }: UseTaleInput): TaleApi {
@@ -181,6 +203,12 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     tale,
     ending: story.ending,
     walkedM: story.saved.walkedM,
+    clockMs: story.saved.clockMs,
+    next: () => {
+      unlockAudio();
+      const { at: t, point: p } = here.current;
+      setStory((cur) => drawNow(cur, p, t, doom));
+    },
     // Choosing a calling is the start of the story: the first tale opens with it.
     create: (name, cls) => {
       unlockAudio();

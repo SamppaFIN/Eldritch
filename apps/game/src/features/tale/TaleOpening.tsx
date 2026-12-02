@@ -26,9 +26,11 @@ export interface TaleOpeningProps {
   onPick: (cls: ClassId) => void;
   /** Offered only outside the demo: try the whole thing without walking. */
   onDemo?: (() => void) | undefined;
+  /** Inside the demo: back to the real walk. */
+  onExit?: (() => void) | undefined;
 }
 
-export function TaleOpening({ demo, onPick, onDemo }: TaleOpeningProps) {
+export function TaleOpening({ demo, onPick, onDemo, onExit }: TaleOpeningProps) {
   return (
     <TaleFrame kind="prelude" id="opening" titleId="tale-open-title" head={demo ? 'Demo walk' : 'Season 4'} side="The Call of the Aurora">
       <h2 id="tale-open-title" className="tale-title">Who walks tonight?</h2>
@@ -51,6 +53,11 @@ export function TaleOpening({ demo, onPick, onDemo }: TaleOpeningProps) {
       {onDemo ? (
         <button type="button" className="tale-link" onClick={onDemo}>
           Try it first as a demo walk →
+        </button>
+      ) : null}
+      {demo && onExit ? (
+        <button type="button" className="tale-link" onClick={onExit}>
+          ← Exit demo
         </button>
       ) : null}
     </TaleFrame>

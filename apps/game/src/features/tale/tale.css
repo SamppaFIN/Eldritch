@@ -286,31 +286,62 @@
 /* Notices drop in below the tiles. */
 :root[data-tale] .top-stack { top: calc(max(var(--space-3), env(safe-area-inset-top)) + var(--tale-hud-h, 7rem) + var(--space-2)); }
 
-/* --- The demo walk's own bar ---------------------------------------------------- */
-.tale-demo {
+/* --- The walk bar: an aurora over the glass, the next card, the buttons --------- */
+.walk-bar {
   position: fixed;
   z-index: var(--z-hud);
   left: var(--space-2);
   right: var(--space-2);
   bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3);
+  overflow: hidden;
+  isolation: isolate;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-tint-deep);
+  border: 1px solid color-mix(in oklch, var(--mystic-cyan) 45%, transparent);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklch, var(--awareness-green) 22%, transparent), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, color-mix(in oklch, var(--s4-spell) 30%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in oklch, var(--cosmic-purple) 80%, transparent), var(--glass-tint-deep));
   backdrop-filter: var(--glass-filter);
   -webkit-backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shadow), 0 0 28px color-mix(in oklch, var(--awareness-green) 18%, transparent);
 }
-.tale-demo__where { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-numeric); font-size: var(--text-sm); color: var(--text); }
-.tale-demo__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sacred-gold); animation: tale-pulse 2.4s ease-in-out infinite; }
-.tale-demo__do { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.walk-bar__aurora {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: 2.6rem;
+  opacity: 0.5;
+}
+.walk-bar__curtain {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 1 6;
+  filter: blur(1.5px);
+  animation: walk-sway 6.6s ease-in-out infinite alternate;
+}
+.walk-bar__line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.walk-bar__where { margin: 0; display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-numeric); font-size: var(--text-sm); font-weight: 700; color: var(--text); text-shadow: 0 1px 3px var(--plate), 0 0 8px var(--plate); }
+.walk-bar__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--awareness-green); box-shadow: 0 0 10px var(--awareness-green); animation: tale-pulse 2.4s ease-in-out infinite; }
+.walk-bar__next { margin: 0; font-family: var(--font-numeric); font-size: var(--text-sm); color: var(--sacred-gold); }
+.walk-bar__meter {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--mystic-cyan), var(--awareness-green) var(--share), var(--glass-border) var(--share));
+  box-shadow: 0 0 10px color-mix(in oklch, var(--awareness-green) 40%, transparent);
+  transition: background var(--dur-slow) var(--ease);
+}
+.walk-bar__do { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.walk-bar__do > .liquid:first-child { flex: 1 1 9rem; }
+.walk-bar .liquid:disabled { opacity: 0.45; cursor: default; filter: none; }
 
 @media (min-width: 720px) {
-  .tale-sheet, .tale-demo { left: auto; right: var(--space-4); width: 27rem; }
+  .tale-sheet, .walk-bar { left: auto; right: var(--space-4); width: 27rem; }
   .tale-hud { left: auto; width: 27rem; }
 }
 
@@ -319,8 +350,9 @@
 @keyframes tale-draw { to { stroke-dashoffset: 0; } }
 @keyframes tale-roll { from { transform: rotate(-25deg) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes tale-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes walk-sway { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
 @media (prefers-reduced-motion: reduce) {
-  .tale-sheet, .tale-rim, .tale-die, .tale-demo__dot { animation: none; }
+  .tale-sheet, .tale-rim, .tale-die, .walk-bar__dot, .walk-bar__curtain { animation: none; }
   .tale-sigil__path { animation: none; stroke-dashoffset: 0; }
   .tale-option:hover, .liquid:active { transform: none; }
 }

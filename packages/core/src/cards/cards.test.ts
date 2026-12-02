@@ -7,7 +7,7 @@ import { CLASSES } from './classes.js';
 import { ANCHOR_CARDS } from './content/anchors.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { EPILOGUES, KEEP_CARDS, MADNESS, PRELUDES } from './content/keep.js';
-import { FIRST_AFTER_M, FIRST_AFTER_MS, PACE_M, PACE_M_CALM, PACE_MS, encounterDue, hardShare, mythosCost, stepsFor, toneZone } from './pace.js';
+import { FIRST_AFTER_M, FIRST_AFTER_MS, PACE_M, PACE_M_CALM, PACE_MS, encounterDue, hardShare, mythosCost, stepsFor, toneZone, untilNext } from './pace.js';
 import { hashString, seeded, weighted } from './rng.js';
 import type { Adventurer } from './types.js';
 
@@ -51,6 +51,14 @@ describe('pace', () => {
     expect(encounterDue(later, 1000 + PACE_MS * 10, 500)).toBe(false);
     expect(encounterDue(later, 1000 + PACE_MS, 500 + PACE_M_CALM)).toBe(false);
     expect(encounterDue(later, 1000 + PACE_MS, 500 + PACE_M_CALM, true)).toBe(true);
+  });
+  it('how far off the next card is: the slower clock sets the share', () => {
+    expect(untilNext(t, 30_000, 100 + 50)).toEqual({ ms: 30_000, m: 0, share: 0.5 });
+    expect(untilNext(t, FIRST_AFTER_MS * 2, 100 + 10)).toEqual({ ms: 0, m: 40, share: 0.2 });
+    const later = { ...t, encounters: 1, lastAt: 1000, lastDistanceM: 500 };
+    expect(untilNext(later, 1000 + PACE_MS, 500 + PACE_M).share).toBe(1);
+    expect(untilNext(later, 1000, 500 + PACE_M_CALM, true)).toMatchObject({ ms: PACE_MS, m: 0, share: 0 });
+    expect(untilNext(later, 0, 0).share).toBe(0);
   });
   it('steps, mythos price and the season ramp', () => {
     expect(stepsFor(750)).toBe(1000);
