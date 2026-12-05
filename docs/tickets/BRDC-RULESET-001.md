@@ -28,7 +28,10 @@ palattavaa ei ole. Jos ne jätetään, uusi kausi on sama sekava peli kuin ennen
       4X-pinnoilla: `works`, `research`, `rites`, `mana`, `wonders`, `citizens`,
       `masterworks`, `great`, `trade`, `yields`. Sama sauma kuin ONBOARD-005, ei uutta mekanismia
 - [~] Client: `useTaleOn` avaa korttipelin, kun jaettu kausi on `cards` (tai `?s4`), ja
-      korttipeli piilottaa jo Season 3:n HUDin, valikot ja kehotteet. `shown`-suodatus puuttuu.
+      korttipeli piilottaa jo Season 3:n HUDin, valikot ja kehotteet. v0.13.2 (Infinite 2026-12-05,
+      *"disabloi heksat ja keep"*): kartta näyttää vain kävellyn maaston (`groundOnly`), heksa ei ole
+      nappi, Keep, rajat, tuotot, rakennukset ja valtausefektit piilossa, valikosta pois Retire,
+      Codex, Hall ja Clan. Valtaus pyörii yhä taustalla sumun avaajana. `shown`-suodatus puuttuu.
       Alkuperäinen: client suodattaa saman `shown`-funktion kautta: `cards`-säännöillä 4X-pinnat eivät näy
       Keepissä, heksakortissa eivätkä kartalla
 - [ ] Talous jäätyy, ei nollaudu: tuotanto, varastot, rakennukset ja tutkimus jäävät

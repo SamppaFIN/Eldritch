@@ -157,6 +157,9 @@ test('oikea-kavely: a real walk, and what the bar says between cards', async ({ 
   const walking = playRoute(page, { text: gpxNorth(60), name: 'north.gpx' }, 15);
   await page.waitForTimeout(3_000);
   await j.look('walking');
+  // A player taps the ground they stand on: what opens?
+  await j.tap(page.locator('.maplibregl-canvas'), 'tap the hex underfoot');
+  await j.look('tap-hex');
   const cards: Played[] = [];
   await walking;
   // Cards that came on the walk, read one by one; the bar between them is what a walker sees.

@@ -100,7 +100,7 @@ export interface MapCanvasProps {
    * lives here only because the grid and drag-painting need the map itself.
    */
   editor?: Editor | undefined;
-  onPlaceTap?: (h3: string) => void; // an Anchor Stone or temple marker is tapped
+  onPlaceTap?: ((h3: string) => void) | undefined; // an Anchor Stone or temple marker is tapped
   /** Called when the Keep marker is tapped — opens the nation panel. */
   onCastleTap?: (() => void) | undefined;
   /** Called when the viewport settles, so the caller can query that region. */
@@ -112,7 +112,7 @@ export interface MapCanvasProps {
   /** Draw every Work as its own isometric icon (BRDC-ART-003). Off = the single glyph. */
   buildingIcons?: boolean;
   /** Each hex's yield on the map, and its toggle beside the camera button (BRDC-MAP-008). */
-  yieldOverlay?: { on: boolean; onToggle: () => void };
+  yieldOverlay?: { on: boolean; onToggle: () => void } | undefined;
   bannerId?: BannerId | null; // the Keep banner, drawn on held hexes (BRDC-BANNER-001)
   revealed?: Readonly<Record<H3Index, number>>; // revealed cells (BRDC-SIGIL-003) — gates the bounty layer
   onBasemapChange?: (state: BasemapState) => void;

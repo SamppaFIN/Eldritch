@@ -2,3 +2,4 @@
 export { TaleLayer } from './TaleLayer.js';
 export { previewOn } from './taleStore.js';
 export { useTaleOn } from './useTaleOn.js';
+export { NOTHING_REVEALED, NO_HEXES, groundOnly } from './groundOnly.js';

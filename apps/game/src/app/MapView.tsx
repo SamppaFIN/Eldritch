@@ -56,7 +56,7 @@ import { useSharedWorld } from '../features/territory/useSharedWorld.js';
 import { keepIfSame } from '../features/map/keepIfSame.js';
 import { nextLoaded } from '../features/map/viewportHysteresis.js';
 import { SeasonGate } from '../features/season/SeasonGate.js';
-import { TaleLayer, useTaleOn } from '../features/tale/index.js';
+import { NOTHING_REVEALED, NO_HEXES, TaleLayer, groundOnly, useTaleOn } from '../features/tale/index.js';
 import './mapview.css';
 
 export interface MapViewProps {
@@ -85,6 +85,7 @@ export function MapView({ onLeave }: MapViewProps) {
   const { repository, alerts, profile, setProfile, castle } = useBoot(clock.now, clock);
   // Chosen once per save (BRDC-MODE-001); gates every screen beyond walking-and-claiming.
   const isRoute = profile?.mode === 'route';
+  const noKeep = isRoute || taleOn; // Season 4: only the ground, walked — no Keep, no hex actions (Infinite 2026-12-05)
 
   // Dev only, and compiled out of a player's build (BRDC-MAP-EDIT-001).
   const editor = useEditor();
@@ -161,6 +162,7 @@ export function MapView({ onLeave }: MapViewProps) {
 
   // What the map may draw: fog of war, minus wherever a Scrying is looking.
   const shownCells = useShownCells({ cells: territory.cells, owned: territory.owned, active: inspect.spell.active, xp: profile?.xp ?? 0, now: clock.now, repository });
+  const mapCells = useMemo(() => (taleOn ? groundOnly(shownCells) : shownCells), [taleOn, shownCells]);
 
   const pace = useMemo(() => {
     const pts = trail.points;
@@ -170,7 +172,7 @@ export function MapView({ onLeave }: MapViewProps) {
 
   // The cell underfoot — held against GPS jitter while still (BRDC-DWELL-002).
   const standingOn = useStandingCell(point, pace);
-  const nav = useSheetLinks({ repository, standingOn, owned: territory.owned, now: clock.now, onPlanted: territory.refresh, onOpenLands: aside.openLands, shown: surfaces.shown, to: { research: isRoute ? undefined : inspect.openResearch, keep: castle && !isRoute ? inspect.onCastleTap : undefined } });
+  const nav = useSheetLinks({ repository, standingOn, owned: territory.owned, now: clock.now, onPlanted: territory.refresh, onOpenLands: aside.openLands, shown: surfaces.shown, to: { research: noKeep ? undefined : inspect.openResearch, keep: castle && !noKeep ? inspect.onCastleTap : undefined } });
   const mapRef = useRef<MapHandle | null>(null);
 
   const moments = useMoments();
@@ -222,34 +224,33 @@ export function MapView({ onLeave }: MapViewProps) {
         accuracyM={point?.accuracy}
         trail={trail.points}
         walkedPaths={trail.walkedPaths}
-        auraCells={inspect.auraCells}
-        cells={shownCells}
+        auraCells={taleOn ? NO_HEXES : inspect.auraCells}
+        cells={mapCells}
         playerId={profile?.id ?? null}
         places={places} repository={repository}
-        questSites={quest.questSites}
-        castle={castle} hearthRing={territory.hearthRing}
+        questSites={taleOn ? NO_HEXES : quest.questSites}
+        castle={taleOn ? null : castle} hearthRing={territory.hearthRing}
         now={minuteNow}
         awakening={awakening}
         initialZoom={openingZoom}
-        buildingIcons={settings.buildingIcons} yieldOverlay={{ on: settings.yieldOverlay, onToggle: () => onSettingsChange({ ...settings, yieldOverlay: !settings.yieldOverlay }) }}
+        buildingIcons={settings.buildingIcons && !taleOn} yieldOverlay={taleOn ? undefined : { on: settings.yieldOverlay, onToggle: () => onSettingsChange({ ...settings, yieldOverlay: !settings.yieldOverlay }) }}
         // No nation identity for a route-mode save: no Keep screen sets one (BRDC-MODE-001).
-        bannerId={isRoute ? null : nation.bannerId}
-        revealed={discovery.revealed}
+        bannerId={noKeep ? null : nation.bannerId}
+        revealed={taleOn ? NOTHING_REVEALED : discovery.revealed}
         onBasemapChange={setBasemap}
         // While the editor is open the map belongs to it: a tap paints and must not also
         // open a cell card (BRDC-MAP-EDIT-002).
-        onCellTap={editor.on ? undefined : inspect.onCellTap}
+        onCellTap={editor.on || taleOn ? undefined : inspect.onCellTap}
         editor={EDITOR_AVAILABLE ? editor : undefined}
-        onPlaceTap={inspect.onPlaceTap}
+        onPlaceTap={taleOn ? undefined : inspect.onPlaceTap}
         // Route mode still marks the home cell on the map — it is just not a button
         // (BRDC-MODE-001): there is no Keep screen behind it to open.
-        onCastleTap={isRoute ? undefined : inspect.onCastleTap}
+        onCastleTap={noKeep ? undefined : inspect.onCastleTap}
         onViewportChange={onViewportChange}
         onCellTerrain={onCellTerrain}
       />
 
-      <ClaimBurst claim={territory.lastClaim} />
-      <MomentFx moments={moments} />
+      {taleOn ? null : <><ClaimBurst claim={territory.lastClaim} /><MomentFx moments={moments} /></>}
       <AdventureOverlays
         isRoute={isRoute || taleOn /* Season 4 preview: Season 3's moments wait (BRDC-RULESET-001) */}
         discovery={discovery}
@@ -262,7 +263,7 @@ export function MapView({ onLeave }: MapViewProps) {
       />
       <PlaceReveal revealed={trail.revealed} />
 
-      {inspect.sanctum && !isRoute ? (
+      {inspect.sanctum && !noKeep ? (
         <HearthPanel
           owned={territory.owned} resources={resources} places={places}
           level={levelState(profile?.xp ?? 0).level} levelName={levelState(profile?.xp ?? 0).name}
@@ -273,7 +274,7 @@ export function MapView({ onLeave }: MapViewProps) {
         />
       ) : null}
 
-      <ResearchDialog open={inspect.researchOpen && !isRoute} research={inspect.research} pool={resources} wisdomPerHour={forecast?.perHour.wisdom ?? 0} onClose={inspect.closeResearch} repository={repository} />
+      <ResearchDialog open={inspect.researchOpen && !noKeep} research={inspect.research} pool={resources} wisdomPerHour={forecast?.perHour.wisdom ?? 0} onClose={inspect.closeResearch} repository={repository} />
 
       <CellPanel
         cell={inspect.cell}
@@ -336,8 +337,8 @@ export function MapView({ onLeave }: MapViewProps) {
         waypoint={quest.waypoint}
         onWaypointSeen={quest.onWaypointSeen}
         onOpenCharacter={aside.openCharacter} onShowMap={aside.closeAll}
-        onOpenResearch={isRoute || !surfaces.shown('research') ? undefined : inspect.openResearch}
-        onOpenKeep={castle && !isRoute ? inspect.onCastleTap : undefined}
+        onOpenResearch={noKeep || !surfaces.shown('research') ? undefined : inspect.openResearch}
+        onOpenKeep={castle && !noKeep ? inspect.onCastleTap : undefined}
         onHelp={aside.openHelp} nav={nav}
         onOpenLog={aside.openLog}
       />}
@@ -346,7 +347,7 @@ export function MapView({ onLeave }: MapViewProps) {
       {EDITOR_AVAILABLE ? <EditorPanel editor={editor} /> : null}
       {/* Spelled out, not imported: only a literal lets the build drop the panel (BRDC-SIM-002). */}
       {import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? <PlaybackDev playback={playback} walked={trail.points} /> : null}
-      <PouchGain collected={latestGain(latestGain(collected, discovery.revealGain), aside.landsGain)} settings={settings} />
+      {taleOn ? null : <PouchGain collected={latestGain(latestGain(collected, discovery.revealGain), aside.landsGain)} settings={settings} />}
       {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} settings={settings} onSettings={onSettingsChange} repository={repository} onDemoPosition={setDemoAt} /> : null}
 
       <SettingsMenu
@@ -357,13 +358,13 @@ export function MapView({ onLeave }: MapViewProps) {
         // Clans, the Wager, retiring a kingdom, and the Hall of Fame it retires into are
         // all sanctuary ceremony built around adventure stats a route-mode save never
         // has (BRDC-MODE-001).
-        onRetireKingdom={isRoute ? undefined : () => setConfirming('retire')}
+        onRetireKingdom={noKeep ? undefined : () => setConfirming('retire')}
         onOpenLog={aside.openLog}
-        onOpenCodex={isRoute ? undefined : aside.openCodex}
+        onOpenCodex={noKeep ? undefined : aside.openCodex}
         onOpenRouteCodex={isRoute ? aside.openRouteCodex : undefined} onOpenSeason={aside.openSeason}
-        onOpenHallOfFame={isRoute ? undefined : aside.openHallOfFame}
-        onOpenClan={isRoute ? undefined : aside.openClan}
-        onOpenClanCodex={isRoute ? undefined : aside.openClanCodex} onOpenGpx={aside.openGpx}
+        onOpenHallOfFame={noKeep ? undefined : aside.openHallOfFame}
+        onOpenClan={noKeep ? undefined : aside.openClan}
+        onOpenClanCodex={noKeep ? undefined : aside.openClanCodex} onOpenGpx={aside.openGpx}
         onOpenGuide={aside.openGuide}
         onOpenEditor={EDITOR_AVAILABLE ? editor.toggle : undefined}
         repository={repository} position={point}

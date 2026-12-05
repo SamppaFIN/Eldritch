@@ -208,3 +208,19 @@ test('a story told: into the Chronicles, one item handed on (SEASON4-RULES §4)'
   await expect(pack.getByRole('heading', { name: 'The Chronicles' })).toBeVisible();
   await expect(pack.getByText(/Mara/)).toBeVisible();
 });
+
+test('Season 4 maps only the ground: a hex is not a button, and there is no Keep (Infinite 2026-12-05)', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
+  await openMap(page, HERE);
+  await page.getByRole('button', { name: /The Surveyor/ }).click();
+  await page.getByRole('button', { name: 'Walk', exact: true }).click();
+  // Where the player stands — the Hearth's own hex — and two beside it.
+  const view = page.viewportSize()!;
+  for (const [dx, dy] of [[0, 0], [45, 10], [-40, 35]] as const) {
+    await page.mouse.click(view.width / 2 + dx, view.height / 2 + dy);
+    await page.waitForTimeout(400);
+  }
+  await expect(page.locator('.cell-panel')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await shot(page, 'tale-ground-only');
+});

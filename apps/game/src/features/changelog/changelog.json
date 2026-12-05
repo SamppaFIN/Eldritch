@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.13.2",
+    "date": "2026-12-05",
+    "notes": [
+      "Season 4's map shows only the ground you have walked: hexes are no longer buttons, and the Keep, borders, yields and buildings rest until a season brings them back."
+    ]
+  },
+  {
     "version": "0.13.1",
     "date": "2026-12-05",
     "notes": [
