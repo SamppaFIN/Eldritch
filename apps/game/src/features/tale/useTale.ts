@@ -21,11 +21,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { acceptRoll, choose, crossReference, dismiss, endTale, pressOn, rerollWithClue, rest, rulesetOf } from '@es3/core';
 import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, Season, TaleState } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
-import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, retire, type Sky, type Story } from './taleFlow.js';
+import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, type Sky, type Story } from './taleFlow.js';
 import { sendTale } from './seasonLink.js';
 import {
-  cue, loadAdventurer, loadChronicles, loadHeirloom, loadTale, localDay, outcomeCue, saveAdventurer, saveChronicles, saveHeirloom,
-  saveTale, unlockAudio,
+  cue, loadAdventurer, loadChronicles, loadHeirloom, loadStoryFor, loadTale, localDay, outcomeCue, saveAdventurer, saveChronicles, saveHeirloom,
+  saveStoryFor, saveTale, unlockAudio,
 } from './taleStore.js';
 
 export { AUTO_BEGIN_M, PREVIEW_SEED } from './taleFlow.js';
@@ -96,12 +96,18 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
   useEffect(() => {
     let live = true;
     void seasonOnce().then((s) => {
-      if (live) setSeason(s);
+      if (!live) return;
+      setSeason(s);
+      // The first sight of a new cards season: the story starts from the beginning.
+      if (!ns && s && rulesetOf(s) === 'cards' && loadStoryFor() !== s.n) {
+        saveStoryFor(s.n);
+        setStory(freshStory);
+      }
     });
     return () => {
       live = false;
     };
-  }, []);
+  }, [ns]);
 
   useEffect(() => saveAdventurer(story.adventurer, ns), [story.adventurer, ns]);
   useEffect(() => saveTale(story.saved, ns), [story.saved, ns]);

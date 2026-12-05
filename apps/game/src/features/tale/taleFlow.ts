@@ -121,6 +121,15 @@ export function create(cur: Story, name: string, cls: ClassId, at: number, point
   return openTale({ ...cur, adventurer: a, ending: null, heirloom: null }, at, point, sky);
 }
 
+/**
+ * A new cards season starts everyone from the beginning (BRDC-SEASON-009): no walker, no
+ * tale, no heirloom, no Chronicles from the preview or the season before. The walk itself
+ * — distance and clock — carries on.
+ */
+export const freshStory = (cur: Story): Story => ({
+  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, memory: {} },
+});
+
 /** The story is told: one line in the Chronicles, and the item handed on (or none). */
 export function retire(cur: Story, passed: string | undefined, at: number): Story {
   const a = cur.adventurer;

@@ -13,6 +13,7 @@ const ADVENTURER = 'tale-adventurer';
 const CURRENT = 'tale-current';
 const CHRONICLES = 'tale-chronicles';
 const HEIRLOOM = 'tale-heirloom';
+const STORY_FOR = 'tale-for';
 /** The demo walk keeps its own save: a demo never touches the real story (BRDC-FAST-001). */
 export const DEMO_NS = 'demo-';
 
@@ -71,6 +72,10 @@ export const loadChronicles = (ns = ''): Chronicle[] => load<Chronicle[]>(ns + C
 export const saveChronicles = (c: readonly Chronicle[], ns = ''): void => void saveNow(ns + CHRONICLES, c);
 export const loadHeirloom = (ns = ''): string | null => load<string | null>(ns + HEIRLOOM, null);
 export const saveHeirloom = (id: string | null, ns = ''): void => (id ? void saveNow(ns + HEIRLOOM, id) : remove(ns + HEIRLOOM));
+
+/** The cards season this device's story belongs to; a new one starts the story fresh (BRDC-SEASON-009). */
+export const loadStoryFor = (): number | null => load<number | null>(STORY_FOR, null);
+export const saveStoryFor = (n: number): void => void saveNow(STORY_FOR, n);
 
 /** The local calendar day, for the night's rest. */
 export function localDay(t: number): string {

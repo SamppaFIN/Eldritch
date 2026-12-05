@@ -3,7 +3,7 @@ import { createAdventurer } from '@es3/core';
 import type { LatLng } from '@es3/core';
 import { DEMO_ORDER, WALK_MS, demoRoute, nextSpeed, pointAlong, routeLength, stepDemo } from './demoWalk.js';
 import { SIGIL_ACCENT, sigil, type SigilKind } from './sigil.js';
-import { AUTO_BEGIN_M, QUIET_SKY, advance, create, drawNow, retire, type Sky, type Story } from './taleFlow.js';
+import { AUTO_BEGIN_M, QUIET_SKY, advance, create, drawNow, freshStory, retire, type Sky, type Story } from './taleFlow.js';
 import { skyOf } from './useTale.js';
 
 const A: LatLng = { lat: 61.4729, lng: 23.7258 };
@@ -114,6 +114,12 @@ describe('a story told (SEASON4-RULES §4)', () => {
     expect(next.adventurer?.heirloom).toBe('ice-pick');
     expect(next.heirloom).toBeNull();
     expect(next.saved.tale).not.toBeNull();
+  });
+  it('a new cards season starts everyone from the beginning; the walk carries on (BRDC-SEASON-009)', () => {
+    const told = retire(base, 'ice-pick', 0);
+    const fresh = freshStory({ ...told, saved: { ...told.saved, memory: { '2026-12-01': ['x'] } } });
+    expect(fresh).toMatchObject({ adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: 900 });
+    expect(fresh.saved).toMatchObject({ tale: null, walkedM: 900, memory: {} });
   });
   it('a story still going cannot be retired', () => {
     const alive = { ...base, adventurer: { ...base.adventurer!, ended: false } };
