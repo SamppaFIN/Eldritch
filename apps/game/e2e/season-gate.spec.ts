@@ -41,6 +41,13 @@ test('a sealed season shows its close and the Legacy', async ({ page }) => {
   // BRDC-SEASON-006: one heirloom crosses into the next season.
   await close.getByRole('button', { name: 'Keep the Foundation Stone' }).click();
   await expect(close.getByRole('button', { name: '✓ Keeping the Foundation Stone' })).toBeVisible();
+  // Read once is enough (Infinite 2026-12-05): closed, it does not come back on a reload.
+  await close.getByRole('button', { name: 'Close' }).click();
+  await expect(close).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.mapview')).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(2_000);
+  await expect(page.getByRole('dialog', { name: 'The Lake Is Quiet' })).toHaveCount(0);
 });
 
 test('a new realm joins the open season and is told its rules (BRDC-SEASON-006)', async ({ page }) => {

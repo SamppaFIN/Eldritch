@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.13.3",
+    "date": "2026-12-05",
+    "notes": [
+      "A sealed season's close (It Has Risen, The Lake Is Quiet) is shown once. Close it, and it stays closed after a reload."
+    ]
+  },
+  {
     "version": "0.13.2",
     "date": "2026-12-05",
     "notes": [

@@ -8,11 +8,12 @@
  *   kingdom to the Chronicles and starts a clean save.
  * - Season open, and this save is fresh → it joins: its Keep is founded.
  * - Season sealed → the map is a fossil: claims stop, and the season's close is shown
- *   with the Legacy tally.
+ *   with the Legacy tally — once per season (Infinite 2026-12-05: *"It has risen -ilmoitus
+ *   tulee joka kerta kun refreshaan… kerran riittää"*). Closing it marks it read.
  */
 import { useEffect, useState } from 'react';
 import { Modal, RitualButton } from '@es3/ui';
-import { clearAll, legacyMultOf, setSeasonSalt, utcDay } from '@es3/core';
+import { clearAll, legacyMultOf, load, saveNow, setSeasonSalt, utcDay } from '@es3/core';
 import type { GameRepository, HeirloomId, Legacy, Season } from '@es3/core';
 import { fetchBoards, seasonOnce } from '../../data/season.js';
 import { publishLegacy } from '../../data/legacy.js';
@@ -21,6 +22,9 @@ import { HeirloomChoice } from './HeirloomChoice.js';
 import { captureRealm } from '../hall/snapshot.js';
 import { SeasonIntro } from './SeasonIntro.js';
 import './season-panel.css';
+
+/** The sealed season whose close this device has already read. */
+const SEALED_READ = 'season-sealed-read';
 
 type Gate =
   | { kind: 'retire'; season: Season }
@@ -44,7 +48,8 @@ export function SeasonGate({ repository }: { repository: GameRepository | null }
       const sealed = season.phase === 'sealed' || season.phase === 'interregnum' || season.phase === 'next';
       await repository.legacy.freeze(sealed);
       if (sealed) {
-        setGate({ kind: 'sealed', season, legacy: await repository.legacy.tally(now, season.outcome, legacyMultOf(season)) });
+        const legacy = await repository.legacy.tally(now, season.outcome, legacyMultOf(season));
+        if (load<number | null>(SEALED_READ, null) !== season.n) setGate({ kind: 'sealed', season, legacy });
         // The Hall of Records is final at sealing; a title won stays on the sigil (SEASON-005).
         const me = (await repository.getProfile()).id;
         const won = (await fetchBoards(season.n))?.records.filter((t) => t.holder?.realm === me) ?? [];
@@ -76,7 +81,7 @@ export function SeasonGate({ repository }: { repository: GameRepository | null }
   if (gate.kind === 'sealed') {
     const quiet = gate.season.outcome === 'quiet';
     return (
-      <Modal open title={quiet ? 'The Lake Is Quiet' : 'It Has Risen'} onClose={() => setGate(null)}>
+      <Modal open title={quiet ? 'The Lake Is Quiet' : 'It Has Risen'} onClose={() => { saveNow(SEALED_READ, gate.season.n); setGate(null); }}>
         <p>
           {gate.season.name} is sealed. {quiet ? 'The Ancient One fell in time — every Legacy is multiplied by 1.2.' : 'The Ancient One outlasted the Reckoning.'}
         </p>
