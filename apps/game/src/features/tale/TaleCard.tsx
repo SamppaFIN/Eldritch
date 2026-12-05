@@ -8,11 +8,14 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, canMythos, riskOf, canPress, classOf, clueReward, gainedWithEffect, mythosCost, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, SPECIAL_TEXT, canMythos, foeLine, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, mythosCost, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
+
+/** What each way of a fight does, beside its dice. */
+const WAY_NOTE: Readonly<Record<string, string>> = { attack: 'each 5–6 hits', defend: 'no blow, +1 die next', flee: 'away, no clue' };
 
 const KIND: Readonly<Record<string, string>> = { scene: 'Scene', monster: 'Monster', horror: 'Horror', find: 'Find', gate: 'Frozen window' };
 
@@ -41,7 +44,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   useEffect(() => {
     setExtras({});
     heading.current?.focus();
-  }, [p?.cardId, p?.phase]);
+  }, [p?.cardId, p?.phase, p?.fight?.round]);
   if (!p || !card) return null;
   // Arrival news (the Shadow's page, the Follower) was read on arrival; the result shows what the choice did.
   const after = p.events.slice(p.arrived ?? 0);
@@ -57,11 +60,15 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const landmark = card.id.startsWith('anchor-');
   const deepPockets = classOf(tale.cls).ability.id === 'deep-pockets';
   const kind: SigilKind = landmark ? 'landmark' : card.kind;
-  const ways = card.options.map((o, i) => {
-    const dice = optionDice(tale, adventurer, card, i) + extraDice;
-    const need = optionNeed(p.diff, i);
-    return { o, i, dice, need, risk: riskOf(dice, need) };
+  // A monster is fought three ways (combat.ts): its own attack, hold your ground, flee.
+  const monster = card.kind === 'monster';
+  const ways = (monster ? waysOf(card) : card.options).map((o, i) => {
+    const way = monster ? waysOf(card)[i]! : null;
+    const dice = optionDice(tale, adventurer, card, i) + extraDice + (way?.id === 'attack' && p.fight?.braced ? 1 : 0);
+    const need = way ? wayNeed(way.id, p.diff) : optionNeed(p.diff, i);
+    return { o, i, dice, need, risk: riskOf(dice, need), way: way?.id };
   });
+  const special = monster ? foeOf(card).special : undefined;
   // Never a card with every way shut: then all of them stay open, long shots or not.
   const stuck = ways.every((w) => w.risk === 'needs help');
 
@@ -69,10 +76,13 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
     <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={`${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`} side={`card ${tale.encounters}`}>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
       <p className="tale-text">{card.text}</p>
-      {p.phase === 'choose' && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
+      {p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
 
       {p.phase === 'choose' ? (
         <>
+          {monster ? <p className="tale-foe"><strong>{foeLine(card, p.fight)}</strong>{special ? ` · ${SPECIAL_TEXT[special]}` : ''}</p> : null}
+          {p.fight && p.faces ? <Dice faces={p.faces} /> : null}
+          {p.fight && after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           {tale.encounters === 1 || tale.streak >= 2 ? (
             <p className="tale-note">
               {[tale.encounters === 1 ? 'A 5 or 6 on a die is a success.' : '', tale.streak >= 2 ? 'Second wind: +1 die after two misses.' : ''].filter(Boolean).join(' ')}
@@ -90,12 +100,12 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
             ) : null}
           </div>
           <div className="tale-options">
-            {ways.map(({ o, i, dice, need, risk }) => {
+            {ways.map(({ o, i, dice, need, risk, way }) => {
               return (
                 <button key={o.label} type="button" className="tale-option" data-risk={risk} disabled={risk === 'needs help' && !stuck} onClick={() => api.choose(i, extras)}>
                   <span className="tale-option__label">{o.label}</span>
-                  <span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}{i > 0 ? ' · pays more' : ''}</span>
-                  <span className="tale-option__odds">{odds(dice, need, clueReward(card, need))} · <strong>{risk}</strong></span>
+                  <span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}{way ? '' : i > 0 ? ' · pays more' : ''}</span>
+                  <span className="tale-option__odds">{way ? `${dice} ${dice === 1 ? 'die' : 'dice'} · ${WAY_NOTE[way]}` : odds(dice, need, clueReward(card, need))} · <strong>{risk}</strong></span>
                 </button>
               );
             })}

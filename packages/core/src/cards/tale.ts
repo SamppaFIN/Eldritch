@@ -17,6 +17,8 @@ import { OUTWALK_M, OUTWALK_M_SURVEYOR, hardShare, mythosCost, stepsFor } from '
 import { gainedWithEffect } from './hints.js';
 import { mythosChance } from './route.js';
 import { seeded, weighted } from './rng.js';
+import { fight } from './combat.js';
+import { foeOf, waysOf } from './ways.js';
 import type { TerrainKind } from '../types/domain.js';
 import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState, ToneZone } from './types.js';
 
@@ -82,7 +84,7 @@ export function beginTale(i: BeginInput): TaleState {
 }
 
 /** Lose mind inside a tale: the walk's horror cap, and the news for the card. */
-function hurt(s: Step, n: number, rng: () => number, events: string[], why: string): Step {
+export function hurt(s: Step, n: number, rng: () => number, events: string[], why: string): Step {
   if (n > 0 && !s.tale.wardUsed && hasAbility(s.tale.cls, 'seen-worse')) {
     events.push('Seen worse: the first blow of the walk misses.');
     return { ...s, tale: { ...s.tale, wardUsed: true } };
@@ -106,7 +108,7 @@ function hurt(s: Step, n: number, rng: () => number, events: string[], why: stri
   return { tale, adventurer: c.adventurer };
 }
 
-function shadowCheck(s: Step, rng: () => number, events: string[]): Step {
+export function shadowCheck(s: Step, rng: () => number, events: string[]): Step {
   const thr = taleShadowThreshold(s.tale);
   if (s.tale.shadow < thr) return s;
   events.push('The Shadow turns a page. Something follows you.');
@@ -114,7 +116,7 @@ function shadowCheck(s: Step, rng: () => number, events: string[]): Step {
   return hurt(next, 1, rng, events, 'the Shadow');
 }
 
-function actsCheck(s: Step, rng: () => number, events: string[]): Step {
+export function actsCheck(s: Step, rng: () => number, events: string[]): Step {
   let { tale, adventurer } = s;
   while (tale.clues >= taleActNeed(tale)) {
     tale = { ...tale, clues: tale.clues - taleActNeed(tale), actsDone: tale.actsDone + 1 };
@@ -150,7 +152,9 @@ export interface Where {
 function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefined): EncounterCard {
   const kind = weighted(MIX, r());
   const ofKind = ENCOUNTERS.filter((c) => c.kind === kind && (c.zone === t.zone || c.zone === 'any'));
-  const fresh = ofKind.filter((c) => !t.seen.includes(c.id));
+  // Monsters come in tiers: small ones first, bigger ones once acts are done ("kerroksittain").
+  const tiered = kind === 'monster' ? ofKind.filter((c) => foeOf(c).tier <= 1 + t.actsDone) : ofKind;
+  const fresh = (tiered.length ? tiered : ofKind).filter((c) => !t.seen.includes(c.id));
   const pool = fresh.length ? fresh : ofKind.length ? ofKind : ENCOUNTERS.filter((c) => c.kind === kind);
   const weights = Object.fromEntries(pool.map((c, i) => [i, terrain && CARD_TERRAIN[c.id]?.includes(terrain) ? TERRAIN_WEIGHT : 1]));
   return pool[Number(weighted(weights, r()))]!;
@@ -235,37 +239,45 @@ export const optionNeed = (diff: number, index: number): number => (index === 0 
 
 /** Dice an option would roll now, before the player's extras. */
 export function optionDice(t: TaleState, a: Adventurer, card: EncounterCard, index: number): number {
-  const attr = card.options[index]!.attr;
+  const attr = (card.kind === 'monster' ? waysOf(card)[index] : card.options[index])!.attr;
   const crowbar = card.kind === 'monster' && hasAbility(t.cls, 'crowbar') ? 1 : 0;
   const against = a.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind).length;
   return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against);
 }
 
-export function choose(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
-  const p = t.current;
-  const card = p ? taleCard(p.cardId) : undefined;
-  if (!p || p.phase !== 'choose' || !card || !card.options[index]) return { tale: t, adventurer: a };
-  const events = [...p.events];
-  let s: Step = { tale: t, adventurer: a };
-  let dice = optionDice(t, a, card, index);
-  if (extras.skill && a.skills.length) {
-    dice += 1;
+/** Skills, a spell and a Mythos card added to a roll: the dice they give, and what they cost. */
+export function spendExtras(s0: Step, card: EncounterCard, extras: Extras, rng: () => number, events: string[]): { s: Step; bonus: number } {
+  let s = s0;
+  let bonus = 0;
+  const { tale: t } = s0;
+  if (extras.skill && s.adventurer.skills.length) {
+    bonus += 1;
     s = { ...s, adventurer: { ...s.adventurer, skills: s.adventurer.skills.slice(1) } };
   }
-  if (extras.spell && a.spells.length && !t.spellUsed) {
-    dice += spellDice(t, a, card);
+  if (extras.spell && s.adventurer.spells.length && !t.spellUsed) {
+    bonus += spellDice(t, s.adventurer, card);
     s = { ...s, tale: { ...s.tale, spellUsed: true } };
-    if (!hasAbility(t.cls, 'second-sitting') && rng() < SPELL_PRICE) {
-      s = hurt(s, 1, rng, events, 'the spell’s price');
-    }
+    if (!hasAbility(t.cls, 'second-sitting') && rng() < SPELL_PRICE) s = hurt(s, 1, rng, events, 'the spell’s price');
   }
   if (extras.mythos && canMythos(t, s.adventurer)) {
     const held = s.adventurer.mythos ?? 0;
     const paid = held > 0 ? { mythos: held - 1 } : { steps: s.adventurer.steps - mythosCost(t.fast) };
-    dice += 2;
+    bonus += 2;
     events.push(held > 0 ? 'Mythos played, free: Shadow +1.' : `Mythos played: −${mythosCost(t.fast)} steps, Shadow +1.`);
     s = { tale: { ...s.tale, shadow: s.tale.shadow + 1 }, adventurer: { ...s.adventurer, ...paid } };
   }
+  return { s, bonus };
+}
+
+export function choose(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
+  const p = t.current;
+  const card = p ? taleCard(p.cardId) : undefined;
+  if (p?.phase === 'choose' && card?.kind === 'monster') return fight(t, a, index, extras, rng);
+  if (!p || p.phase !== 'choose' || !card || !card.options[index]) return { tale: t, adventurer: a };
+  const events = [...p.events];
+  const spent = spendExtras({ tale: t, adventurer: a }, card, extras, rng, events);
+  const s = spent.s;
+  const dice = optionDice(t, a, card, index) + spent.bonus;
   const roll = rollTest(dice, optionNeed(p.diff, index), 'normal', rng);
   const canAbility = !s.tale.abilityUsed && hasAbility(t.cls, 'cross-reference') && card.options[index]!.attr === 'attention';
   if (!roll.pass && ((roll.successes === roll.need - 1 && s.tale.clues > 0) || canAbility)) {

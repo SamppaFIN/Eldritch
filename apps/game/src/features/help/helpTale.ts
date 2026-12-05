@@ -35,6 +35,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
       `You roll your attribute for that way plus one die — ${ATTRIBUTES.map((k) => ATTRIBUTE_NAME[k]).join(', ')} — and whatever you bring. Each way shows its dice, the successes it needs and the clues it pays before you choose.`,
       'The first way needs the card\'s own number of successes; the other ways need one more, and pay one clue more if you make it. A way you cannot make yet is greyed out.',
       'Skills add one die and are spent. A spell adds two dice once a walk, and one time in three it costs a Mind. A Mythos card adds two dice and feeds the Shadow by one. Items add a die against their own kind of card.',
+      'A monster is a fight, up to three rounds. Attack: every 5 or 6 is a hit, and its card says how many hits beat it. Hold your ground: its blow misses and your next attack has a die more. Flee: away with nothing, or it follows you. Whatever is still standing strikes back.',
       'Short by exactly one? Spend a clue to roll the first failed die again — or keep the clue and take the miss. Fail twice running and the next test gets a die back: a second wind.',
     ],
     see: ['tale-how', 'tale-pack'],

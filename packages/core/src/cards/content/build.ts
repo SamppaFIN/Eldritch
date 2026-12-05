@@ -1,11 +1,12 @@
 /** A compact way to write a card, so the content files stay readable and under 400 lines. */
-import type { Attribute, EncounterCard, TaleEncounterKind, Zone } from '../types.js';
+import type { Attribute, EncounterCard, Foe, TaleEncounterKind, Zone } from '../types.js';
 
 export type Opt = readonly [Attribute, string];
 export interface Extra {
   footnote?: string;
   truth?: string;
   boon?: NonNullable<EncounterCard['boon']>;
+  foe?: Foe;
 }
 
 export function card(

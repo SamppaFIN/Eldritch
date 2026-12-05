@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.15.0",
+    "date": "2026-12-05",
+    "notes": [
+      "Monsters are fights now: attack, hold your ground or flee, up to three rounds. A monster has might and a number of hits to beat it, and whatever is still standing strikes back.",
+      "New monsters from the design plan: Cultist Number Seven, a Ghoul Hungrier Than You, Fog Gas (Technically Fog), a Librarian Who Has Read Too Much, the Guard Who Never Sleeps — plus the Neighbour Who Just Watches and the Philosopher. Small ones come first.",
+      "Eight new items and five new spells. Everyone chooses a calling again under the new rules."
+    ]
+  },
+  {
     "version": "0.14.1",
     "date": "2026-12-05",
     "notes": [

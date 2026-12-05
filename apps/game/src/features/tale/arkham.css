@@ -168,3 +168,6 @@
 @media (prefers-reduced-motion: reduce) {
   .tale-sheet, .tale-die, .ark-fog::before, .ark-fog::after { animation: none; }
 }
+/* A fight's own numbers, under the text: might, hits to beat, the round (combat.ts). */
+.tale-foe { margin: 0; padding: var(--space-1) var(--space-2); border-left: 3px solid var(--ark-blood); font-size: var(--text-sm); color: var(--ark-ink); background: color-mix(in oklch, var(--ark-blood) 12%, transparent); }
+.tale-foe strong { color: var(--ark-blood); }

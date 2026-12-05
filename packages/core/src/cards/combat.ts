@@ -1,0 +1,126 @@
+/**
+ * Monster fights (Infinite 2026-12-05, "HIRVIÖTAISTELU": *"Hyökkää / Puolusta / Käytä
+ * esinettä tai kykyä / Pakene"*, *"Hirviöllä on statsit: Voima, Kestävyys, Erityiskyky"*).
+ *
+ * A round is one roll. Attack: every 5–6 is a hit, enough hits beat it. Hold your ground:
+ * make the card's number and its blow misses, and your next attack has a die more. Flee:
+ * make the card's number and you are away; miss and it follows you. A monster still standing
+ * strikes back. After three rounds it slips into the dark and follows you. Items, skills,
+ * spells and Mythos cards add dice to any way, as on every card.
+ *
+ * Pure: dice take `rng`.
+ */
+import { rollTest, type Roll } from '../rules/investigator.js';
+import { STRIKE_PER_SUCCESS } from '../rules/reckoning.js';
+import { reward } from './adventurer.js';
+import { KEEP_CARDS } from './content/keep.js';
+import { actsCheck, hurt, optionDice, shadowCheck, spendExtras, taleCard, type Extras, type Step } from './tale.js';
+import { ROUNDS, SPOILS, foeOf, wayNeed, waysOf } from './ways.js';
+import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './types.js';
+
+type Fight = NonNullable<PendingEncounter['fight']>;
+
+function done(s: Step, card: EncounterCard, index: number, roll: Roll, rng: () => number, pass: boolean, message: string, events: string[], gained?: string): Step {
+  const p = s.tale.current!;
+  const tale = { ...s.tale, streak: pass ? 0 : s.tale.streak + 1 };
+  const next = shadowCheck({ ...s, tale }, rng, events);
+  const { fight: _, ...base } = p;
+  const current: PendingEncounter = {
+    ...base, cardId: card.id, phase: 'result', optionIndex: index, faces: roll.faces, need: roll.need, successes: roll.successes,
+    pass, message, events, ...(gained ? { gained } : {}),
+  };
+  return { ...next, tale: { ...next.tale, current } };
+}
+
+function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight, rng: () => number, events: string[]): Step {
+  const foe = foeOf(card);
+  const clues = foe.toughness;
+  let s: Step = { ...s0, tale: { ...s0.tale, clues: s0.tale.clues + clues, gathered: (s0.tale.gathered ?? 0) + clues } };
+  events.push(`It is beaten. +${clues} clue${clues === 1 ? '' : 's'}`);
+  if (foe.special === 'eats-item' && s.adventurer.items.length) {
+    const eaten = s.adventurer.items[s.adventurer.items.length - 1]!;
+    s = { ...s, adventurer: { ...s.adventurer, items: s.adventurer.items.slice(0, -1) } };
+    events.push(`On its way down it eats your ${KEEP_CARDS.find((k) => k.id === eaten)?.title ?? eaten}. It leaves only the smell.`);
+  }
+  let gained: string | undefined;
+  if (rng() < SPOILS) {
+    const got = reward(s.adventurer, rng);
+    s = { ...s, adventurer: got.adventurer };
+    gained = got.gained;
+  }
+  s = actsCheck(s, rng, events);
+  return done(s, card, index, roll, rng, true, f.round > 1 ? `${card.pass} It took ${f.round} rounds.` : card.pass, events, gained);
+}
+
+function lost(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: () => number, events: string[], why: string, strike = true): Step {
+  const foe = foeOf(card);
+  let s: Step = { ...s0, tale: { ...s0.tale, follower: foe.special !== 'mist' } };
+  if (foe.special !== 'mist') events.push('It follows you now.');
+  if (foe.might && strike) s = hurt(s, foe.might, rng, events, 'the monster');
+  if (foe.special === 'reads-on' && (s.adventurer.mythos ?? 0) < 2) {
+    s = { ...s, adventurer: { ...s.adventurer, mythos: (s.adventurer.mythos ?? 0) + 1 } };
+    events.push('It laughs and hands you a Mythos card. You will need it, it says.');
+  }
+  return done(s, card, index, roll, rng, false, why, events);
+}
+
+/** One round against a monster: way 0 attack, 1 hold your ground, 2 flee. */
+export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
+  const p = t.current;
+  const card = p ? taleCard(p.cardId) : undefined;
+  const way = card ? waysOf(card)[index] : undefined;
+  if (!p || p.phase !== 'choose' || !card || !way) return { tale: t, adventurer: a };
+  const foe = foeOf(card);
+  const events = [...p.events];
+  let f: Fight = p.fight ?? { wounds: 0, toughness: foe.toughness, round: 1 };
+  const spent = spendExtras({ tale: t, adventurer: a }, card, extras, rng, events);
+  let s = spent.s;
+  const dice = optionDice(t, a, card, index) + spent.bonus + (way.id === 'attack' && f.braced ? 1 : 0);
+  const roll = rollTest(dice, wayNeed(way.id, p.diff), 'normal', rng);
+  let blocked = false;
+
+  if (way.id === 'flee') {
+    if (roll.pass) return done(s, card, index, roll, rng, false, 'You get away. Nothing follows. Nothing is gained, either.', events);
+    events.push('You run, and it is faster.');
+    return lost(s, card, index, roll, rng, events, card.fail);
+  }
+  if (way.id === 'defend') {
+    blocked = roll.pass;
+    events.push(roll.pass ? 'You hold. Its blow glances off; your next attack has +1 die.' : 'Your guard breaks.');
+    f = { ...f, braced: roll.pass };
+  } else {
+    const hits = foe.special === 'mist' ? 0 : roll.successes;
+    if (foe.special === 'mist') events.push('Your blow passes straight through. It is fog.');
+    else events.push(hits ? `${hits} hit${hits === 1 ? '' : 's'}.` : 'You miss.');
+    f = { ...f, wounds: f.wounds + hits, braced: false };
+    if (hits && s.tale.reckoning) {
+      s = { ...s, tale: { ...s.tale, dealt: (s.tale.dealt ?? 0) + hits * STRIKE_PER_SUCCESS } };
+      events.push(`It was one of the Ancient One’s: ${hits * STRIKE_PER_SUCCESS} damage to it.`);
+    }
+    if (hits && foe.special === 'wakes') {
+      s = { ...s, tale: { ...s.tale, shadow: s.tale.shadow + 1 } };
+      events.push('The noise wakes something else: Shadow +1.');
+    }
+    if (f.wounds >= f.toughness) return won(s, card, index, roll, f, rng, events);
+    if (foe.special === 'calls-help' && !f.called) {
+      f = { ...f, toughness: f.toughness + 1, called: true };
+      events.push('It shouts for help. Another one arrives: one more hit to beat them.');
+    }
+  }
+  if (!blocked && foe.might) s = hurt(s, foe.might, rng, events, 'its blow');
+  if (f.round >= ROUNDS) {
+    if (foe.special === 'mist') return done(s, card, index, roll, rng, false, 'The fog lifts. It was fog all along.', events);
+    events.push('It slips back into the dark.');
+    return lost(s, card, index, roll, rng, events, card.fail, false);
+  }
+  const current: PendingEncounter = { ...p, faces: roll.faces, need: roll.need, successes: roll.successes, events, fight: { ...f, round: f.round + 1 } };
+  return { ...s, tale: { ...s.tale, current } };
+}
+
+/** The fight's own line on the card: its numbers and what it does. */
+export function foeLine(card: EncounterCard, f?: PendingEncounter['fight']): string {
+  const foe = foeOf(card);
+  const left = (f?.toughness ?? foe.toughness) - (f?.wounds ?? 0);
+  return `Might ${foe.might} · ${left} hit${left === 1 ? '' : 's'} to beat${f ? ` · round ${f.round} of ${ROUNDS}` : ''}`;
+}
+

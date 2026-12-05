@@ -42,14 +42,17 @@ function gpxVisit(to: { lat: number; lng: number }): string {
 
 /** Answer whatever the card asks, then walk on. */
 async function resolve(page: Page): Promise<void> {
-  const option = page.locator('.tale-sheet .tale-option').first();
-  if (await option.isVisible().catch(() => false)) {
+  // A monster is a fight of up to three rounds (combat.ts): keep choosing until it ends.
+  const walkOn = page.getByRole('button', { name: 'Walk on' });
+  for (let round = 0; round < 4 && !(await walkOn.isVisible().catch(() => false)); round += 1) {
+    const option = page.locator('.tale-sheet .tale-option:not([disabled])').first();
+    if (!(await option.isVisible().catch(() => false))) break;
     await option.click();
     const keep = page.getByRole('button', { name: 'Keep it' });
     await page.waitForTimeout(300);
     if (await keep.isVisible().catch(() => false)) await keep.click();
   }
-  await page.getByRole('button', { name: 'Walk on' }).click();
+  await walkOn.click();
 }
 
 const shot = (page: Page, name: string) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : Promise.resolve());
@@ -75,16 +78,7 @@ test('Season 4 preview: a story begins, a card arrives on the walk, the tale end
   await expect(card).toBeVisible({ timeout: 20_000 });
   await shot(page, 'tale-card');
 
-  const option = card.locator('.tale-option').first();
-  if (await option.isVisible().catch(() => false)) {
-    await option.click();
-    const keep = page.getByRole('button', { name: 'Keep it' });
-    await page.waitForTimeout(300);
-    if (await keep.isVisible().catch(() => false)) await keep.click();
-  }
-  await expect(page.getByRole('button', { name: 'Walk on' })).toBeVisible();
-  await shot(page, 'tale-result');
-  await page.getByRole('button', { name: 'Walk on' }).click();
+  await resolve(page);
 
   await page.getByRole('button', { name: 'End the walk' }).click();
   await expect(page.locator('.tale-sheet[data-kind="epilogue"]')).toBeVisible();
@@ -113,14 +107,7 @@ test('the demo walk: tap a calling, the phone walks the lake, cards come (Infini
   const where = await page.locator('.walk-bar__where').textContent();
   await page.waitForTimeout(1500);
   expect(await page.locator('.walk-bar__where').textContent()).toBe(where);
-  const option = card.locator('.tale-option').first();
-  if (await option.isVisible().catch(() => false)) {
-    await option.click();
-    const keep = page.getByRole('button', { name: 'Keep it' });
-    await page.waitForTimeout(300);
-    if (await keep.isVisible().catch(() => false)) await keep.click();
-  }
-  await page.getByRole('button', { name: 'Walk on' }).click();
+  await resolve(page);
   await shot(page, 'tale-demo-walk');
 
   // "Simuloi seuraavaan korttiin": the wait skipped, the next card now.
@@ -187,7 +174,7 @@ test('a story told: into the Chronicles, one item handed on (SEASON4-RULES §4)'
     const told = {
       name: 'Mara', cls: 'dockworker', attrs: { courage: 4, attention: 1, composure: 1 }, mind: 3, horror: 0, insanity: 5,
       madness: ['saved-chair'], items: ['crowbar', 'ice-pick'], skills: [], spells: [], xp: 0, levels: 1, steps: 0,
-      restDay: '2026-12-01', tales: 14, ended: true, anchors: {}, born: '2026-12-01', acts: 11,
+      restDay: '2026-12-01', tales: 14, ended: true, anchors: {}, born: '2026-12-01', acts: 11, gen: 2,
     };
     window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true }));
     window.localStorage.setItem('es3:tale-adventurer', JSON.stringify({ v: 1, d: told }));

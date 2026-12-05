@@ -51,14 +51,21 @@ export interface SavedTale {
   memory?: RouteMemory;
 }
 
-/** A preview adventurer from before the six callings has no class: start again. */
+/**
+ * The rules generation adventurers are made under. Raised when the rules change underneath
+ * them — v0.15.0 brought monster fights — so every walker chooses a calling again
+ * (Infinite 2026-12-05: *"hahmon valinta olisi pakollinen"*).
+ */
+export const TALE_GEN = 2;
+
+/** An adventurer from older rules, or from before the six callings, is not loaded: choose again. */
 export const loadAdventurer = (ns = ''): Adventurer | null => {
   const a = load<Adventurer | null>(ns + ADVENTURER, null);
   // A walker made before the anchors (v0.12.0) has none visited yet.
-  return a && a.cls ? { ...a, anchors: a.anchors ?? {} } : null;
+  return a && a.cls && a.gen === TALE_GEN ? { ...a, anchors: a.anchors ?? {} } : null;
 };
 export const saveAdventurer = (a: Adventurer | null, ns = ''): void => {
-  if (a) saveNow(ns + ADVENTURER, a);
+  if (a) saveNow(ns + ADVENTURER, { ...a, gen: TALE_GEN });
   else remove(ns + ADVENTURER);
 };
 export function loadTale(distanceM: number, at: number, ns = ''): SavedTale {

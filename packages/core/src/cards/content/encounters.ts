@@ -4,6 +4,7 @@
  */
 import { card } from './build.js';
 import { SCENES } from './scenes.js';
+import { FOES } from './foes.js';
 import type { EncounterCard } from '../types.js';
 
 const monster = (id: string, zone: 'any' | 'northern', title: string, text: string, label: string, pass: string, fail: string, footnote?: string) =>
@@ -95,4 +96,4 @@ export const GATES: readonly EncounterCard[] = [
     'Read the display', 'You read the wiring, not the display, and the lift goes down for good.', 'The doors close. On you, briefly.'),
 ];
 
-export const ENCOUNTERS: readonly EncounterCard[] = [...SCENES, ...MONSTERS, ...HORRORS, ...FINDS, ...GATES];
+export const ENCOUNTERS: readonly EncounterCard[] = [...SCENES, ...MONSTERS, ...FOES, ...HORRORS, ...FINDS, ...GATES];

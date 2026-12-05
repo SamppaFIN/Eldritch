@@ -41,6 +41,21 @@ export interface EncounterCard {
   truth?: string;
   /** A find that mends instead of rewarding: Mind back, or one horror card returned (BRDC-ANCHOR-001). */
   boon?: { mind?: number; horror?: number };
+  /** A monster's fighting numbers (`ways.ts`); a monster without them uses `DEFAULT_FOE`. */
+  foe?: Foe;
+}
+
+/** What a monster does besides hitting (Infinite 2026-12-05, "PIENEMMÄT HIRVIÖT"). */
+export type FoeSpecial = 'calls-help' | 'eats-item' | 'mist' | 'reads-on' | 'wakes';
+
+export interface Foe {
+  /** Mind a blow of it costs. */
+  might: number;
+  /** Hits to beat it. */
+  toughness: number;
+  /** Small ones come first; bigger ones once acts are done. */
+  tier: 1 | 2 | 3;
+  special?: FoeSpecial;
 }
 
 export interface PreludeCard {
@@ -117,6 +132,8 @@ export interface Adventurer {
   acts?: number;
   /** The item passed down from the last adventurer (SEASON4-RULES §4). */
   heirloom?: string;
+  /** The rules this adventurer was made under (`TALE_GEN`); an older one must be chosen again. */
+  gen?: number;
 }
 
 /** An adventurer whose story is over: one line in the Chronicles (SEASON4-RULES §4). */
@@ -155,6 +172,8 @@ export interface PendingEncounter {
   events: string[];
   /** How many of `events` came with the card's arrival: the result shows only what came after. */
   arrived?: number;
+  /** A fight in progress (`combat.ts`): hits dealt, the round, a held guard. */
+  fight?: { wounds: number; toughness: number; round: number; braced?: boolean; called?: boolean };
 }
 
 export interface TaleState {

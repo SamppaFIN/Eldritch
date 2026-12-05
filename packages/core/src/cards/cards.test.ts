@@ -180,11 +180,11 @@ describe('content', () => {
   });
   it('a full first batch: many cards of every kind (Infinite 2026-12-01)', () => {
     const n = (k: string) => ENCOUNTERS.filter((c) => c.kind === k).length;
-    expect([n('scene'), n('monster'), n('horror'), n('find'), n('gate')]).toEqual([30, 10, 10, 8, 6]);
+    expect([n('scene'), n('monster'), n('horror'), n('find'), n('gate')]).toEqual([31, 15, 11, 8, 6]); // + the design plan's sarcastic monsters (foes.ts)
     const keep = (k: string) => KEEP_CARDS.filter((c) => c.kind === k).length;
     expect(keep('item')).toBeGreaterThanOrEqual(16);
     expect(keep('skill')).toBe(10);
-    expect(keep('spell')).toBe(12);
+    expect(keep('spell')).toBe(17); // + the design plan's five
     expect([MADNESS.length, PRELUDES.length, EPILOGUES.length, CLASSES.length, ANCHOR_CARDS.length]).toEqual([9, 8, 4, 6, 19]);
     for (const z of ['arctic', 'northern', 'temperate', 'tropical', 'southern'] as const) {
       expect(PRELUDES.some((p) => p.zone === z), z).toBe(true);

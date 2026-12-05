@@ -41,7 +41,25 @@ export const ITEMS: readonly KeepCard[] = [
     text: 'Pyhäjärvi is not salt water. This is salt. Things from under the ice do not like it at all.' },
   { id: 'screaming-map', kind: 'item', attr: 'attention', title: 'The Screaming Map',
     text: 'The map from the statue’s feet, still screaming, very quietly. It is always right about where not to go.' },
+  // The design plan's kit (Infinite 2026-12-05, "ESINEET" and "LOITSUT").
+  { id: 'medical-bag', kind: 'item', attr: 'composure', title: 'Dr. Marsh’s Medical Bag',
+    text: 'Bandages, smelling salts, a flask labelled TONIC in a hand that shakes. Steadier hands, steadier nerves.' },
+  { id: 'soldiers-belt', kind: 'item', vs: 'monster', title: 'A Soldier’s Belt',
+    text: 'Webbing from a war nobody here talks about. Everything is where your hand expects it when something lunges.' },
+  { id: 'pocket-torch', kind: 'item', attr: 'attention', title: 'A Pocket Torch',
+    text: 'The beam is yellow and the battery is older than you. It finds the clue the fog was hiding.' },
+  { id: 'old-book', kind: 'item', vs: 'scene', title: 'An Old Book',
+    text: 'No title, no author, and every time you open it a different page has been dog-eared for you.' },
+  { id: 'amulet', kind: 'item', vs: 'horror', title: 'An Amulet',
+    text: 'A green stone on a cord. When the dread comes it goes cold first, which gives you a moment.' },
+  { id: 'portal-map', kind: 'item', vs: 'gate', title: 'A Map of the Windows',
+    text: 'Somebody has marked every frozen window in town in red ink. Somebody else has marked them again, in blue.' },
+  { id: 'dagger', kind: 'item', vs: 'monster', title: 'A Small Dagger',
+    text: 'A weak weapon. Ghouls disagree; they will not come near it, and they will not say why.' },
+  { id: 'silver-cross', kind: 'item', vs: 'monster', title: 'A Silver Cross',
+    text: 'Cultists lose half their nerve when they see it, and the other half when you hold it up.' },
 ];
+
 
 export const SKILLS: readonly KeepCard[] = [
   { id: 'counting-steps', kind: 'skill', title: 'Counting Steps', text: 'A thousand steps and the number holds. When the number holds, the mind holds.' },
@@ -82,6 +100,16 @@ export const SPELLS: readonly KeepCard[] = [
     text: 'A charm from the barges: hold your breath, and the lake holds its own.' },
   { id: 'quiet-hour', kind: 'spell', vs: 'horror', title: 'The Quiet Hour',
     text: 'Between three and four in the morning no number is called. Cast it, and it is half past three for a while.' },
+  { id: 'destroy-monster', kind: 'spell', vs: 'monster', title: 'Unmake the Lesser',
+    text: 'Three words and a gesture, and a small thing that should not be here is not here. Larger things only notice.' },
+  { id: 'reveal-area', kind: 'spell', vs: 'scene', title: 'Lift the Fog',
+    text: 'The fog draws back for three streets. What it was hiding is still there, now visible, now looking back.' },
+  { id: 'heal-mind', kind: 'spell', vs: 'horror', title: 'Mend the Mind',
+    text: 'A breath held, a name said, and the cracks in you close for a while. It costs something old.' },
+  { id: 'summon-ally', kind: 'spell', vs: 'monster', title: 'Call an Ally',
+    text: 'Someone from somewhere else stands beside you for one fight, then goes without saying goodbye.' },
+  { id: 'close-portal', kind: 'spell', vs: 'gate', title: 'Close the Window',
+    text: 'Breathe on the frozen glass and draw the sign. The window is a window again, mostly.' },
 ];
 
 export const KEEP_CARDS: readonly KeepCard[] = [...ITEMS, ...SKILLS, ...SPELLS];

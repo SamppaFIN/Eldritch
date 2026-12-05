@@ -121,7 +121,7 @@ describe('choosing', () => {
     expect(hurt.tale.shadow).toBe(1);
   });
   it('monsters leave a Follower; horror and gates cost two', () => {
-    const m = choose(withCard('stamp', {}, 2), hero(), 0, {}, fixed(ONE));
+    const m = choose(withCard('stamp', {}, 2), hero(), 2, {}, fixed(ONE)); // flee, and miss
     expect(m.tale.follower).toBe(true);
     const h = choose(withCard('number-called', {}, 2), hero(), 0, {}, fixed(ONE));
     expect(h.adventurer.mind).toBe(maxMind(hero()) - 2);
