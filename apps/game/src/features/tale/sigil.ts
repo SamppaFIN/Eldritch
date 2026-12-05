@@ -146,14 +146,15 @@ export function sigil(kind: SigilKind, id: string): string {
 }
 
 /** Each kind's accent: a token, so daylight and the theme stay one file (tokens.css). */
+/** Arkham's inks (arkham.css): brass for scenes, blood for monsters, faded green for gates. */
 export const SIGIL_ACCENT: Readonly<Record<SigilKind, string>> = {
-  prelude: 'var(--sacred-gold)',
-  scene: 'var(--mystic-cyan)',
-  monster: 'var(--danger)',
+  prelude: 'var(--ark-ochre)',
+  scene: 'var(--ark-brass)',
+  monster: 'var(--ark-blood)',
   horror: 'var(--s4-horror)',
-  find: 'var(--sacred-gold)',
-  gate: 'var(--awareness-green)',
-  landmark: 'var(--sacred-gold)',
+  find: 'var(--ark-ochre)',
+  gate: 'var(--ark-clue)',
+  landmark: 'var(--ark-brass)',
   madness: 'var(--s4-madness)',
-  epilogue: 'var(--sacred-gold)',
+  epilogue: 'var(--ark-ochre)',
 };

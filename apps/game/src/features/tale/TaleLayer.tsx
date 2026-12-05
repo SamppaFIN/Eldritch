@@ -22,6 +22,7 @@ import { DEMO_NS, clearDemo, demoAsked, previewOn } from './taleStore.js';
 import { useDemoWalk, type DemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
 import './tale.css';
+import './arkham.css';
 
 export interface TaleLayerProps {
   distanceM: number;
@@ -89,6 +90,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
 
   return (
     <>
+      <div className="ark-fog" aria-hidden="true" />
       <TaleHud adventurer={a} tale={tale} weather={weather} aurora={aurora} />
       <WalkBar
         adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}

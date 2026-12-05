@@ -32,11 +32,17 @@ importers:
       '@fontsource/cinzel':
         specifier: ^5.1.0
         version: 5.3.0
+      '@fontsource/crimson-pro':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@fontsource/inter':
         specifier: ^5.1.0
         version: 5.3.0
       '@fontsource/orbitron':
         specifier: ^5.1.0
+        version: 5.3.0
+      '@fontsource/pirata-one':
+        specifier: ^5.3.0
         version: 5.3.0
       html-to-image:
         specifier: ^1.11.13
@@ -790,11 +796,17 @@ packages:
   '@fontsource/cinzel@5.3.0':
     resolution: {integrity: sha512-KEOYTsrRppW0uRIPWBDPrQgunCS6f8u4nzZxYRBfo9SCknKojLYjK7B0ZoVmJhyVLefz271ZQRF9EOpHZlfhRw==}
 
+  '@fontsource/crimson-pro@5.3.0':
+    resolution: {integrity: sha512-PXQH0NGma2wwskZAySBH+s/ezAYBwyDH0I4oRURBu9u81nNUCm5DcNCJaUS9H0UR1y8qlslLfVRU6mnDBpffrA==}
+
   '@fontsource/inter@5.3.0':
     resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
 
   '@fontsource/orbitron@5.3.0':
     resolution: {integrity: sha512-+BhPsbUAo/AF7sRcf+TEexm+EWWkgTiR9Zwb7AhYIPkc5oplfvw0C45Oc2xlKPhwVEmxG8hHuA6/Ansbl+Bc6w==}
+
+  '@fontsource/pirata-one@5.3.0':
+    resolution: {integrity: sha512-qeaDy+F+TcCVdODaIvD4U0ZoaWPejpkXwHAAHIBtauwP/9mf+Sj8ORX5UYcnBpnyhd7ihYPpW+WWPbz9FryrJQ==}
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -3166,9 +3178,13 @@ snapshots:
 
   '@fontsource/cinzel@5.3.0': {}
 
+  '@fontsource/crimson-pro@5.3.0': {}
+
   '@fontsource/inter@5.3.0': {}
 
   '@fontsource/orbitron@5.3.0': {}
+
+  '@fontsource/pirata-one@5.3.0': {}
 
   '@isaacs/cliui@8.0.2':
     dependencies:

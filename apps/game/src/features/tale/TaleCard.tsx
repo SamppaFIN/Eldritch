@@ -7,6 +7,7 @@
  * missing.
  */
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { ATTRIBUTE_NAME, canMythos, canPress, classOf, clueReward, gainedWithEffect, mythosCost, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
@@ -26,7 +27,7 @@ function Dice({ faces }: { faces: readonly number[] }) {
   return (
     <p className="tale-dice" aria-label={`Dice: ${faces.join(', ')}. ${hits} success${hits === 1 ? '' : 'es'}; five and six succeed.`}>
       {faces.map((f, i) => (
-        <span key={i} className={f >= 5 ? 'tale-die tale-die--hit' : 'tale-die'} style={{ animationDelay: `${i * 0.06}s` }} aria-hidden="true">{f}</span>
+        <span key={i} className={f >= 5 ? 'tale-die tale-die--hit' : 'tale-die'} style={{ animationDelay: `${i * 0.09}s`, '--spin': `${((f * 137 + i * 211) % 600) - 300}deg` } as CSSProperties} aria-hidden="true">{f}</span>
       ))}
     </p>
   );

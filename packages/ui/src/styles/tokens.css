@@ -141,6 +141,29 @@
   --s4-madness: oklch(0.74 0.17 350);
   --s4-copper: oklch(0.76 0.15 55);
 
+  /* --- Arkham: the tale's own look (Infinite 2026-12-05, "ARKHAM HORROR GPS-PELI") ----
+     1920s Arkham: gothic, faded paper, fog. A dark violet ground, gold-brown ink, blood and
+     ochre for danger, a faded green for clues. A gothic title over a clear serif. */
+  --ark-night: oklch(0.16 0.045 305);
+  --ark-paper: oklch(0.215 0.038 318);
+  --ark-paper-warm: oklch(0.25 0.04 40);
+  --ark-ink: oklch(0.84 0.085 80);
+  --ark-ink-dim: oklch(0.72 0.055 72);
+  --ark-brass: oklch(0.7 0.11 72);
+  --ark-blood: oklch(0.6 0.17 28);
+  --ark-ochre: oklch(0.72 0.14 62);
+  --ark-clue: oklch(0.76 0.08 150);
+  --ark-bone: oklch(0.9 0.035 85);
+  --ark-bone-ink: oklch(0.25 0.04 40);
+  --ark-fog: oklch(0.78 0.03 300 / 0.13);
+  --font-gothic: 'Pirata One', 'UnifrakturMaguntia', 'Iowan Old Style', Georgia, serif;
+  --font-serif: 'Crimson Pro', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  /* Paper grain: fractal noise, drawn once. */
+  --ark-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* A torn page edge, as a mask tile: the top edge, and the same flipped for the foot. */
+  --ark-tear-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='9'%3E%3Cpath d='M0 9V4l3-2 4 3 5-4 4 3 3-1 5 4 4-3 3 1 5-4 4 3 3-2 3 3v6z'/%3E%3C/svg%3E");
+  --ark-tear-foot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='9'%3E%3Cpath d='M0 0v5l4 2 3-3 5 4 4-3 4 2 4-4 3 3 5-2 3 3 4-4 3 2 4-2v-3z'/%3E%3C/svg%3E");
+
   /* --- Territory --------------------------------------------------------- */
   --cell-own-fill: oklch(0.324 0.118 315.4 / 0.35);
   --cell-own-stroke: oklch(0.45 0.14 315.4 / 0.9);

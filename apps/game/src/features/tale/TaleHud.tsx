@@ -41,15 +41,15 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
 
   const mind = maxMind(a);
   const tiles: Tile[] = [
-    { label: 'Mind', value: `${a.mind}/${mind}`, share: a.mind / mind, colour: 'var(--awareness-green)' },
+    { label: 'Mind', value: `${a.mind}/${mind}`, share: a.mind / mind, colour: 'var(--ark-clue)' },
     ...(tale
       ? [
-          { label: 'Shadow', value: `${tale.shadow}/${taleShadowThreshold(tale)}`, share: tale.shadow / taleShadowThreshold(tale), colour: 'var(--danger)' },
-          { label: `Act ${tale.actsDone + 1}`, value: `${tale.clues}/${taleActNeed(tale)}`, share: tale.clues / taleActNeed(tale), colour: 'var(--sacred-gold)' },
+          { label: 'Shadow', value: `${tale.shadow}/${taleShadowThreshold(tale)}`, share: tale.shadow / taleShadowThreshold(tale), colour: 'var(--ark-blood)' },
+          { label: `Act ${tale.actsDone + 1}`, value: `${tale.clues}/${taleActNeed(tale)}`, share: tale.clues / taleActNeed(tale), colour: 'var(--ark-ochre)' },
         ]
       : []),
     // The bar fills toward a Mythos card: steps are what you spend (play-test 2026-12-05, finding 5).
-    { label: 'Steps', value: a.steps.toLocaleString('en-GB'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--mystic-cyan)' },
+    { label: 'Steps', value: a.steps.toLocaleString('en-GB'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--ark-ink)' },
   ];
   const goals = a.madness.map((id) => MADNESS.find((m) => m.id === id)).filter((m) => m !== undefined);
 

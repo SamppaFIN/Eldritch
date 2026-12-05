@@ -1,0 +1,156 @@
+/* Arkham: the tale's look (Infinite 2026-12-05, "ARKHAM HORROR GPS-PELI — visuaalinen
+   suunnitelma"). 1920s Arkham, gothic, faded paper and fog: a dark violet ground, gold-brown
+   ink, blood and ochre for danger, a faded green for clues; a gothic title over a clear
+   serif. Cards turn over in 3D, dice tumble, fog drifts over the map.
+   Loaded after tale.css, so it re-dresses the same parts. Tokens from tokens.css only. */
+
+/* --- Fog over the map ------------------------------------------------------------ */
+.ark-fog {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-hud) - 1);
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(130% 90% at 50% 50%, transparent 52%, color-mix(in oklch, var(--ark-night) 70%, transparent));
+}
+.ark-fog::before, .ark-fog::after {
+  content: '';
+  position: absolute;
+  inset: -30% -60%;
+  background:
+    radial-gradient(28% 18% at 20% 30%, var(--ark-fog), transparent 70%),
+    radial-gradient(34% 20% at 70% 62%, var(--ark-fog), transparent 70%),
+    radial-gradient(22% 14% at 45% 86%, var(--ark-fog), transparent 70%),
+    radial-gradient(26% 16% at 88% 18%, var(--ark-fog), transparent 70%);
+  filter: blur(18px);
+  animation: ark-drift 70s linear infinite alternate;
+}
+.ark-fog::after { animation-duration: 110s; animation-direction: alternate-reverse; opacity: 0.8; transform: scaleX(-1); }
+
+/* --- The card: a torn page of violet paper -------------------------------------- */
+.tale-sheet {
+  perspective: 1100px;
+  box-shadow: none;
+  border-radius: 0;
+  filter: drop-shadow(0 14px 26px var(--ark-night)) drop-shadow(0 0 1px var(--ark-brass));
+  animation: ark-turn 0.75s var(--ease-out) both;
+  transform-origin: 50% 100%;
+}
+.tale-rim { padding: 0; background: none; animation: none; border-radius: 0; }
+.tale-face {
+  position: relative;
+  padding: calc(var(--space-4) + 6px) var(--space-4) calc(var(--space-3) + 8px);
+  border-radius: 0;
+  background:
+    var(--ark-grain),
+    radial-gradient(120% 70% at 50% 0%, color-mix(in oklch, var(--accent) 16%, transparent), transparent 60%),
+    radial-gradient(140% 120% at 50% 50%, var(--ark-paper) 55%, var(--ark-night));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ark-brass) 45%, transparent), inset 0 0 46px var(--ark-night);
+  color: var(--ark-ink);
+  font-family: var(--font-serif);
+  -webkit-mask: var(--ark-tear-top) top left / 46px 9px repeat-x, var(--ark-tear-foot) bottom left / 46px 9px repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 16px) no-repeat;
+  mask: var(--ark-tear-top) top left / 46px 9px repeat-x, var(--ark-tear-foot) bottom left / 46px 9px repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - 16px) no-repeat;
+}
+/* A rule under the head, as a printed page has. */
+.tale-head { padding-bottom: var(--space-1); border-bottom: 1px solid color-mix(in oklch, var(--ark-brass) 35%, transparent); }
+.tale-kind { font-family: var(--font-serif); font-weight: 700; letter-spacing: 0.22em; color: var(--accent); }
+.tale-side { font-family: var(--font-serif); font-style: italic; color: var(--ark-ink-dim); }
+.tale-title {
+  font-family: var(--font-gothic);
+  font-weight: 400;
+  font-size: calc(var(--text-h3) * 1.18);
+  letter-spacing: 0.01em;
+  color: var(--ark-ink);
+  text-shadow: 0 1px 0 var(--ark-night), 0 0 18px color-mix(in oklch, var(--accent) 30%, transparent);
+}
+.tale-text { font-size: calc(var(--text-body) * 1.06); color: color-mix(in oklch, var(--ark-ink) 82%, var(--ark-paper)); }
+.tale-text::first-letter { font-family: var(--font-gothic); font-size: 1.9em; line-height: 0.8; color: var(--accent); }
+.tale-note, .tale-events { color: var(--ark-ink); }
+.tale-foot { color: var(--ark-ink-dim); }
+.tale-events li::marker { color: var(--ark-clue); }
+.tale-truth { border-radius: 0; border-color: color-mix(in oklch, var(--ark-brass) 40%, transparent); background: color-mix(in oklch, var(--ark-night) 55%, transparent); color: var(--ark-ink); }
+.tale-truth strong { color: var(--ark-ochre); }
+.tale-actions--stick {
+  background: linear-gradient(180deg, transparent, var(--ark-paper) 30%);
+  border-radius: 0;
+  padding-bottom: calc(var(--space-3) + 6px);
+}
+
+/* The ways through: ledger lines, gold-brown. */
+.tale-option {
+  border-radius: var(--radius-sm);
+  border-color: color-mix(in oklch, var(--ark-brass) 38%, transparent);
+  background: color-mix(in oklch, var(--ark-night) 62%, transparent);
+  color: var(--ark-ink);
+}
+.tale-option:hover { border-color: var(--ark-ochre); }
+.tale-option__label { font-family: var(--font-serif); font-size: calc(var(--text-body) * 1.05); font-weight: 700; }
+.tale-option__attr { color: var(--ark-ink-dim); font-style: italic; }
+.tale-option__odds { font-family: var(--font-serif); font-weight: 700; color: var(--ark-ochre); }
+.tale-option:disabled .tale-option__odds { color: var(--ark-blood); }
+.tale-extras button { font-family: var(--font-serif); font-weight: 700; border-color: var(--ark-clue); color: var(--ark-clue); }
+
+/* Bone dice that tumble in. */
+.tale-die {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 7px;
+  border: 0;
+  background: radial-gradient(90% 90% at 30% 25%, var(--ark-bone), color-mix(in oklch, var(--ark-bone) 70%, var(--ark-paper-warm)));
+  box-shadow: inset 0 -3px 0 color-mix(in oklch, var(--ark-bone-ink) 30%, transparent), 0 3px 6px var(--ark-night);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--ark-bone-ink);
+  animation: ark-tumble 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.tale-die--hit { border: 0; color: var(--ark-blood); box-shadow: inset 0 -3px 0 color-mix(in oklch, var(--ark-bone-ink) 30%, transparent), 0 0 0 2px var(--ark-ochre), 0 0 14px var(--ark-ochre); }
+.tale-outcome { font-family: var(--font-gothic); font-weight: 400; font-size: calc(var(--text-body) * 1.35); }
+.tale-outcome--pass { color: var(--ark-clue); }
+.tale-outcome--fail { color: var(--ark-blood); }
+
+/* --- The tiles and chips: brass-edged labels ------------------------------------ */
+:root[data-tale] .tale-tile {
+  border-radius: var(--radius-sm);
+  border-color: color-mix(in oklch, var(--ark-brass) 45%, transparent);
+  background: var(--ark-grain), var(--ark-paper);
+}
+:root[data-tale] .tale-tile dt { font-family: var(--font-serif); font-style: italic; color: var(--ark-ink-dim); }
+:root[data-tale] .tale-tile dd { font-family: var(--font-serif); font-size: 1.15rem; }
+:root[data-tale] .tale-chip { border-radius: var(--radius-sm); border: 1px solid color-mix(in oklch, var(--ark-brass) 40%, transparent); background: var(--ark-paper); color: var(--ark-ink); font-family: var(--font-serif); }
+:root[data-tale] .tale-chip--madness { color: var(--s4-madness); }
+
+/* --- The walk bar: a leather strap, not an aurora ------------------------------- */
+:root[data-tale] .walk-bar {
+  border-radius: var(--radius-md);
+  border-color: color-mix(in oklch, var(--ark-brass) 55%, transparent);
+  background: var(--ark-grain), linear-gradient(170deg, var(--ark-paper-warm), var(--ark-paper) 45%, var(--ark-night));
+  box-shadow: 0 10px 26px var(--ark-night), inset 0 1px 0 color-mix(in oklch, var(--ark-ink) 22%, transparent);
+}
+:root[data-tale] .walk-bar__aurora { opacity: 0.18; }
+:root[data-tale] .walk-bar__where, :root[data-tale] .walk-bar__next { font-family: var(--font-serif); font-size: var(--text-body); }
+:root[data-tale] .walk-bar__where { color: var(--ark-ink); }
+:root[data-tale] .walk-bar__next { color: var(--ark-ochre); font-style: italic; }
+:root[data-tale] .walk-bar__dot { background: var(--ark-clue); box-shadow: 0 0 10px var(--ark-clue); }
+:root[data-tale] .walk-bar__meter { background: linear-gradient(90deg, var(--ark-ochre) var(--share), color-mix(in oklch, var(--ark-brass) 25%, transparent) var(--share)); box-shadow: none; }
+
+/* Buttons: brass rings, serif words. */
+:root[data-tale] .liquid { font-family: var(--font-serif); font-size: calc(var(--text-body) * 1.08); letter-spacing: 0.03em; background: var(--liquid-fill), color-mix(in oklch, var(--ark-paper-warm) 55%, transparent); }
+:root[data-tale] .liquid__label { color: var(--ark-ink); }
+
+@keyframes ark-turn {
+  from { transform: rotateY(-88deg) translateY(18px); opacity: 0; }
+  55% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes ark-tumble {
+  from { transform: translate(-40px, -46px) rotate(var(--spin, 300deg)) scale(0.5); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes ark-drift { from { transform: translateX(-8%) translateY(2%); } to { transform: translateX(8%) translateY(-2%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tale-sheet, .tale-die, .ark-fog::before, .ark-fog::after { animation: none; }
+}
