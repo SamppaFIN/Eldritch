@@ -1,17 +1,20 @@
 /**
  * Season 4 on the map (BRDC-FAST-001): the tiles along the top, then one card at a time —
  * the opening, the prelude, the walk's cards, the epilogue. Behind the preview flag
- * (`taleStore.previewOn`).
+ * (`useTaleOn`: a cards season, or `?s4`).
  *
  * The demo walk (`?s4=demo`, or the link on the opening card) swaps the trail for a
  * walker of its own and keeps its own save; the story underneath is the same code.
  */
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { HORROR_FLIP, INSANITY_END, PRELUDES, classOf, taleActNeed, taleShadowThreshold } from '@es3/core';
-import type { LatLng } from '@es3/core';
+import { HORROR_FLIP, INSANITY_END, auroraOn, classOf, mythosFor, preludeOf, taleActNeed, taleShadowThreshold, winterWeather } from '@es3/core';
+import type { GameRepository, LatLng } from '@es3/core';
+import type { Settings } from '../hud/settings.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
 import { TaleHud } from './TaleHud.js';
+import { TalePack } from './TalePack.js';
+import { TaleSuccession } from './TaleSuccession.js';
 import { WalkBar } from './WalkBar.js';
 import { CALLING, TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
@@ -24,19 +27,24 @@ export interface TaleLayerProps {
   distanceM: number;
   at: number;
   point: LatLng | null;
-  sound: boolean;
-  vibration: boolean;
+  settings: Settings;
+  onSettings: (s: Settings) => void;
+  /** The realm: a tale's clues and blows go to the shared season (never from the demo). */
+  repository: GameRepository | null;
   /** Where the demo walker is, for the map's dot; null outside the demo. */
   onDemoPosition?: (p: LatLng | null) => void;
 }
+
+const DAY_MS = 86_400_000;
 
 interface StageProps {
   ns: string;
   distanceM: number;
   at: number;
   point: LatLng | null;
-  sound: boolean;
-  vibration: boolean;
+  settings: Settings;
+  onSettings: (s: Settings) => void;
+  repository: GameRepository | null;
   walk: DemoWalk | null;
   onHold: (held: boolean) => void;
   onDemo?: (() => void) | undefined;
@@ -44,15 +52,18 @@ interface StageProps {
   onExit: () => void;
 }
 
-function TaleStage({ ns, distanceM, at, point, sound, vibration, walk, onHold, onDemo, onAgain, onExit }: StageProps) {
+function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit }: StageProps) {
   const demo = walk !== null;
   const demoDone = walk?.done ?? false;
-  const api = useTale({ distanceM, at, point, sound, vibration, ns });
-  const { adventurer: a, tale, ending } = api;
+  const { sound, vibration, calmPace: calm } = settings;
+  const api = useTale({ distanceM, at, point, sound, vibration, calm, ns, repository: demo ? null : repository });
+  const { adventurer: a, tale, ending, sky } = api;
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
-  const prelude = a && tale && tale.encounters === 0 && preludeRead !== tale.id ? PRELUDES.find((p) => p.id === tale.prelude) : undefined;
+  const [packOpen, setPackOpen] = useState(false);
+  const prelude = a && tale && tale.encounters === 0 && preludeRead !== tale.id ? preludeOf(tale.prelude) : undefined;
+  const told = !!a?.ended && !tale && !ending;
   // A card is read standing still: the demo walker waits while one is open.
-  const held = !a || !!prelude || !!tale?.current || !!ending;
+  const held = !a || !!prelude || !!tale?.current || !!ending || packOpen || told;
   useEffect(() => onHold(held), [held, onHold]);
 
   // The demo's lap is walked: the tale ends and the epilogue is read.
@@ -68,18 +79,28 @@ function TaleStage({ ns, distanceM, at, point, sound, vibration, walk, onHold, o
     return () => root.removeAttribute('data-tale');
   }, []);
 
-  if (!a) return <TaleOpening demo={demo} onPick={(cls) => api.create('', cls)} onDemo={onDemo} onExit={onExit} />;
+  if (!a) return <TaleOpening demo={demo} heirloom={api.heirloom} from={api.chronicles[0]?.name} onPick={(cls) => api.create('', cls)} onDemo={onDemo} onExit={onExit} />;
   const cls = classOf(a.cls);
+  const weather = sky.winter ? winterWeather(sky.seed, at) : null;
+  const aurora = sky.winter ? auroraOn(sky.seed, at) : null;
+  const tomorrow = api.season ? mythosFor(api.season, at + DAY_MS).headline : null;
+  const card = !packOpen && tale?.current;
 
   return (
     <>
-      <TaleHud adventurer={a} tale={tale} />
+      <TaleHud adventurer={a} tale={tale} weather={weather} aurora={aurora} />
       <WalkBar
-        adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM}
-        onNext={api.next} onEnd={api.end} onNew={api.newAdventurer} walk={walk} onAgain={onAgain} onExit={onExit}
+        adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
+        onNext={api.next} onEnd={api.end} onPack={() => setPackOpen(true)} walk={walk} onAgain={onAgain} onExit={onExit}
       />
 
-      {prelude && tale ? (
+      {packOpen ? (
+        <TalePack adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={() => setPackOpen(false)} />
+      ) : null}
+
+      {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}
+
+      {prelude && tale && !packOpen ? (
         <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
           <h2 id="tale-prelude-title" className="tale-title">{prelude.title}</h2>
           <p className="tale-text">{prelude.text}</p>
@@ -87,23 +108,29 @@ function TaleStage({ ns, distanceM, at, point, sound, vibration, walk, onHold, o
           <p className="tale-note tale-gift" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}><strong>{cls.ability.name}.</strong> {cls.ability.text}</p>
           <p className="tale-foot"><strong>{cls.weakness.name}.</strong> {cls.weakness.text}</p>
           <p className="tale-note">Act 1 needs {taleActNeed(tale)} clues; the Shadow turns at {taleShadowThreshold(tale)}. The first card comes in about a minute.</p>
+          {weather === 'storm' || aurora?.spell ? (
+            <p className="tale-note pack-sky">
+              {[weather === 'storm' ? 'Snowstorm tonight: every test needs one more success.' : '', aurora?.spell ? `${aurora.name}: spells ${aurora.spell > 0 ? 'roll a die more' : 'roll a die fewer'}.` : ''].filter(Boolean).join(' ')}
+            </p>
+          ) : null}
           <div className="tale-actions">
             <Liquid onClick={() => setPreludeRead(tale.id)}>Walk</Liquid>
           </div>
         </TaleFrame>
       ) : null}
 
-      {tale?.current ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
+      {card && tale ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
 
-      {ending ? (
+      {ending && !packOpen ? (
         <TaleFrame kind="epilogue" id={ending.epilogue.id} titleId="tale-end-title" head="Epilogue" side={a.name}>
           <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
           {ending.events.length ? <ul className="tale-events">{ending.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
+          {tomorrow && !ending.storyOver ? <p className="tale-truth"><strong>Tomorrow’s paper.</strong> {tomorrow}</p> : null}
           <div className="tale-actions">
-            <Liquid onClick={api.closeEnding}>Close</Liquid>
+            <Liquid onClick={api.closeEnding}>{ending.storyOver ? 'To the Chronicles' : 'Close'}</Liquid>
           </div>
         </TaleFrame>
       ) : null}
@@ -111,7 +138,7 @@ function TaleStage({ ns, distanceM, at, point, sound, vibration, walk, onHold, o
   );
 }
 
-export function TaleLayer({ distanceM, at, point, sound, vibration, onDemoPosition }: TaleLayerProps) {
+export function TaleLayer({ distanceM, at, point, settings, onSettings, repository, onDemoPosition }: TaleLayerProps) {
   // `?s4=demo` opens straight into a fresh demo.
   const [demo, setDemo] = useState(() => {
     const asked = demoAsked();
@@ -139,8 +166,9 @@ export function TaleLayer({ distanceM, at, point, sound, vibration, onDemoPositi
         key={demo ? `demo-${run}` : 'story'}
         ns={demo ? DEMO_NS : ''}
         {...feed}
-        sound={sound}
-        vibration={vibration}
+        settings={settings}
+        onSettings={onSettings}
+        repository={repository}
         walk={demo ? walk : null}
         onHold={setHeld}
         onDemo={demo ? undefined : startDemo}

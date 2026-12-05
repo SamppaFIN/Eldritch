@@ -56,7 +56,7 @@ import { useSharedWorld } from '../features/territory/useSharedWorld.js';
 import { keepIfSame } from '../features/map/keepIfSame.js';
 import { nextLoaded } from '../features/map/viewportHysteresis.js';
 import { SeasonGate } from '../features/season/SeasonGate.js';
-import { TaleLayer, previewOn } from '../features/tale/index.js';
+import { TaleLayer, useTaleOn } from '../features/tale/index.js';
 import './mapview.css';
 
 export interface MapViewProps {
@@ -70,7 +70,7 @@ export function MapView({ onLeave }: MapViewProps) {
   const [places, setPlaces] = useState<RevealedPlace[]>([]);
   const [settings, onSettingsChange] = useSettings();
   const [nation] = useNation();
-  const [taleOn] = useState(previewOn); // Season 4 preview, `?s4` (BRDC-FAST-001)
+  const taleOn = useTaleOn(); // a cards season, or the `?s4` preview (BRDC-FAST-001, BRDC-RULESET-001)
   const [demoAt, setDemoAt] = useState<LatLng | null>(null); // the demo walker's dot
 
   // A lit screen + near-silent loop is the only way a backgrounded page keeps getting fixes.
@@ -347,7 +347,7 @@ export function MapView({ onLeave }: MapViewProps) {
       {/* Spelled out, not imported: only a literal lets the build drop the panel (BRDC-SIM-002). */}
       {import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? <PlaybackDev playback={playback} walked={trail.points} /> : null}
       <PouchGain collected={latestGain(latestGain(collected, discovery.revealGain), aside.landsGain)} settings={settings} />
-      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} sound={settings.sound} vibration={settings.vibration} onDemoPosition={setDemoAt} /> : null}
+      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} settings={settings} onSettings={onSettingsChange} repository={repository} onDemoPosition={setDemoAt} /> : null}
 
       <SettingsMenu
         settings={settings}

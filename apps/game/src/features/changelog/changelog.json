@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.13.0",
+    "date": "2026-12-05",
+    "notes": [
+      "Behind the scenes: Season 4's test now runs to the end of a story. Your pack shows what you carry, a story that ends in madness goes to the Chronicles and leaves one item to the next walker, and winter brings snowstorms and the aurora's six-day cycle.",
+      "When Season 4 opens, the card game becomes the game for everyone; until then nothing changes in yours."
+    ]
+  },
+  {
     "version": "0.12.2",
     "date": "2026-12-02",
     "notes": [

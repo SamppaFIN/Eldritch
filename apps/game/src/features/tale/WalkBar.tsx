@@ -29,17 +29,20 @@ export interface WalkBarProps {
   tale: TaleState | null;
   clockMs: number;
   walkedM: number;
+  /** The *calm pace*: 80 m between cards, not 130. */
+  calm: boolean;
   onNext: () => void;
   onEnd: () => void;
-  onNew: () => void;
+  /** The adventurer's own card: the pack, the Chronicles, the switches. */
+  onPack: () => void;
   walk: DemoWalk | null;
   onAgain: () => void;
   onExit: () => void;
 }
 
-export function WalkBar({ adventurer: a, tale, clockMs, walkedM, onNext, onEnd, onNew, walk, onAgain, onExit }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, walk, onAgain, onExit }: WalkBarProps) {
   const gid = useId();
-  const until = tale && !tale.current ? untilNext(tale, clockMs, walkedM) : null;
+  const until = tale && !tale.current && !a.ended ? untilNext(tale, clockMs, walkedM, calm) : null;
   const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : 'Walking';
 
   return (
@@ -68,6 +71,8 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, onNext, onEnd, 
           </p>
         ) : !tale && !a.ended ? (
           <p className="walk-bar__next">Walk, and a tale begins.</p>
+        ) : a.ended && tale ? (
+          <p className="walk-bar__next">The story is told. End the walk.</p>
         ) : null}
       </div>
       {until ? (
@@ -75,9 +80,7 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, onNext, onEnd, 
       ) : null}
 
       <div className="walk-bar__do">
-        {a.ended ? (
-          <Liquid small onClick={onNew}>Story told · begin again</Liquid>
-        ) : walk?.done && !tale ? (
+        {a.ended ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
         ) : (
           <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : 'Begin now'}</Liquid>
@@ -88,6 +91,7 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, onNext, onEnd, 
             <Liquid small metal="steel" onClick={walk.faster} aria-label={`Speed ×${walk.speed}, tap for the next`}>×{walk.speed}</Liquid>
           </>
         ) : null}
+        <Liquid small metal="steel" onClick={onPack}>Pack</Liquid>
         {walk ? (
           <Liquid small metal="steel" onClick={onExit}>Exit demo</Liquid>
         ) : tale ? (

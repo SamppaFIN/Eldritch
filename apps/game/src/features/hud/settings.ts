@@ -43,6 +43,11 @@ export interface Settings {
    * them (BRDC-ONBOARD-005). Off by default: the first days are simpler without.
    */
   showEverything: boolean;
+  /**
+   * Season 4's *calm pace* (BRDC-FAST-001): a card every 80 m instead of 130, for walkers
+   * under about 2.8 km/h. Off by default.
+   */
+  calmPace: boolean;
 }
 
 const KEY = 'settings';
@@ -58,6 +63,7 @@ export const DEFAULT_SETTINGS: Settings = {
   shareWorld: false,
   yieldOverlay: true,
   showEverything: false,
+  calmPace: false,
 };
 
 export function loadSettings(): Settings {
@@ -71,6 +77,7 @@ export function loadSettings(): Settings {
     shareWorld: stored.shareWorld ?? DEFAULT_SETTINGS.shareWorld,
     yieldOverlay: stored.yieldOverlay ?? DEFAULT_SETTINGS.yieldOverlay,
     showEverything: stored.showEverything ?? DEFAULT_SETTINGS.showEverything,
+    calmPace: stored.calmPace ?? DEFAULT_SETTINGS.calmPace,
   };
 }
 

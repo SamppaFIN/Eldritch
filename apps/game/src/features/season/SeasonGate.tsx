@@ -12,7 +12,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Modal, RitualButton } from '@es3/ui';
-import { clearAll, setSeasonSalt, utcDay } from '@es3/core';
+import { clearAll, legacyMultOf, setSeasonSalt, utcDay } from '@es3/core';
 import type { GameRepository, HeirloomId, Legacy, Season } from '@es3/core';
 import { fetchBoards, seasonOnce } from '../../data/season.js';
 import { publishLegacy } from '../../data/legacy.js';
@@ -44,7 +44,7 @@ export function SeasonGate({ repository }: { repository: GameRepository | null }
       const sealed = season.phase === 'sealed' || season.phase === 'interregnum' || season.phase === 'next';
       await repository.legacy.freeze(sealed);
       if (sealed) {
-        setGate({ kind: 'sealed', season, legacy: await repository.legacy.tally(now, season.outcome) });
+        setGate({ kind: 'sealed', season, legacy: await repository.legacy.tally(now, season.outcome, legacyMultOf(season)) });
         // The Hall of Records is final at sealing; a title won stays on the sigil (SEASON-005).
         const me = (await repository.getProfile()).id;
         const won = (await fetchBoards(season.n))?.records.filter((t) => t.holder?.realm === me) ?? [];

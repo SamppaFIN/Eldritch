@@ -55,7 +55,7 @@ export const EMPTY_COUNTS: LegacyCounts = {
   gatesSealed: 0, quests: 0, wonders: 0, damage: 0, sane: false, sanity: 0, keepLevel: 0, keepStanding: false,
 };
 
-export function legacyOf(c: LegacyCounts, outcome: SeasonOutcome | undefined, ambition?: { title: string; met: boolean }): Legacy {
+export function legacyOf(c: LegacyCounts, outcome: SeasonOutcome | undefined, ambition?: { title: string; met: boolean }, seasonMult = 1): Legacy {
   const per = (label: string, count: number, each: number): LegacyLine => ({ label, count, rule: `× ${each}`, points: count * each });
   const lines: LegacyLine[] = [
     per('Cells held', c.cells, 2),
@@ -75,6 +75,6 @@ export function legacyOf(c: LegacyCounts, outcome: SeasonOutcome | undefined, am
     lines.push({ label: 'Keep still standing', count: c.keepLevel, rule: `+ ${c.keepLevel} %`, points: Math.round((base * c.keepLevel) / 100) });
   }
   const subtotal = lines.reduce((s, l) => s + l.points, 0);
-  const mult = Math.round(legacyMultiplier(outcome) * (ambition?.met ? AMBITION_MULT : 1) * 100) / 100;
+  const mult = Math.round(legacyMultiplier(outcome) * (ambition?.met ? AMBITION_MULT : 1) * (seasonMult > 0 ? seasonMult : 1) * 100) / 100;
   return { counts: c, lines, subtotal, mult, ...(ambition ? { ambition } : {}), total: Math.round(subtotal * mult) };
 }

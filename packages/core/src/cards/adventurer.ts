@@ -35,13 +35,16 @@ export function buildProblem(attrs: Record<Attribute, number>): string | null {
 export const maxMind = (a: Pick<Adventurer, 'attrs' | 'cls'>): number =>
   MIND_BASE + a.attrs.composure - (hasWeakness(a.cls, 'night-shift') ? 1 : 0);
 
-export function createAdventurer(name: string, cls: ClassId, day: string): Adventurer {
+/** A new adventurer; `heirloom` is the item the last one passed down (SEASON4-RULES §4). */
+export function createAdventurer(name: string, cls: ClassId, day: string, heirloom?: string): Adventurer {
   const def = classOf(cls);
   const problem = buildProblem(def.attrs);
   if (problem) throw new Error(problem);
   const start = KEEP_CARDS.find((c) => c.id === def.start);
   const trimmed = name.trim() || def.name;
   const base = { cls, attrs: { ...def.attrs } };
+  const handed = heirloom && keepCard(heirloom)?.kind === 'item' ? heirloom : undefined;
+  const items = [...new Set([...(start?.kind === 'item' ? [start.id] : []), ...(handed ? [handed] : [])])].slice(0, ITEM_CAP);
   return {
     name: trimmed.slice(0, 32),
     ...base,
@@ -49,7 +52,11 @@ export function createAdventurer(name: string, cls: ClassId, day: string): Adven
     horror: 0,
     insanity: 0,
     madness: [],
-    items: start?.kind === 'item' ? [start.id] : [],
+    items,
+    ...(handed ? { heirloom: handed } : {}),
+    born: day,
+    acts: 0,
+    mythos: 0,
     skills: start?.kind === 'skill' ? [start.id] : [],
     spells: start?.kind === 'spell' ? [start.id] : [],
     xp: 0,

@@ -43,6 +43,16 @@ export const PRELUDES: readonly PreludeCard[] = [
   },
 ];
 
+/** Every tale's prelude while the season is in its Reckoning (BRDC-DOOM-004): never drawn otherwise. */
+export const RECKONING_PRELUDE: PreludeCard = {
+  id: 'it-is-awake', zone: 'northern', title: 'It Is Awake',
+  text: 'The Doom is full and the ice over Pyhäjärvi has a heartbeat. Every monster tonight is one of its own: beat one, and it feels it. Every act you finish binds it a little tighter.',
+  footnote: 'Management has closed all counters until further notice. Further notice is up to you.',
+};
+
+/** A prelude by id, the Reckoning's own included. */
+export const preludeOf = (id: string): PreludeCard | undefined => (id === RECKONING_PRELUDE.id ? RECKONING_PRELUDE : PRELUDES.find((p) => p.id === id));
+
 /** Every goal is something kind to do on a walk; none asks for anything unsafe. */
 export const MADNESS: readonly MadnessCard[] = [
   { id: 'turning-compass', title: 'The Turning Compass', text: 'North is now wherever you have not walked.', goal: 'Tomorrow, walk a route you have never walked.' },

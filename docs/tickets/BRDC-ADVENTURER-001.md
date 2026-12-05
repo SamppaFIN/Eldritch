@@ -7,7 +7,7 @@
 | **Effort** | M–L |
 | **Riippuvuudet** | HAND-001 |
 | **Lähde** | issue #8 (tupla #11) |
-| **Status** | `in-progress` — kuusi kutsumusta 2026-12-01 (`cards/classes.ts`), luonti esikatselussa (`TaleCreate.tsx`) |
+| **Status** | `in-progress` — kuusi kutsumusta 2026-12-01 (`cards/classes.ts`); 2026-12-05 (v0.13.0) tarinan loppu Chroniclesiin ja perintöesine (`cards/chronicle.ts`, `TaleSuccession`), reppu (`TalePack`) |
 
 ## 🔴 RED
 
@@ -33,16 +33,18 @@ tilalle, eikä kerätty siirry seuraavaan päivään.
 - [x] Noppia = ominaisuus + 1, `investigator.ts`:n moottorilla (asteikko alkaa ykkösestä).
       Kohtauksen ensimmäinen valinta testaa kortin omaa ominaisuutta, muut ovat yhden
       menestyksen vaikeampia (pelitesti: muuten 4/1/1-hahmo jyräsi)
-- [ ] Mieli (sanity) = 6 + Vakaus. Nollassa: kauhukortti kuvapuoli alas, Mieli puoleen, kävely
+- [x] Mieli (sanity) = 6 + Vakaus. Nollassa: kauhukortti kuvapuoli alas, Mieli puoleen, kävely
       jatkuu. Enintään 2 kauhukorttia per kävely. **Kolme kauhukorttia kääntyy:** insanity +1
       ja yksi jää hulluuskortiksi (salainen tavoite tai pysyvä outous). Insanity 5 päättää
       tarinan Chroniclesiin; uusi seikkailija perii yhden esineen
       ([`SEASON4-RULES.md`](../../files/SEASON4-RULES.md) §4)
-- [ ] Päivästä toiseen: esineet, taidot ja loitsut säilyvät. Mieli palautuu yön yli +3,
+- [x] Päivästä toiseen: esineet, taidot ja loitsut säilyvät. Mieli palautuu yön yli +3,
       kauhu ja insanity eivät. XP-hinta 10, 16, 22… per ominaisuuspiste, katto 5
-- [ ] HUD näyttää sanityn ja insanityn omina mittareinaan, numerona ja tekstinä, ei pelkkänä värinä
+- [x] HUD näyttää sanityn ja insanityn omina mittareinaan, numerona ja tekstinä, ei pelkkänä värinä
+      (Mind-laatta, Horror/Insanity aina näkyvissä; reppu näyttää koko hahmon, v0.13.0)
 - [x] Vitest: pisteiden jako, kutsumukset, nopat, sanity → insanity, yön palautus
-- [ ] e2e: luonti ennen ensimmäistä peliä; reppu säilyy päivän vaihtuessa kellon kelauksella
+- [~] e2e: luonti ennen ensimmäistä peliä, reppu ja tarinan loppu perintöineen
+      (`season4-tale.spec.ts`). Päivän vaihto kellon kelauksella vain Vitestissä (`tale.test.ts`)
 - [ ] `pnpm test && pnpm typecheck && pnpm lint:lines`
 
 ## Todennus

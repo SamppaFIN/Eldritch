@@ -109,6 +109,28 @@ export interface Adventurer {
   ended: boolean;
   /** Anchor site → the local day its card was last drawn: once a day each (BRDC-ANCHOR-001). */
   anchors: Record<string, string>;
+  /** Mythos cards held for free: a route walked on earlier days remembers you (BRDC-FAST-001). */
+  mythos?: number;
+  /** The local day the story began, for the Chronicles. */
+  born?: string;
+  /** Acts finished across every tale, for the Chronicles. */
+  acts?: number;
+  /** The item passed down from the last adventurer (SEASON4-RULES §4). */
+  heirloom?: string;
+}
+
+/** An adventurer whose story is over: one line in the Chronicles (SEASON4-RULES §4). */
+export interface Chronicle {
+  name: string;
+  cls: ClassId;
+  born: string;
+  ended: string;
+  tales: number;
+  acts: number;
+  levels: number;
+  madness: string[];
+  /** The item handed to the next adventurer, once chosen. */
+  passed?: string;
 }
 
 export type PendingPhase = 'choose' | 'rolled' | 'result';
@@ -160,4 +182,14 @@ export interface TaleState {
   lastDistanceM: number;
   seen: string[];
   current: PendingEncounter | null;
+  /** Solo Mind loss ×0.75 (BRDC-STEPCOIN-001): the fraction carried from blow to blow. */
+  carry?: number;
+  /** Dice the aurora gives (or takes from) a spell today (BRDC-WINTER-001). */
+  aurora?: number;
+  /** The Ancient One is awake: won monsters and finished acts hurt it (BRDC-DOOM-004). */
+  reckoning?: boolean;
+  /** Clues found this tale, for the town's mysteries (BRDC-MYSTERY-001). */
+  gathered?: number;
+  /** Damage this tale dealt the Ancient One. */
+  dealt?: number;
 }

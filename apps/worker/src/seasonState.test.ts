@@ -51,3 +51,20 @@ describe('the town’s mysteries on the Worker (BRDC-MYSTERY-001)', () => {
     expect(season.cluesGathered).toBe(12 + 20 + 60);
   });
 });
+
+describe('opening Season 4 (BRDC-RULESET-001, BRDC-WINTER-001)', () => {
+  const admin = (kv: KV, body: unknown) =>
+    handleSeasonState(
+      new Request('https://w.example/season/open', { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'x-admin-key': 'key' } }),
+      new URL('https://w.example/season/open'), kv, 'key', send, bare, async () => [],
+    );
+  it('takes the rules, the winter and its Legacy; an old body opens the old game', async () => {
+    const kv = memoryKv();
+    const s4 = (await (await admin(kv, { n: 4, name: 'The Call of the Aurora', seed: 's4', ruleset: 'cards', overlay: 'winter', legacyMult: 1.3 }))?.json()) as Record<string, unknown>;
+    expect(s4).toMatchObject({ n: 4, ruleset: 'cards', overlay: 'winter', legacyMult: 1.3, phase: 'open' });
+    const s3 = (await (await admin(kv, { n: 3, name: 'x', seed: 'y', ruleset: 'chess', overlay: 'spring', legacyMult: 99 }))?.json()) as Record<string, unknown>;
+    expect(s3.ruleset).toBeUndefined();
+    expect(s3.overlay).toBeUndefined();
+    expect(s3.legacyMult).toBeUndefined();
+  });
+});

@@ -3,9 +3,10 @@ import { createAdventurer, maxMind } from './adventurer.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { mythosCost } from './pace.js';
 import {
-  CLEAN_ACTS, acceptRoll, actNeed, addSteps, beginTale, canPress, choose, crossReference, dismiss, drawEncounter, endTale, gainedName,
+  CLEAN_ACTS, acceptRoll, actNeed, addSteps, beginTale, canPress, choose, crossReference, dismiss, drawEncounter, gainedName,
   optionDice, optionNeed, pressOn, rerollWithClue, shadowThreshold, spellSuits, taleActNeed, taleCard, taleShadowThreshold, type Step,
 } from './tale.js';
+import { endTale } from './ending.js';
 import type { ClassId } from './classes.js';
 import type { Adventurer, TaleState } from './types.js';
 

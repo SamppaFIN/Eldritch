@@ -264,10 +264,11 @@ export {
   forcePhase,
   legacyMultiplier,
   openSeason,
+  rulesetOf,
   seasonDay,
   seasonIsPlayable,
 } from './season.js';
-export type { Season, SeasonOutcome, SeasonPhase } from './season.js';
+export type { Ruleset, Season, SeasonOutcome, SeasonPhase } from './season.js';
 export { BALANCE, copyCost, growBox, housing, slots } from './balance.js';
 export {
   FIRST_GRANARY,

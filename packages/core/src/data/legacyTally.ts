@@ -24,7 +24,8 @@ import type { Cell, H3Index, RevealedPlace } from '../types/domain.js';
 
 export interface LegacyApi {
   /** What the realm would leave if the season closed now, under `outcome`. */
-  tally(now: number, outcome?: SeasonOutcome): Promise<Legacy>;
+  /** `seasonMult`: the season's own Legacy multiplier — winter's 1.3 (BRDC-WINTER-001). */
+  tally(now: number, outcome?: SeasonOutcome, seasonMult?: number): Promise<Legacy>;
   /** Freeze or thaw the map: a sealed season claims nothing (SEASON-004). */
   freeze(sealed: boolean): Promise<void>;
   /** Titles won in the Hall of Records — they outlive every season (SEASON-005). */
@@ -49,7 +50,7 @@ export function legacyApi(
       if (sealed) await store().set(K.sealed, true);
       else await store().delete(K.sealed);
     },
-    tally: async (now, outcome) => {
+    tally: async (now, outcome, seasonMult) => {
       const cells = await owned(now);
       const held = new Set(cells.map((c) => c.h3));
       const { keep } = await settlePouch(store(), cells, now);
@@ -89,6 +90,7 @@ export function legacyApi(
         },
         outcome,
         ambition ? { title: ambition.ambition.title, met: ambition.progress.have >= ambition.progress.need } : undefined,
+        seasonMult,
       );
     },
   };

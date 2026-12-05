@@ -1,0 +1,44 @@
+/* The adventurer's pack and the story's end (BRDC-ADVENTURER-001). Colours from tokens.css. */
+.pack-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+}
+.pack-stats > div {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: var(--glass-tint-deep);
+}
+.pack-stats dt { font-size: var(--text-sm); color: var(--text-muted); }
+.pack-stats dd { margin: 0; font-family: var(--font-numeric); font-weight: 700; color: var(--sacred-gold); }
+.pack-head {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  color: var(--accent);
+}
+.pack-list { margin: 0; padding-left: var(--space-4); font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--text); }
+.pack-list li + li { margin-top: var(--space-1); }
+.pack-list em { color: var(--s4-madness); }
+.pack-sky { color: var(--mystic-cyan); }
+.pack-switches { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pack-switches button,
+.pack-heirlooms button {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 1px dashed var(--glass-border);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.pack-switches button[aria-pressed='true'] { border-style: solid; border-color: var(--accent); background: var(--glass-tint-deep); color: var(--sacred-gold); }
+.pack-switches button:focus-visible,
+.pack-heirlooms button:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
+.pack-heirlooms { display: flex; flex-direction: column; gap: var(--space-2); }
+.pack-heirlooms button { border-style: solid; border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); text-align: left; }
+.pack-heirlooms button strong { color: var(--sacred-gold); }

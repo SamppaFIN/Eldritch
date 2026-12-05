@@ -162,3 +162,49 @@ test('without the flag, Season 3 is untouched', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toHaveCount(0);
   await expect(page.locator('.hud')).toBeVisible();
 });
+
+test('the pack: who you are, what you carry, and the calm pace (BRDC-ADVENTURER-001)', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
+  await openMap(page, HERE);
+  await page.getByRole('button', { name: /The Dockworker/ }).click();
+  await page.getByRole('button', { name: 'Walk', exact: true }).click();
+  await page.getByRole('button', { name: 'Pack', exact: true }).click();
+  const pack = page.locator('.tale-sheet[data-kind="landmark"]');
+  await expect(pack.getByRole('heading', { name: 'The Dockworker' })).toBeVisible();
+  await expect(pack.getByText('Mara’s Crowbar')).toBeVisible();
+  await expect(pack.getByText('Insanity', { exact: true })).toBeVisible();
+  const calm = pack.getByRole('button', { name: /Calm pace/ });
+  await expect(calm).toHaveAttribute('aria-pressed', 'false');
+  await calm.click();
+  await expect(calm).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'tale-pack');
+  await page.getByRole('button', { name: 'Back to the walk' }).click();
+  await expect(pack).toHaveCount(0);
+});
+
+test('a story told: into the Chronicles, one item handed on (SEASON4-RULES §4)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const told = {
+      name: 'Mara', cls: 'dockworker', attrs: { courage: 4, attention: 1, composure: 1 }, mind: 3, horror: 0, insanity: 5,
+      madness: ['saved-chair'], items: ['crowbar', 'ice-pick'], skills: [], spells: [], xp: 0, levels: 1, steps: 0,
+      restDay: '2026-12-01', tales: 14, ended: true, anchors: {}, born: '2026-12-01', acts: 11,
+    };
+    window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true }));
+    window.localStorage.setItem('es3:tale-adventurer', JSON.stringify({ v: 1, d: told }));
+  });
+  await openMap(page, HERE);
+  const end = page.locator('.tale-sheet[data-kind="madness"]');
+  await expect(end.getByRole('heading', { name: 'Mara’s story is told' })).toBeVisible();
+  await shot(page, 'tale-told');
+  await end.getByRole('button', { name: /Ice Pick/ }).click();
+  await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toBeVisible();
+  await expect(page.getByText(/You will carry Ice Pick, left to you by Mara/)).toBeVisible();
+  await page.getByRole('button', { name: /The Medium/ }).click();
+  await page.getByRole('button', { name: 'Walk', exact: true }).click();
+  await page.getByRole('button', { name: 'Pack', exact: true }).click();
+  const pack = page.locator('.tale-sheet[data-kind="landmark"]');
+  await expect(pack.getByText(/Ice Pick/).first()).toBeVisible();
+  await expect(pack.getByText(/heirloom/)).toBeVisible();
+  await expect(pack.getByRole('heading', { name: 'The Chronicles' })).toBeVisible();
+  await expect(pack.getByText(/Mara/)).toBeVisible();
+});

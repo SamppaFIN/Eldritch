@@ -7,7 +7,7 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { HORROR_FLIP, INSANITY_END, MADNESS, maxMind, taleActNeed, taleShadowThreshold } from '@es3/core';
-import type { Adventurer, TaleState } from '@es3/core';
+import type { Adventurer, AuroraDay, TaleState, Weather } from '@es3/core';
 
 interface Tile {
   label: string;
@@ -19,9 +19,12 @@ interface Tile {
 export interface TaleHudProps {
   adventurer: Adventurer;
   tale: TaleState | null;
+  /** Winter's sky (BRDC-WINTER-001): null outside a winter season. */
+  weather?: Weather | null;
+  aurora?: AuroraDay | null;
 }
 
-export function TaleHud({ adventurer: a, tale }: TaleHudProps) {
+export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: TaleHudProps) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = document.documentElement;
@@ -60,9 +63,11 @@ export function TaleHud({ adventurer: a, tale }: TaleHudProps) {
         ))}
       </dl>
       <div className="tale-hud__row">
-        {a.horror || a.insanity ? (
-          <p className="tale-chip">Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
-        ) : null}
+        {tale?.reckoning ? <p className="tale-chip tale-chip--madness">The Reckoning{tale.dealt ? ` · dealt ${tale.dealt}` : ''}</p> : null}
+        {weather === 'storm' ? <p className="tale-chip">Snowstorm · +1 success</p> : null}
+        {aurora?.spell ? <p className="tale-chip">Aurora {aurora.spell > 0 ? 'high · spells +1' : 'quiet · spells −1'}</p> : null}
+        {a.mythos ? <p className="tale-chip">Mythos ×{a.mythos} free</p> : null}
+        <p className="tale-chip">Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
         {goals.length ? <p className="tale-chip tale-chip--madness">{goals.map((g) => g.goal).join(' · ')}</p> : null}
       </div>
     </div>

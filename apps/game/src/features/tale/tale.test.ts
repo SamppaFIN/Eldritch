@@ -3,7 +3,8 @@ import { createAdventurer } from '@es3/core';
 import type { LatLng } from '@es3/core';
 import { DEMO_ORDER, WALK_MS, demoRoute, nextSpeed, pointAlong, routeLength, stepDemo } from './demoWalk.js';
 import { SIGIL_ACCENT, sigil, type SigilKind } from './sigil.js';
-import { AUTO_BEGIN_M, advance, drawNow, type Story } from './useTale.js';
+import { AUTO_BEGIN_M, QUIET_SKY, advance, create, drawNow, retire, type Sky, type Story } from './taleFlow.js';
+import { skyOf } from './useTale.js';
 
 const A: LatLng = { lat: 61.4729, lng: 23.7258 };
 const B: LatLng = { lat: 61.4738, lng: 23.7258 }; // ≈ 100 m north
@@ -52,9 +53,11 @@ describe('the tale between fixes', () => {
     saved: { tale: null, walkedM: 0, prevDistanceM: 0, clockMs: 0, prevAt: 0 },
     ending: null,
     idleFrom: 0,
+    chronicles: [],
+    heirloom: null,
     ...over,
   });
-  const fix = (distanceM: number, at: number) => ({ distanceM, at, point: A, calm: false, doom: 0 });
+  const fix = (distanceM: number, at: number, sky: Sky = QUIET_SKY) => ({ distanceM, at, point: A, calm: false, sky });
 
   it('a tale begins by itself after 20 m, and not before', () => {
     expect(advance(story(), fix(AUTO_BEGIN_M - 1, 10_000)).saved.tale).toBeNull();
@@ -65,13 +68,65 @@ describe('the tale between fixes', () => {
   });
 
   it('“next card” deals one now, at most one at a time', () => {
-    const begun = drawNow(story(), A, Date.UTC(2026, 11, 2), 0);
+    const begun = drawNow(story(), A, Date.UTC(2026, 11, 2), QUIET_SKY);
     expect(begun.saved.tale?.encounters).toBe(0);
-    const dealt = drawNow(begun, A, Date.UTC(2026, 11, 2), 0);
+    const dealt = drawNow(begun, A, Date.UTC(2026, 11, 2), QUIET_SKY);
     expect(dealt.saved.tale?.encounters).toBe(1);
     expect(dealt.saved.tale?.current).not.toBeNull();
-    expect(drawNow(dealt, A, Date.UTC(2026, 11, 2), 0)).toBe(dealt);
-    expect(drawNow(begun, null, Date.UTC(2026, 11, 2), 0).saved.tale?.encounters).toBe(1);
-    expect(drawNow(story({ adventurer: null }), A, 0, 0).saved.tale).toBeNull();
+    expect(drawNow(dealt, A, Date.UTC(2026, 11, 2), QUIET_SKY)).toBe(dealt);
+    expect(drawNow(begun, null, Date.UTC(2026, 11, 2), QUIET_SKY).saved.tale?.encounters).toBe(1);
+    expect(drawNow(story({ adventurer: null }), A, 0, QUIET_SKY).saved.tale).toBeNull();
+  });
+
+  it('remembers the road walked, by day', () => {
+    const s = advance(story(), fix(30, Date.UTC(2026, 11, 2, 12)));
+    expect(Object.values(s.saved.memory ?? {}).flat()).toHaveLength(1);
+    expect(advance(s, fix(30, Date.UTC(2026, 11, 2, 12, 1))).saved.memory).toEqual(s.saved.memory);
+  });
+
+  it('a winter Reckoning opens with the Ancient One awake and the aurora counted', () => {
+    const sky: Sky = { seed: 's4', doom: 0, winter: true, reckoning: true };
+    const t = advance(story(), fix(AUTO_BEGIN_M, Date.UTC(2026, 11, 2), sky)).saved.tale!;
+    expect(t.reckoning).toBe(true);
+    expect(t.prelude).toBe('it-is-awake');
+  });
+
+  it('a new day rests the walker when the next tale opens', () => {
+    const tired = story({ adventurer: { ...createAdventurer('', 'watchman', '2026-12-02'), mind: 2, restDay: '2026-12-01' } });
+    expect(drawNow(tired, A, new Date(2026, 11, 2, 12).getTime(), QUIET_SKY).adventurer?.mind).toBe(4);
+  });
+});
+
+describe('a story told (SEASON4-RULES §4)', () => {
+  const base: Story = {
+    adventurer: { ...createAdventurer('Mara', 'dockworker', '2026-12-01'), items: ['crowbar', 'ice-pick'], ended: true, insanity: 5, tales: 12 },
+    saved: { tale: null, walkedM: 900, prevDistanceM: 0, clockMs: 0, prevAt: 0 },
+    ending: null, idleFrom: 0, chronicles: [], heirloom: null,
+  };
+  it('goes to the Chronicles and hands one item to the next adventurer', () => {
+    const told = retire(base, 'ice-pick', Date.UTC(2026, 11, 20, 12));
+    expect(told.adventurer).toBeNull();
+    expect(told.chronicles[0]).toMatchObject({ name: 'Mara', tales: 12, passed: 'ice-pick', ended: '2026-12-20' });
+    expect(told.heirloom).toBe('ice-pick');
+    expect(told.idleFrom).toBe(900);
+    const next = create(told, '', 'medium', Date.UTC(2026, 11, 20, 13), A, QUIET_SKY);
+    expect(next.adventurer?.items).toEqual(['ice-pick']);
+    expect(next.adventurer?.heirloom).toBe('ice-pick');
+    expect(next.heirloom).toBeNull();
+    expect(next.saved.tale).not.toBeNull();
+  });
+  it('a story still going cannot be retired', () => {
+    const alive = { ...base, adventurer: { ...base.adventurer!, ended: false } };
+    expect(retire(alive, 'ice-pick', 0)).toBe(alive);
+  });
+});
+
+describe('the season over the tale (BRDC-RULESET-001)', () => {
+  const season = { n: 4, name: 'x', seed: 's4-real', phase: 'reckoning' as const, opensAt: 0, doom: 13, bossHp: 1, bossMaxHp: 1 };
+  it('a cards season gives its own seed, winter and Reckoning; the preview walks the coming winter', () => {
+    expect(skyOf({ ...season, ruleset: 'cards', overlay: 'winter' })).toEqual({ seed: 's4-real', doom: 0, winter: true, reckoning: true });
+    expect(skyOf({ ...season, ruleset: 'cards', phase: 'open' })).toEqual({ seed: 's4-real', doom: 13, winter: false, reckoning: false });
+    expect(skyOf({ ...season, phase: 'open' })).toEqual({ ...QUIET_SKY, winter: true, doom: 13 });
+    expect(skyOf(null)).toEqual({ ...QUIET_SKY, winter: true });
   });
 });

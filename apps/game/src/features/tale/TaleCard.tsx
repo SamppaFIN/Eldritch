@@ -7,7 +7,7 @@
  * missing.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ATTRIBUTE_NAME, KEEP_CARDS, canPress, classOf, mythosCost, optionDice, optionNeed, spellSuits, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, KEEP_CARDS, canMythos, canPress, classOf, mythosCost, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import type { SigilKind } from './sigil.js';
@@ -41,7 +41,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   if (!p || !card) return null;
   const cost = mythosCost(tale.fast);
   const toggle = (k: keyof Extras) => setExtras((e) => ({ ...e, [k]: !e[k] }));
-  const spellDice = 2 + (spellSuits(adventurer, card) ? 1 : 0);
+  const spellDice = spellDiceOf(tale, adventurer, card);
+  const freeMythos = (adventurer.mythos ?? 0) > 0;
   const extraDice = (extras.skill ? 1 : 0) + (extras.spell ? spellDice : 0) + (extras.mythos ? 2 : 0);
   const shortByOne = p.need !== undefined && p.successes === p.need - 1 && tale.clues > 0;
   const landmark = card.id.startsWith('anchor-');
@@ -73,8 +74,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
             {adventurer.spells.length && !tale.spellUsed ? (
               <button type="button" aria-pressed={!!extras.spell} onClick={() => toggle('spell')}>Spell +{spellDice}{classOf(tale.cls).ability.id === 'second-sitting' ? '' : ', a price'}</button>
             ) : null}
-            {adventurer.steps >= cost ? (
-              <button type="button" aria-pressed={!!extras.mythos} onClick={() => toggle('mythos')}>Mythos +2 · {cost} steps · Shadow +1</button>
+            {canMythos(tale, adventurer) ? (
+              <button type="button" aria-pressed={!!extras.mythos} onClick={() => toggle('mythos')}>Mythos +2 · {freeMythos ? 'free' : `${cost} steps`} · Shadow +1</button>
             ) : null}
           </div>
         </>

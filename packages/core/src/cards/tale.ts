@@ -6,16 +6,18 @@
  * Pure: the draw is seeded from the season, the day and where you are; dice take `rng`.
  */
 import { rollTest, type Roll } from '../rules/investigator.js';
-import { baseDice, gainHorror, healMind, levelUp, loseMind, reward } from './adventurer.js';
+import { SEAL_DAMAGE, STRIKE_PER_SUCCESS } from '../rules/reckoning.js';
+import { baseDice, healMind, loseMind, reward } from './adventurer.js';
 import { hasAbility, hasWeakness, type ClassId } from './classes.js';
 import { anchorCard } from './content/anchors.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { CARD_TERRAIN, TERRAIN_WEIGHT } from './content/terrain.js';
-import { EPILOGUES, KEEP_CARDS, PRELUDES } from './content/keep.js';
+import { KEEP_CARDS, PRELUDES, RECKONING_PRELUDE } from './content/keep.js';
 import { OUTWALK_M, OUTWALK_M_SURVEYOR, hardShare, mythosCost, stepsFor } from './pace.js';
+import { mythosChance } from './route.js';
 import { seeded, weighted } from './rng.js';
 import type { TerrainKind } from '../types/domain.js';
-import type { Adventurer, EncounterCard, TaleEncounterKind, EpilogueCard, TaleState, ToneZone } from './types.js';
+import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState, ToneZone } from './types.js';
 
 export const MIX: Readonly<Record<TaleEncounterKind, number>> = { scene: 55, monster: 18, horror: 12, find: 10, gate: 5 };
 export const ACT_NEEDS: readonly number[] = [2, 3, 4];
@@ -24,6 +26,10 @@ export const HORROR_PER_TALE = 2;
 export const CLEAN_ACTS = 4;
 export const PRESS_FIND = 0.3;
 export const SPELL_PRICE = 1 / 3;
+/** Alone, a blow lands three times in four (BRDC-STEPCOIN-001; every tale is walked solo). */
+export const SOLO_LOSS = 0.75;
+/** Free Mythos cards a familiar route can put in the hand at once. */
+export const MYTHOS_HELD = 2;
 
 export const actNeed = (actsDone: number): number => ACT_NEEDS[Math.min(actsDone, ACT_NEEDS.length - 1)]!;
 export const shadowThreshold = (agendas: number): number => SHADOW_FIRST + agendas;
@@ -52,13 +58,18 @@ export interface BeginInput {
   fast: boolean;
   now: number;
   distanceM: number;
+  /** Dice the aurora gives spells today (winter only). */
+  aurora?: number;
+  /** The season is in its Reckoning. */
+  reckoning?: boolean;
 }
 
 export function beginTale(i: BeginInput): TaleState {
   const preludes = PRELUDES.filter((p) => p.zone === i.zone);
   const pool = preludes.length ? preludes : PRELUDES;
-  const prelude = pool[Math.floor(seeded(`${i.seed}:${i.day}:${i.now}:prelude`)() * pool.length)]!;
+  const prelude = i.reckoning ? RECKONING_PRELUDE : pool[Math.floor(seeded(`${i.seed}:${i.day}:${i.now}:prelude`)() * pool.length)]!;
   return {
+    ...(i.aurora ? { aurora: i.aurora } : {}), ...(i.reckoning ? { reckoning: true } : {}),
     id: `${i.day}:${i.now}`, cls: i.cls, abilityUsed: false, wardUsed: false, seed: i.seed, zone: i.zone, fast: i.fast,
     startedAt: i.now, startDistanceM: i.distanceM, prelude: prelude.id,
     shadow: hasWeakness(i.cls, 'overdue') ? 1 : 0, agendas: 0, clues: 0, actsDone: 0, encounters: 0, streak: 0,
@@ -73,10 +84,17 @@ function hurt(s: Step, n: number, rng: () => number, events: string[]): Step {
     events.push('Seen worse: the first blow of the walk misses.');
     return { ...s, tale: { ...s.tale, wardUsed: true } };
   }
+  // The fraction is carried from blow to blow, never rolled: four blows of 1 cost 3 Mind.
+  const owed = (s.tale.carry ?? 0) + n * SOLO_LOSS;
+  const lost = Math.max(0, Math.round(owed));
+  let tale = { ...s.tale, carry: owed - lost };
+  if (lost === 0) {
+    events.push('Alone on the path, you steady yourself: no Mind lost.');
+    return { ...s, tale };
+  }
   const allow = s.tale.horrorThisTale < HORROR_PER_TALE;
-  const c = loseMind(s.adventurer, n, rng, allow);
-  let tale = s.tale;
-  if (n > 0) events.push(`−${n} Mind`);
+  const c = loseMind(s.adventurer, lost, rng, allow);
+  events.push(`−${lost} Mind`);
   if (c.broke) {
     tale = { ...tale, horrorThisTale: tale.horrorThisTale + 1 };
     events.push('Your mind breaks: a horror card goes face down.');
@@ -97,9 +115,13 @@ function actsCheck(s: Step, rng: () => number, events: string[]): Step {
   let { tale, adventurer } = s;
   while (tale.clues >= taleActNeed(tale)) {
     tale = { ...tale, clues: tale.clues - taleActNeed(tale), actsDone: tale.actsDone + 1 };
-    const r = reward({ ...adventurer, xp: adventurer.xp + 1 }, rng);
+    const r = reward({ ...adventurer, xp: adventurer.xp + 1, acts: (adventurer.acts ?? 0) + 1 }, rng);
     adventurer = healMind(r.adventurer, 1);
     events.push(`Act ${tale.actsDone} complete: ${gainedName(r.gained)}.`);
+    if (tale.reckoning) {
+      tale = { ...tale, dealt: (tale.dealt ?? 0) + SEAL_DAMAGE };
+      events.push(`The act binds a thread of it: ${SEAL_DAMAGE} damage to the Ancient One.`);
+    }
   }
   return { tale, adventurer };
 }
@@ -115,6 +137,10 @@ export interface AnchorVisit {
 export interface Where {
   terrain?: TerrainKind;
   anchor?: AnchorVisit;
+  /** A winter snowstorm: every test needs one more success (BRDC-WINTER-001). */
+  storm?: boolean;
+  /** Earlier days this week the route came this way (BRDC-FAST-001). */
+  familiar?: number;
 }
 
 function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefined): EncounterCard {
@@ -143,11 +169,16 @@ export function drawEncounter(
   const { anchor, terrain } = where;
   const fixed = anchor ? anchorCard(anchor.site) : undefined;
   const card = fixed ?? fromDeck(t, r, terrain);
-  const a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
+  let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
   const ramp = (hardShare(doom) - hardShare(0)) / (1 - hardShare(0));
   const ramped = card.diff === 1 && card.kind !== 'find' && r() < ramp ? 2 : card.diff;
-  const diff = ramped + (card.kind === 'horror' && hasWeakness(t.cls, 'something-answered') ? 1 : 0);
-  const events: string[] = [];
+  const storm = where.storm && card.kind !== 'find' ? 1 : 0;
+  const diff = ramped + storm + (card.kind === 'horror' && hasWeakness(t.cls, 'something-answered') ? 1 : 0);
+  const events: string[] = storm ? ['Snowstorm: this test needs one more success.'] : [];
+  if (where.familiar && (a.mythos ?? 0) < MYTHOS_HELD && r() < mythosChance(where.familiar)) {
+    a = { ...a, mythos: (a.mythos ?? 0) + 1 };
+    events.push('This road remembers you: a Mythos card, free.');
+  }
   let s: Step = {
     adventurer: a,
     tale: {
@@ -187,6 +218,13 @@ export interface Extras {
 export const spellSuits = (a: Adventurer, card: EncounterCard): boolean =>
   a.spells.some((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind);
 
+/** Dice a spell adds to this card: two, one more against its own kind, ± the aurora's day. */
+export const spellDice = (t: Pick<TaleState, 'aurora'>, a: Adventurer, card: EncounterCard): number =>
+  Math.max(1, 2 + (spellSuits(a, card) ? 1 : 0) + (t.aurora ?? 0));
+
+/** A Mythos card can be played: one held free, or the steps to buy one. */
+export const canMythos = (t: Pick<TaleState, 'fast'>, a: Adventurer): boolean => (a.mythos ?? 0) > 0 || a.steps >= mythosCost(t.fast);
+
 /** Successes an option needs: the card's own first, any other one more. */
 export const optionNeed = (diff: number, index: number): number => (index === 0 ? diff : diff + 1);
 
@@ -210,17 +248,18 @@ export function choose(t: TaleState, a: Adventurer, index: number, extras: Extra
     s = { ...s, adventurer: { ...s.adventurer, skills: s.adventurer.skills.slice(1) } };
   }
   if (extras.spell && a.spells.length && !t.spellUsed) {
-    dice += 2 + (spellSuits(a, card) ? 1 : 0);
+    dice += spellDice(t, a, card);
     s = { ...s, tale: { ...s.tale, spellUsed: true } };
     if (!hasAbility(t.cls, 'second-sitting') && rng() < SPELL_PRICE) {
       events.push('The spell’s price is paid.');
       s = hurt(s, 1, rng, events);
     }
   }
-  const cost = mythosCost(t.fast);
-  if (extras.mythos && s.adventurer.steps >= cost) {
+  if (extras.mythos && canMythos(t, s.adventurer)) {
+    const held = s.adventurer.mythos ?? 0;
+    const paid = held > 0 ? { mythos: held - 1 } : { steps: s.adventurer.steps - mythosCost(t.fast) };
     dice += 2;
-    s = { tale: { ...s.tale, shadow: s.tale.shadow + 1 }, adventurer: { ...s.adventurer, steps: s.adventurer.steps - cost } };
+    s = { tale: { ...s.tale, shadow: s.tale.shadow + 1 }, adventurer: { ...s.adventurer, ...paid } };
   }
   const roll = rollTest(dice, optionNeed(p.diff, index), 'normal', rng);
   const canAbility = !s.tale.abilityUsed && hasAbility(t.cls, 'cross-reference') && card.options[index]!.attr === 'attention';
@@ -270,8 +309,13 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
   let gained: string | undefined;
   if (roll.pass) {
     const clues = pressed ? 1 : card.kind === 'gate' ? 2 : card.kind === 'horror' ? 0 : roll.need;
-    s = { ...s, tale: { ...s.tale, clues: s.tale.clues + clues, streak: 0 } };
+    s = { ...s, tale: { ...s.tale, clues: s.tale.clues + clues, gathered: (s.tale.gathered ?? 0) + clues, streak: 0 } };
     if (clues) events.push(`+${clues} clue${clues > 1 ? 's' : ''}`);
+    if (s.tale.reckoning && card.kind === 'monster' && !pressed) {
+      const dmg = roll.successes * STRIKE_PER_SUCCESS;
+      s = { ...s, tale: { ...s.tale, dealt: (s.tale.dealt ?? 0) + dmg } };
+      events.push(`It was one of the Ancient One’s: ${dmg} damage to it.`);
+    }
     if (card.kind === 'gate' || (pressed && rng() < PRESS_FIND)) {
       const got = reward(s.adventurer, rng);
       s = { ...s, adventurer: got.adventurer };
@@ -323,36 +367,4 @@ export const dismiss = (t: TaleState): TaleState => ({ ...t, current: null });
 
 export function addSteps(a: Adventurer, metres: number): Adventurer {
   return metres > 0 ? { ...a, steps: a.steps + stepsFor(metres) } : a;
-}
-
-export interface Ending {
-  adventurer: Adventurer;
-  epilogue: EpilogueCard;
-  gained?: string;
-  events: string[];
-}
-
-/** The epilogue: never a test. A reward if any act was finished, the verdict, and the night's ledger. */
-export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending {
-  const events: string[] = [];
-  let adventurer = { ...a, tales: a.tales + 1 };
-  let gained: string | undefined;
-  if (t.actsDone > 0) {
-    const r = reward(adventurer, rng);
-    adventurer = r.adventurer;
-    gained = r.gained;
-  } else adventurer = { ...adventurer, xp: adventurer.xp + 1 };
-  if (t.agendas > t.actsDone && t.horrorThisTale < HORROR_PER_TALE && !adventurer.ended) {
-    const h = gainHorror(adventurer, rng);
-    adventurer = h.adventurer;
-    events.push('The Shadow won this tale: a horror card goes face down.');
-    if (h.madness) events.push(`Three horrors turn over. One stays: madness (${h.madness}).`);
-  } else if (t.actsDone >= CLEAN_ACTS && adventurer.horror > 0) {
-    adventurer = { ...adventurer, horror: adventurer.horror - 1 };
-    events.push('A clean tale: one horror card is washed away.');
-  }
-  adventurer = levelUp(adventurer);
-  const pool = EPILOGUES.filter((e) => e.won === t.actsDone > 0);
-  const epilogue = pool[Math.floor(seeded(`${t.id}:epilogue`)() * pool.length)] ?? EPILOGUES[0]!;
-  return { adventurer, epilogue, events, ...(gained ? { gained } : {}) };
 }

@@ -22,6 +22,9 @@ export type SeasonPhase =
 
 export type SeasonOutcome = 'quiet' | 'risen';
 
+/** Which rules the season is played by (BRDC-RULESET-001): Season 1–3's 4X, or Season 4's cards. */
+export type Ruleset = 'civ' | 'cards';
+
 export interface Season {
   n: number;
   name: string;
@@ -47,7 +50,16 @@ export interface Season {
   /** Every realm's clues gathered this season, and the gates sealed — the mysteries' roads (BRDC-MYSTERY-001). */
   cluesGathered?: number;
   sealedGates?: number;
+  /** Absent is `'civ'`, so Season 1–3 saves and the Worker's KV read as they always did. */
+  ruleset?: Ruleset;
+  /** Winter over the season (BRDC-WINTER-001): snowstorms, the aurora, frozen gates. */
+  overlay?: 'winter';
+  /** Legacy multiplier for the season — winter's is 1.3. */
+  legacyMult?: number;
 }
+
+/** The season's rules: anything but `'cards'` is the old game. */
+export const rulesetOf = (s: Pick<Season, 'ruleset'> | null | undefined): Ruleset => (s?.ruleset === 'cards' ? 'cards' : 'civ');
 
 export const DOOM_MAX = 13;
 export const RECKONING_MS = 72 * 3_600_000;
@@ -69,8 +81,9 @@ export function bossMaxHp(activeRealms: number): number {
   return BOSS_HP_PER_REALM * Math.max(1, activeRealms);
 }
 
-export function openSeason(n: number, name: string, seed: string, opensAt: number, reckoningByDay?: number): Season {
+export function openSeason(n: number, name: string, seed: string, opensAt: number, reckoningByDay?: number, ruleset?: Ruleset): Season {
   return {
+    ...(ruleset === 'cards' ? { ruleset } : {}),
     n,
     name,
     seed,

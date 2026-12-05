@@ -2,7 +2,7 @@
  * The one shared season (BRDC-SEASON-002).
  *
  *   GET  /season         the current `Season`, advanced to now; 204 before any is opened
- *   POST /season/open    admin: open season n {n, name, seed, reckoningByDay?, doomEveryNDawns?}
+ *   POST /season/open    admin: open season n {n, name, seed, reckoningByDay?, doomEveryNDawns?, ruleset?, overlay?, legacyMult?}
  *   POST /season/phase   admin: force a phase {phase} — the season's length is Infinite's
  *                        call (*"season kestää kunnes saadaan uusi versio tulille"*)
  *   POST /season/doom    a gate moved the shared Doom {gateId, delta: 1 | -1} (DOOM-002):
@@ -155,14 +155,20 @@ export async function handleSeasonState(
   }
 
   if (url.pathname === '/season/open') {
-    const { n, name, seed, reckoningByDay, doomEveryNDawns } = body ?? {};
+    const { n, name, seed, reckoningByDay, doomEveryNDawns, ruleset, overlay, legacyMult } = body ?? {};
     if (typeof n !== 'number' || typeof name !== 'string' || typeof seed !== 'string') {
       return send({ fault: 'invalid' }, 400);
     }
     const day = typeof reckoningByDay === 'number' ? reckoningByDay : undefined;
-    const opened = openSeason(n, name.slice(0, 60), seed.slice(0, 60), now, day);
+    // Season 4 is played by cards (RULESET-001); winter is a field, not a calendar (WINTER-001).
+    const opened = openSeason(n, name.slice(0, 60), seed.slice(0, 60), now, day, ruleset === 'cards' ? 'cards' : undefined);
     // The Doom's dawn clock is optional too (DOOM-001): the document's 3, or none.
-    const season = typeof doomEveryNDawns === 'number' && doomEveryNDawns > 0 ? { ...opened, doomEveryNDawns } : opened;
+    const season = {
+      ...opened,
+      ...(typeof doomEveryNDawns === 'number' && doomEveryNDawns > 0 ? { doomEveryNDawns } : {}),
+      ...(overlay === 'winter' ? { overlay: 'winter' as const } : {}),
+      ...(typeof legacyMult === 'number' && legacyMult > 0 && legacyMult <= 3 ? { legacyMult } : {}),
+    };
     await kv.put(STATE, JSON.stringify(season));
     return send(season);
   }

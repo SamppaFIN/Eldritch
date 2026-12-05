@@ -6,11 +6,13 @@
  * else keeps Season 3 exactly as it is.
  */
 import { load, remove, saveNow } from '@es3/core';
-import type { Adventurer, TaleState } from '@es3/core';
+import type { Adventurer, Chronicle, RouteMemory, TaleState } from '@es3/core';
 
 const FLAG = 'preview-s4';
 const ADVENTURER = 'tale-adventurer';
 const CURRENT = 'tale-current';
+const CHRONICLES = 'tale-chronicles';
+const HEIRLOOM = 'tale-heirloom';
 /** The demo walk keeps its own save: a demo never touches the real story (BRDC-FAST-001). */
 export const DEMO_NS = 'demo-';
 
@@ -31,8 +33,7 @@ export const demoAsked = (q0: string = search()): boolean => new URLSearchParams
 
 /** A demo starts from nothing: no walker, no tale. */
 export function clearDemo(): void {
-  remove(DEMO_NS + ADVENTURER);
-  remove(DEMO_NS + CURRENT);
+  for (const k of [ADVENTURER, CURRENT, CHRONICLES, HEIRLOOM]) remove(DEMO_NS + k);
 }
 
 export interface SavedTale {
@@ -45,6 +46,8 @@ export interface SavedTale {
   clockMs: number;
   /** The last fix time seen, to turn it into a delta. */
   prevAt: number;
+  /** Res-9 hexes walked this past week: a familiar road deals free Mythos cards (BRDC-FAST-001). */
+  memory?: RouteMemory;
 }
 
 /** A preview adventurer from before the six callings has no class: start again. */
@@ -59,9 +62,15 @@ export const saveAdventurer = (a: Adventurer | null, ns = ''): void => {
 };
 export function loadTale(distanceM: number, at: number, ns = ''): SavedTale {
   const s = load<Partial<SavedTale>>(ns + CURRENT, {});
-  return { tale: s.tale ?? null, walkedM: s.walkedM ?? 0, prevDistanceM: s.prevDistanceM ?? distanceM, clockMs: s.clockMs ?? 0, prevAt: s.prevAt ?? at };
+  return { tale: s.tale ?? null, walkedM: s.walkedM ?? 0, prevDistanceM: s.prevDistanceM ?? distanceM, clockMs: s.clockMs ?? 0, prevAt: s.prevAt ?? at, memory: s.memory ?? {} };
 }
 export const saveTale = (s: SavedTale, ns = ''): void => void saveNow(ns + CURRENT, s);
+
+/** Stories already told (SEASON4-RULES §4), and the item waiting for the next adventurer. */
+export const loadChronicles = (ns = ''): Chronicle[] => load<Chronicle[]>(ns + CHRONICLES, []);
+export const saveChronicles = (c: readonly Chronicle[], ns = ''): void => void saveNow(ns + CHRONICLES, c);
+export const loadHeirloom = (ns = ''): string | null => load<string | null>(ns + HEIRLOOM, null);
+export const saveHeirloom = (id: string | null, ns = ''): void => (id ? void saveNow(ns + HEIRLOOM, id) : remove(ns + HEIRLOOM));
 
 /** The local calendar day, for the night's rest. */
 export function localDay(t: number): string {
@@ -83,6 +92,32 @@ export function unlockAudio(): void {
   if (!C) return;
   audio ??= new C();
   if (audio.state === 'suspended') void audio.resume();
+}
+
+/** One soft synthesized note: no audio files (BRDC-ART-009). */
+function note(f: number, at: number, len: number, gain = 0.12, type: OscillatorType = 'sine'): void {
+  if (!audio) return;
+  const t0 = audio.currentTime + at;
+  const osc = audio.createOscillator();
+  const g = audio.createGain();
+  osc.type = type;
+  osc.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+  osc.connect(g).connect(audio.destination);
+  osc.start(t0);
+  osc.stop(t0 + len + 0.05);
+}
+
+export type Outcome = 'pass' | 'fail' | 'hurt';
+
+/** A test's outcome: a rising third for a pass, a low falling pair for a fail, a dull knock for Mind lost. */
+export function outcomeCue(o: Outcome, sound: boolean): void {
+  if (!sound || !audio) return;
+  if (o === 'pass') [[432, 0], [544, 0.1], [648, 0.2]].forEach(([f, at]) => note(f!, at!, 0.5, 0.1));
+  else if (o === 'fail') [[216, 0], [192, 0.16]].forEach(([f, at]) => note(f!, at!, 0.55, 0.1, 'triangle'));
+  else note(96, 0, 0.35, 0.18, 'sine');
 }
 
 /** A card has arrived: a short buzz and two soft notes (432 and 648 Hz, a fifth). */

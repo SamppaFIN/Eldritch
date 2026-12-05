@@ -68,6 +68,12 @@ function Open-Season {
   if ((Read-Host 'Doom rises every third dawn? (y/N)') -eq 'y') { $body.doomEveryNDawns = 3 }
   $day = Read-Host 'Reckoning at the latest on day (Enter = none)'
   if ($day) { $body.reckoningByDay = [int]$day }
+  # Season 4 on is played by cards (BRDC-RULESET-001); 1-3 keep the 4X rules.
+  $deflt = if ([int]$n -ge 4) { 'cards' } else { 'civ' }
+  $rules = Read-Host "Rules: cards or civ (Enter = $deflt)"; if (-not $rules) { $rules = $deflt }
+  if ($rules -eq 'cards') { $body.ruleset = 'cards' }
+  # Winter over the season (BRDC-WINTER-001): snowstorms, the aurora, frozen gates, Legacy x1.3.
+  if ((Read-Host 'Winter season? (y/N)') -eq 'y') { $body.overlay = 'winter'; $body.legacyMult = 1.3 }
   Call POST '/season/open' $body -Admin
 }
 

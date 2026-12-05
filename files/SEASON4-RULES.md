@@ -62,6 +62,14 @@ sitten 7, 8… Kun kynnys täyttyy: −1 Mieli ja Seuraaja ilmestyy.
 **Myytoskortti:** ostetaan askelilla (`BRDC-STEPCOIN-001`), hinta 500 askelta, fast modessa
 750. Antaa +2 noppaa yhteen testiin, mutta Varjo kasvaa yhdellä.
 
+**Reittimuisti** (`BRDC-FAST-001`, toteutettu 2026-12-05): kun kortti nostetaan res 9 -solussa,
+jossa on kävelty edellisten seitsemän päivän aikana, mukana tulee ilmainen myytoskortti
+todennäköisyydellä 10 % per toistopäivä, enintään 50 %. Käteen mahtuu kaksi ilmaista; ilmainen
+pelataan ennen askelia.
+
+**Yksin pelaava** (`BRDC-STEPCOIN-001`): jokainen Mielen menetys × 0,75. Murto-osa kulkee
+iskusta toiseen eikä sitä arvota: ensimmäinen isku osuu aina, neljä yhden iskua maksavat 3.
+
 ## 4. Mieli, kauhu ja hulluus
 
 - Kun Mieli putoaa nollaan kesken kävelyn, seikkailija saa **kauhukortin kuvapuoli alaspäin**
@@ -72,6 +80,8 @@ sitten 7, 8… Kun kynnys täyttyy: −1 Mieli ja Seuraaja ilmestyy.
   reitti, jota et ole koskaan kulkenut"*.
 - Tarina, jossa valmistuu neljä aktia tai enemmän, pyyhkii yhden kauhukortin pois.
 - **Hulluus 5** päättää seikkailijan tarinan Chroniclesiin. Uusi seikkailija perii yhden esineen.
+  Pelaaja valitsee sen kantamistaan esineistä (tai ei mitään), ja se tulee aloituskortin rinnalle,
+  enintään kaksi esinettä. Taidot ja loitsut eivät periydy.
 - Yön yli Mieli palautuu +3.
 
 ## 5. Reppu ja eteneminen
@@ -89,6 +99,17 @@ Doom (`DOOM-001`) kiristää korttien vaikeutta: vaikeiden kohtausten osuus nous
 85 %:iin kauden loppuun mennessä. Päivän Mythos-otsikko, portit, Reckoning ja talvi
 (`BRDC-WINTER-001`) jatkavat nykyisellään. Tarinan loppukortti näyttää huomisen otsikon,
 joka on päivittäinen koukku.
+
+Toteutettu 2026-12-05 (luvut oletuksia, ei pelitestattu):
+
+- **Kauden mysteerit:** jokainen tarinassa löydetty johtolanka lasketaan kauden summaan, ja summa
+  lähetetään Workerille (`/season/clues`, sama kuin Season 3:n tutkijalla).
+- **Reckoning:** kun kausi on Reckoningissa, jokainen tarina alkaa esinäytöksellä *It Is Awake*.
+  Voitettu olento vie Muinaiselta 100 per menestys ja valmis akti 200 (Seal). Vahinko kulkee
+  valtakunnan Reckoning-kirjanpidon kautta, joten se näkyy myös Legacyssä.
+- **Talvi** (`Season.overlay = 'winter'`): lumimyrskypäivinä (noin 20 %) jokainen testi vaatii
+  yhden menestyksen lisää. Revontulten kuuden päivän syklissä huippupäivänä loitsu saa +1 nopan,
+  hiljaisena −1. Talvikauden Legacy × 1,3.
 
 ---
 

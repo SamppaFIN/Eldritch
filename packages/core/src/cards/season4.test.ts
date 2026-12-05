@@ -1,0 +1,171 @@
+/**
+ * Season 4 to the end: solo Mind loss, the snowstorm, a familiar route's free Mythos card,
+ * the aurora on spells, the Reckoning in a tale, and the ending — level-ups and the
+ * Chronicles (BRDC-STEPCOIN-001, BRDC-WINTER-001, BRDC-FAST-001, BRDC-ADVENTURER-001).
+ */
+import { describe, expect, it } from 'vitest';
+import { createAdventurer, maxMind } from './adventurer.js';
+import { CHRONICLE_CAP, chronicleOf, heirlooms, inscribe } from './chronicle.js';
+import { preludeOf } from './content/keep.js';
+import { endTale } from './ending.js';
+import { mythosCost } from './pace.js';
+import { MYTHOS_HELD, beginTale, canMythos, choose, drawEncounter, spellDice, taleCard, type Step } from './tale.js';
+import type { Adventurer, TaleState } from './types.js';
+
+const fixed = (...xs: number[]) => {
+  let i = 0;
+  return () => xs[i++ % xs.length]!;
+};
+const SIX = 0.9, ONE = 0.0;
+const hero = (over: Partial<Adventurer> = {}): Adventurer => ({
+  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, items: [], ...over,
+});
+const tale = (over: Partial<TaleState> = {}): TaleState => ({
+  ...beginTale({ cls: 'dockworker', seed: 's4', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),
+  ...over,
+});
+const withCard = (id: string, over: Partial<TaleState> = {}, diff = 1): TaleState =>
+  tale({ ...over, current: { cardId: id, phase: 'choose', diff, events: [] } });
+/** A failed own option on a scene that hurts (the 0.9 picks Mind over a wound). */
+const blow = (s: Step): Step => {
+  const t = { ...s.tale, streak: 0, current: { cardId: 'ticket-stub', phase: 'choose' as const, diff: 1, events: [] } };
+  return choose(t, s.adventurer, 0, {}, fixed(ONE, ONE, ONE, 0.9));
+};
+
+describe('alone on the path (BRDC-STEPCOIN-001)', () => {
+  it('four blows of one cost three Mind, and the first always lands', () => {
+    let s: Step = { tale: tale(), adventurer: hero({ mind: 7 }) };
+    const minds: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      s = blow(s);
+      minds.push(s.adventurer.mind);
+    }
+    expect(minds).toEqual([6, 5, 5, 4]);
+    expect(s.tale.carry).toBe(0);
+  });
+  it('a spared blow says so', () => {
+    const s = blow({ tale: tale({ carry: -0.5 }), adventurer: hero() });
+    expect(s.adventurer.mind).toBe(7);
+    expect(s.tale.current!.events).toContain('Alone on the path, you steady yourself: no Mind lost.');
+  });
+});
+
+describe('a winter snowstorm (BRDC-WINTER-001)', () => {
+  it('every test needs one more success; a find needs none', () => {
+    let tested: Step | null = null;
+    let found: Step | null = null;
+    for (let i = 0; i < 300 && !(tested && found); i++) {
+      const s = drawEncounter(tale(), hero(), `snow${i}`, 0, 0, 0, fixed(0.5), { storm: true });
+      const kind = taleCard(s.tale.current!.cardId)!.kind;
+      if (kind === 'find') found ??= s;
+      else if (taleCard(s.tale.current!.cardId)!.diff === 1) tested ??= s;
+    }
+    expect(tested!.tale.current!.diff).toBeGreaterThanOrEqual(2);
+    expect(tested!.tale.current!.events).toContain('Snowstorm: this test needs one more success.');
+    expect(found!.tale.current!.events).not.toContain('Snowstorm: this test needs one more success.');
+  });
+});
+
+describe('a route walked before (BRDC-FAST-001)', () => {
+  it('may put a free Mythos card in the hand, never more than two, never on a new road', () => {
+    let gained = 0;
+    for (let i = 0; i < 60; i++) {
+      const s = drawEncounter(tale(), hero(), `road${i}`, 0, 0, 0, fixed(0.5), { familiar: 5 });
+      gained += s.adventurer.mythos ?? 0;
+      expect(drawEncounter(tale(), hero(), `road${i}`, 0, 0, 0, fixed(0.5)).adventurer.mythos ?? 0).toBe(0);
+      expect(drawEncounter(tale(), hero({ mythos: MYTHOS_HELD }), `road${i}`, 0, 0, 0, fixed(0.5), { familiar: 5 }).adventurer.mythos).toBe(MYTHOS_HELD);
+    }
+    expect(gained).toBeGreaterThan(15);
+    expect(gained).toBeLessThan(45);
+  });
+  it('a held Mythos card is played before steps are spent', () => {
+    const a = hero({ mythos: 1, steps: 5000 });
+    expect(canMythos(tale(), hero())).toBe(false);
+    expect(canMythos(tale(), a)).toBe(true);
+    const s = choose(withCard('ticket-stub'), a, 0, { mythos: true }, fixed(SIX));
+    expect(s.adventurer.mythos).toBe(0);
+    expect(s.adventurer.steps).toBe(5000);
+    expect(s.tale.shadow).toBe(1);
+    const bought = choose(withCard('ticket-stub'), hero({ steps: 5000 }), 0, { mythos: true }, fixed(SIX));
+    expect(bought.adventurer.steps).toBe(5000 - mythosCost(true));
+  });
+});
+
+describe('the aurora on spells (BRDC-WINTER-001)', () => {
+  it('a die more at its height, a die fewer when quiet, never under one', () => {
+    const card = taleCard('ticket-stub')!;
+    const a = hero({ spells: ['table-rap'] });
+    expect(spellDice(tale(), a, card)).toBe(2);
+    expect(spellDice(tale({ aurora: 1 }), a, card)).toBe(3);
+    expect(spellDice(tale({ aurora: -1 }), a, card)).toBe(1);
+    expect(beginTale({ cls: 'medium', seed: 'x', day: 'd', zone: 'northern', fast: true, now: 0, distanceM: 0, aurora: 1 }).aurora).toBe(1);
+  });
+});
+
+describe('the Reckoning in a tale (BRDC-DOOM-004)', () => {
+  const awake = (over: Partial<TaleState> = {}) => tale({ reckoning: true, ...over });
+  it('opens with its own prelude', () => {
+    const t = beginTale({ cls: 'surveyor', seed: 's', day: 'd', zone: 'tropical', fast: true, now: 0, distanceM: 0, reckoning: true });
+    expect(t.prelude).toBe('it-is-awake');
+    expect(preludeOf(t.prelude)?.title).toBe('It Is Awake');
+    expect(t.reckoning).toBe(true);
+  });
+  it('a won monster hurts it by its successes, a finished act by a seal', () => {
+    const t = { ...awake({ clues: 0 }), current: { cardId: 'stamp', phase: 'choose' as const, diff: 2, events: [] } };
+    const s = choose(t, hero(), 0, {}, fixed(SIX));
+    expect(s.tale.current!.pass).toBe(true);
+    const hits = s.tale.current!.successes!;
+    expect(s.tale.dealt).toBe(hits * 100 + (s.tale.actsDone ? 200 : 0));
+    expect(choose(withCard('stamp', {}, 2), hero(), 0, {}, fixed(SIX)).tale.dealt).toBeUndefined();
+  });
+  it('the epilogue counts it', () => {
+    expect(endTale(awake({ dealt: 300 }), hero(), fixed(0.5)).events).toContain('This tale dealt the Ancient One 300.');
+  });
+});
+
+describe('clues for the town (BRDC-MYSTERY-001)', () => {
+  it('every clue found in a tale is gathered, spent or not', () => {
+    const s = choose(withCard('ticket-stub', { clues: 1 }), hero(), 0, {}, fixed(SIX));
+    expect(s.tale.actsDone).toBe(1);
+    expect(s.tale.gathered).toBe(1);
+  });
+});
+
+describe('the ending', () => {
+  it('says what experience bought', () => {
+    const e = endTale(tale(), hero({ xp: 9, attrs: { courage: 3, attention: 1, composure: 2 } }), fixed(0.5));
+    expect(e.adventurer.levels).toBe(1);
+    expect(e.events).toContain('Experience spent: Attention 1 → 2.');
+  });
+  it('a story that reaches insanity 5 goes to the Chronicles', () => {
+    const e = endTale(tale(), hero({ ended: true, insanity: 5 }), fixed(0.5));
+    expect(e.storyOver).toBe(true);
+    expect(endTale(tale(), hero(), fixed(0.5)).storyOver).toBeUndefined();
+  });
+  it('counts acts across tales', () => {
+    const s = choose(withCard('ticket-stub', { clues: 1 }), hero({ acts: 4 }), 0, {}, fixed(SIX));
+    expect(s.adventurer.acts).toBe(5);
+  });
+});
+
+describe('the Chronicles (SEASON4-RULES §4)', () => {
+  it('writes the story as one line and hands one item on', () => {
+    const a = { ...hero({ items: ['crowbar', 'ice-pick'], skills: ['steady-breath'], tales: 9, acts: 7, levels: 2, madness: ['saved-chair'] }), born: '2026-12-01' };
+    const c = chronicleOf(a, '2026-12-20');
+    expect(c).toMatchObject({ name: 'Agnes', cls: 'dockworker', born: '2026-12-01', ended: '2026-12-20', tales: 9, acts: 7, levels: 2, madness: ['saved-chair'] });
+    expect(heirlooms(a)).toEqual(['crowbar', 'ice-pick']);
+    const book = inscribe([], c, 'ice-pick');
+    expect(book[0]!.passed).toBe('ice-pick');
+    expect(inscribe(Array.from({ length: CHRONICLE_CAP }, () => c), c)).toHaveLength(CHRONICLE_CAP);
+  });
+  it('the next adventurer starts with the heirloom beside their own card', () => {
+    const b = createAdventurer('', 'dockworker', '2026-12-21', 'ice-pick');
+    expect(b.items).toEqual(['crowbar', 'ice-pick']);
+    expect(b.heirloom).toBe('ice-pick');
+    expect(createAdventurer('', 'dockworker', '2026-12-21', 'crowbar').items).toEqual(['crowbar']);
+    expect(createAdventurer('', 'medium', '2026-12-21', 'ice-pick').items).toEqual(['ice-pick']);
+    expect(createAdventurer('', 'medium', '2026-12-21', 'table-rap').items).toEqual([]);
+    expect(createAdventurer('', 'medium', '2026-12-21').born).toBe('2026-12-21');
+    expect(maxMind(b)).toBe(6 + 1 - 1);
+  });
+});

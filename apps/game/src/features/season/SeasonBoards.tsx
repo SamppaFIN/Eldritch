@@ -7,6 +7,7 @@
  * under the board — they stay on the sigil forever. Nothing before a season is open.
  */
 import { useEffect, useState } from 'react';
+import { legacyMultOf } from '@es3/core';
 import type { GameRepository, Title } from '@es3/core';
 import { fetchAges, fetchBoards, postLegacy, seasonOnce } from '../../data/season.js';
 import type { Boards } from '../../data/season.js';
@@ -26,7 +27,7 @@ export function SeasonBoards({ repository, now }: { repository: GameRepository |
       if (!season) return;
       const profile = await repository.getProfile();
       setMe(profile.id);
-      const legacy = await repository.legacy.tally(now, season.outcome);
+      const legacy = await repository.legacy.tally(now, season.outcome, legacyMultOf(season));
       await postLegacy({ realm: profile.id, name: profile.name, legacy: legacy.total, counts: legacy.counts });
       setBoards(await fetchBoards(season.n));
       setAges((await fetchAges()) ?? []);

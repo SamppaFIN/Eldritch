@@ -7,7 +7,7 @@
  * colour and the one thing it is good at; the whole line is the tap target.
  */
 import type { CSSProperties } from 'react';
-import { CLASSES } from '@es3/core';
+import { CLASSES, KEEP_CARDS } from '@es3/core';
 import type { ClassId } from '@es3/core';
 import { TaleFrame } from './parts.js';
 
@@ -28,13 +28,18 @@ export interface TaleOpeningProps {
   onDemo?: (() => void) | undefined;
   /** Inside the demo: back to the real walk. */
   onExit?: (() => void) | undefined;
+  /** The item the last adventurer handed on, and who they were (SEASON4-RULES §4). */
+  heirloom?: string | null;
+  from?: string | undefined;
 }
 
-export function TaleOpening({ demo, onPick, onDemo, onExit }: TaleOpeningProps) {
+export function TaleOpening({ demo, onPick, onDemo, onExit, heirloom, from }: TaleOpeningProps) {
+  const handed = heirloom ? KEEP_CARDS.find((k) => k.id === heirloom)?.title : undefined;
   return (
     <TaleFrame kind="prelude" id="opening" titleId="tale-open-title" head={demo ? 'Demo walk' : 'Season 4'} side="The Call of the Aurora">
       <h2 id="tale-open-title" className="tale-title">Who walks tonight?</h2>
       <p className="tale-text">The aurora has come down to the streetlights, and the queue in the old terminal is moving again. Somebody has to walk.</p>
+      {handed ? <p className="tale-note">You will carry <strong>{handed}</strong>{from ? `, left to you by ${from}` : ''}.</p> : null}
       <ul className="tale-callings">
         {CLASSES.map((c) => (
           <li key={c.id}>

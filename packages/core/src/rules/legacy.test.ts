@@ -25,4 +25,11 @@ describe('the Legacy tally (BRDC-SEASON-003)', () => {
     const fallen = legacyOf({ ...EMPTY_COUNTS, cells: 10, keepLevel: 3, keepStanding: false }, 'risen');
     expect(fallen.total).toBe(20);
   });
+
+  it('a winter season multiplies on top: a quiet winter is ×1.56 (BRDC-WINTER-001)', () => {
+    const winter = legacyOf({ ...EMPTY_COUNTS, cells: 50 }, 'quiet', undefined, 1.3);
+    expect(winter.mult).toBe(1.56);
+    expect(winter.total).toBe(Math.round(100 * 1.56));
+    expect(legacyOf({ ...EMPTY_COUNTS, cells: 50 }, undefined, undefined, 0).mult).toBe(1);
+  });
 });

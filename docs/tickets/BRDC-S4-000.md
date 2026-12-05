@@ -52,6 +52,12 @@ yhdessä paikassa.
 - Pidetäänkö kartta kauden vaihtuessa (Season 2 → 3 pidettiin) vai pyyhitäänkö. Valitaan
   `season-admin`issa arkistoitaessa, ei koodissa.
 - Numerot tiketeissä ovat oletuksia, merkitty niin.
+- 2026-12-05 (v0.13.0) korttipeli kulkee loppuun asti, ja kolme sääntöä on tehty oletuksin:
+  Reckoningissa voitettu olento vie Muinaiselta 100 per menestys ja valmis akti 200; reittimuisti
+  antaa ilmaisen myytoskortin; `?s4`-esikatselu kävelee talvessa. Pelitestaamatta.
+- Mitä *normaali tila* tarkoittaa korttipelissä (FAST-001), vai jätetäänkö se pois.
+- Mitä seikkailijalle tapahtuu kauden sinetöinnissä: jatkaako tarina seuraavaan kauteen vai
+  päättyykö se Chroniclesiin.
 
 ## Issueiden kartta
 

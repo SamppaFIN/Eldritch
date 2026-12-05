@@ -10,24 +10,25 @@
  * have walked 20 m.
  *
  * The walker, the tale and the ending are one state, and every change is computed from
- * the one before it: the map re-renders many times a second, and a step computed from a
- * stale copy would quietly undo a tap (a tale begun, then gone).
+ * the one before it (`taleFlow.ts`): the map re-renders many times a second, and a step
+ * computed from a stale copy would quietly undo a tap (a tale begun, then gone).
+ *
+ * The season comes from the Worker: its seed and Doom, winter and the Reckoning when it is
+ * played by cards (BRDC-RULESET-001). Before that — the `?s4` preview — the tale walks
+ * under the coming season's sky: winter, on the preview's own seed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  acceptRoll, addSteps, anchorDue, anchorWithin, beginTale, cellAt, choose, createAdventurer, crossReference, dismiss, drawEncounter,
-  encounterDue, endTale, pressOn, rerollWithClue, rest, routeKey, terrainAt, toneZone,
-} from '@es3/core';
-import type { Adventurer, ClassId, Ending, Extras, LatLng, TaleState, Where } from '@es3/core';
+import { acceptRoll, choose, crossReference, dismiss, endTale, pressOn, rerollWithClue, rest, rulesetOf } from '@es3/core';
+import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, Season, TaleState } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
-import { taleAnchorSites } from './anchorSites.js';
-import { clockDelta, cue, loadAdventurer, loadTale, localDay, saveAdventurer, saveTale, unlockAudio, walkedDelta, type SavedTale } from './taleStore.js';
+import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, retire, type Sky, type Story } from './taleFlow.js';
+import { sendTale } from './seasonLink.js';
+import {
+  cue, loadAdventurer, loadChronicles, loadHeirloom, loadTale, localDay, outcomeCue, saveAdventurer, saveChronicles, saveHeirloom,
+  saveTale, unlockAudio,
+} from './taleStore.js';
 
-/** Until the Worker opens Season 4 with its own seed (BRDC-RULESET-001). */
-export const PREVIEW_SEED = 's4-preview';
-
-/** Metres walked, with no tale running, before the next tale starts by itself. */
-export const AUTO_BEGIN_M = 20;
+export { AUTO_BEGIN_M, PREVIEW_SEED } from './taleFlow.js';
 
 export interface UseTaleInput {
   distanceM: number;
@@ -39,6 +40,8 @@ export interface UseTaleInput {
   calm?: boolean;
   /** Storage namespace: '' for the real story, `DEMO_NS` for the demo walk. */
   ns?: string;
+  /** The realm, for sending clues and blows to the shared season (never from the demo). */
+  repository?: GameRepository | null;
 }
 
 export interface TaleApi {
@@ -48,10 +51,14 @@ export interface TaleApi {
   walkedM: number;
   /** The tale's own clock, for "how long until the next card". */
   clockMs: number;
+  /** The shared season, once the Worker has answered. */
+  season: Season | null;
+  sky: Sky;
+  chronicles: Story['chronicles'];
+  heirloom: string | null;
   create: (name: string, cls: ClassId) => void;
   /** Skip the wait: the next card now (or the tale, if none is running). */
   next: () => void;
-  begin: () => void;
   choose: (index: number, extras: Extras) => void;
   reroll: () => void;
   ability: () => void;
@@ -60,91 +67,36 @@ export interface TaleApi {
   walkOn: () => void;
   end: () => void;
   closeEnding: () => void;
-  newAdventurer: () => void;
+  /** The story is told: into the Chronicles, handing on `item` (or nothing). */
+  passOn: (item?: string) => void;
 }
 
-export interface Story {
-  adventurer: Adventurer | null;
-  saved: SavedTale;
-  ending: Ending | null;
-  /** Where the walker stood when the last tale ended (or the app opened). */
-  idleFrom: number;
-}
-
-const open = (a: Adventurer, s: SavedTale, day: string, where: LatLng | null): TaleState =>
-  beginTale({ cls: a.cls, seed: PREVIEW_SEED, day, zone: where ? toneZone(where.lat) : 'northern', fast: true, now: s.clockMs, distanceM: s.walkedM });
-
-interface Fix {
-  distanceM: number;
-  at: number;
-  point: LatLng | null;
-  calm: boolean;
-  doom: number;
-}
-
-/** A new fix: steps for the purse, a tale begun after 20 m, a card when one is due. */
-export function advance(cur: Story, { distanceM, at, point, calm, doom }: Fix): Story {
-  const s = cur.saved;
-  if (s.prevDistanceM === distanceM && s.prevAt === at) return cur;
-  const delta = walkedDelta(s.prevDistanceM, distanceM);
-  const walkedM = s.walkedM + delta;
-  const clockMs = s.clockMs + clockDelta(s.prevAt, at);
-  const a = cur.adventurer;
-  let next = a && delta > 0 ? addSteps(a, delta) : a;
-  let tale = s.tale;
-  if (next && !next.ended && !tale && walkedM - cur.idleFrom >= AUTO_BEGIN_M) {
-    tale = open(next, { ...s, walkedM, clockMs }, localDay(at), point);
-  } else if (next && !next.ended && tale && !tale.current && point) {
-    // A fixed place within reach deals its own card, early; otherwise the deck, at its pace.
-    const day = localDay(at);
-    const cell = cellAt(point);
-    const site = anchorWithin(next, day, point, taleAnchorSites());
-    const where: Where | null =
-      site && anchorDue(tale, clockMs, walkedM) ? { anchor: { site, day } }
-      : encounterDue(tale, clockMs, walkedM, calm) ? { terrain: terrainAt(cell).kind }
-      : null;
-    if (where) {
-      const step = drawEncounter(tale, next, routeKey(day, cell), clockMs, walkedM, doom, Math.random, where);
-      tale = step.tale;
-      next = step.adventurer;
-    }
+/** The sky over the tale: the season's when it is played by cards, the coming winter's in the preview. */
+export function skyOf(season: Season | null): Sky {
+  if (season && rulesetOf(season) === 'cards') {
+    return { seed: season.seed, doom: season.phase === 'open' ? season.doom : 0, winter: season.overlay === 'winter', reckoning: season.phase === 'reckoning' };
   }
-  return { ...cur, adventurer: next, saved: { tale, walkedM, prevDistanceM: distanceM, clockMs, prevAt: at } };
+  return { ...QUIET_SKY, seed: PREVIEW_SEED, winter: true, doom: season?.phase === 'open' ? season.doom : 0 };
 }
 
-/**
- * "Simuloi seuraavaan korttiin" (Infinite 2026-12-02): the wait skipped, the card dealt as
- * if it were due — a landmark within reach still deals its own. The pace starts again
- * from here, so the card after comes at the usual distance.
- */
-export function drawNow(cur: Story, point: LatLng | null, at: number, doom: number): Story {
-  const a = cur.adventurer, s = cur.saved, tale = s.tale;
-  if (!a || a.ended) return cur;
-  if (!tale) return { ...cur, saved: { ...s, tale: open(a, s, localDay(at), point) } };
-  if (tale.current) return cur;
-  const day = localDay(at);
-  const cell = point ? cellAt(point) : null;
-  const site = point ? anchorWithin(a, day, point, taleAnchorSites()) : null;
-  const where: Where = site ? { anchor: { site, day } } : cell ? { terrain: terrainAt(cell).kind } : {};
-  const step = drawEncounter(tale, a, cell ? routeKey(day, cell) : `${day}:here`, s.clockMs, s.walkedM, doom, Math.random, where);
-  return { ...cur, adventurer: step.adventurer, saved: { ...s, tale: step.tale } };
-}
-
-export function useTale({ distanceM, at, point, sound, vibration, calm = false, ns = '' }: UseTaleInput): TaleApi {
+export function useTale({ distanceM, at, point, sound, vibration, calm = false, ns = '', repository = null }: UseTaleInput): TaleApi {
   const [story, setStory] = useState<Story>(() => {
     const a = loadAdventurer(ns);
     const saved = loadTale(distanceM, at, ns);
-    return { adventurer: a ? rest(a, localDay(Date.now())) : null, saved, ending: null, idleFrom: saved.walkedM };
+    return {
+      adventurer: a ? rest(a, localDay(Date.now())) : null, saved, ending: null, idleFrom: saved.walkedM,
+      chronicles: loadChronicles(ns), heirloom: loadHeirloom(ns),
+    };
   });
-  // The season's Doom ramps the hard cards (SEASON4-RULES §7); 0 until the Worker answers.
-  const [doom, setDoom] = useState(0);
-  const here = useRef({ at, point });
-  here.current = { at, point };
+  const [season, setSeason] = useState<Season | null>(null);
+  const sky = skyOf(season);
+  const here = useRef({ at, point, sky });
+  here.current = { at, point, sky };
 
   useEffect(() => {
     let live = true;
     void seasonOnce().then((s) => {
-      if (live && s?.phase === 'open') setDoom(s.doom);
+      if (live) setSeason(s);
     });
     return () => {
       live = false;
@@ -153,10 +105,13 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
 
   useEffect(() => saveAdventurer(story.adventurer, ns), [story.adventurer, ns]);
   useEffect(() => saveTale(story.saved, ns), [story.saved, ns]);
+  useEffect(() => saveChronicles(story.chronicles, ns), [story.chronicles, ns]);
+  useEffect(() => saveHeirloom(story.heirloom, ns), [story.heirloom, ns]);
 
+  const { seed, doom, winter, reckoning } = sky;
   useEffect(() => {
-    setStory((cur) => advance(cur, { distanceM, at, point, calm, doom }));
-  }, [distanceM, at, point, calm, doom]);
+    setStory((cur) => advance(cur, { distanceM, at, point, calm, sky: { seed, doom, winter, reckoning } }));
+  }, [distanceM, at, point, calm, seed, doom, winter, reckoning]);
 
   // A card arrived, or a tale began by itself: buzz once. A tale begun by a tap stays quiet.
   const tapped = useRef(false);
@@ -170,6 +125,26 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     tapped.current = false;
   }, [beat, tale, sound, vibration]);
 
+  // A test settled: its sound, and a knock if it cost Mind (BRDC-ART-009).
+  const p = tale?.current;
+  const settled = p?.phase === 'result' && p.faces ? `${tale?.id}:${tale?.encounters}:${p.pressed ? 'deeper' : 'first'}` : '';
+  const lastSettled = useRef(settled);
+  useEffect(() => {
+    if (!settled || settled === lastSettled.current) return;
+    lastSettled.current = settled;
+    outcomeCue(p?.pass ? 'pass' : 'fail', sound);
+    if (p?.events.some((e) => e.endsWith(' Mind') && e.startsWith('−'))) setTimeout(() => outcomeCue('hurt', sound), 450);
+  }, [settled, p, sound]);
+
+  // A tale ended: its clues and blows go to the shared season — the real story only.
+  const sentFor = useRef<Ending | null>(null);
+  useEffect(() => {
+    const e = story.ending;
+    if (!e || ns || sentFor.current === e) return;
+    sentFor.current = e;
+    void sendTale(repository, season, e.gathered, e.dealt);
+  }, [story.ending, ns, repository, season]);
+
   const apply = useCallback((f: (t: TaleState, a: Adventurer) => { tale: TaleState; adventurer: Adventurer }) => {
     setStory((cur) => {
       if (!cur.adventurer || !cur.saved.tale) return cur;
@@ -178,23 +153,12 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     });
   }, []);
 
-  const begin = useCallback(() => {
-    unlockAudio();
-    tapped.current = true;
-    const { at: t, point: p } = here.current;
-    setStory((cur) => {
-      const a = cur.adventurer;
-      if (!a || a.ended || cur.saved.tale) return cur;
-      return { ...cur, saved: { ...cur.saved, tale: open(a, cur.saved, localDay(t), p) } };
-    });
-  }, []);
-
   const end = useCallback(() => {
     setStory((cur) => {
       const a = cur.adventurer;
       if (!a || !cur.saved.tale) return cur;
       const e = endTale(cur.saved.tale, a, Math.random);
-      return { adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null }, idleFrom: cur.saved.walkedM };
+      return { ...cur, adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null }, idleFrom: cur.saved.walkedM };
     });
   }, []);
 
@@ -204,22 +168,21 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     ending: story.ending,
     walkedM: story.saved.walkedM,
     clockMs: story.saved.clockMs,
+    season,
+    sky,
+    chronicles: story.chronicles,
+    heirloom: story.heirloom,
     next: () => {
       unlockAudio();
-      const { at: t, point: p } = here.current;
-      setStory((cur) => drawNow(cur, p, t, doom));
+      const { at: t, point: pt, sky: k } = here.current;
+      setStory((cur) => drawNow(cur, pt, t, k));
     },
-    // Choosing a calling is the start of the story: the first tale opens with it.
     create: (name, cls) => {
       unlockAudio();
       tapped.current = true;
-      const { at: t, point: p } = here.current;
-      setStory((cur) => {
-        const a = createAdventurer(name, cls, localDay(Date.now()));
-        return { ...cur, adventurer: a, ending: null, saved: { ...cur.saved, tale: open(a, cur.saved, localDay(t), p) } };
-      });
+      const { at: t, point: pt, sky: k } = here.current;
+      setStory((cur) => create(cur, name, cls, t, pt, k));
     },
-    begin,
     choose: (index, extras) => apply((t, a) => choose(t, a, index, extras, Math.random)),
     reroll: () => apply((t, a) => rerollWithClue(t, a, Math.random)),
     ability: () => apply((t, a) => crossReference(t, a, Math.random)),
@@ -228,6 +191,6 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     walkOn: () => apply((t, a) => ({ tale: dismiss(t), adventurer: a })),
     end,
     closeEnding: () => setStory((cur) => ({ ...cur, ending: null })),
-    newAdventurer: () => setStory((cur) => ({ ...cur, adventurer: null, ending: null, saved: { ...cur.saved, tale: null }, idleFrom: cur.saved.walkedM })),
+    passOn: (item) => setStory((cur) => retire(cur, item, here.current.at)),
   };
 }
