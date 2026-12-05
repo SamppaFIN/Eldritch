@@ -7,7 +7,7 @@
  * The numbers are read from the rules, so a balance change never leaves a page lying.
  */
 import {
-  ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, ITEM_CAP, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_FIRST,
+  ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, ITEM_CAP, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_FIRST,
   SKILL_CAP, SPELL_CAP, mythosCost,
 } from '@es3/core';
 import type { HelpEntry } from './help.js';
@@ -32,7 +32,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
   'tale-dice': {
     title: 'Dice, and What Helps',
     body: [
-      'You roll as many dice as your attribute for that way — Strength, Attention, Courage, Lore or Charm — plus whatever you bring. Each way shows its dice, the successes it needs and the clues it pays before you choose.',
+      `You roll as many dice as your attribute for that way — ${ATTRIBUTES.map((k) => ATTRIBUTE_NAME[k]).join(', ')} — plus whatever you bring. Each way shows its dice, the successes it needs and the clues it pays before you choose.`,
       'The first way needs the card\'s own number of successes; the other ways need one more, and pay one clue more if you make it. A way you cannot make yet is greyed out.',
       'Skills add one die and are spent. A spell adds two dice once a walk, and one time in three it costs a Mind. A Mythos card adds two dice and feeds the Shadow by one. Items add a die against their own kind of card.',
       'Short by exactly one? Spend a clue to roll the first failed die again — or keep the clue and take the miss. Fail twice running and the next test gets a die back: a second wind.',
