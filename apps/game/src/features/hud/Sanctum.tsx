@@ -17,6 +17,7 @@ import type { GameRepository } from '@es3/core';
 import { publishLegacy } from '../../data/legacy.js';
 import { captureRealm } from '../hall/snapshot.js';
 import './sanctum.css';
+import { useTaleOn } from '../tale/useTaleOn.js';
 
 export interface WithdrawDialogProps {
   open: boolean;
@@ -224,6 +225,8 @@ export function RetireDialog({ open, onConfirm, onCancel }: RetireDialogProps) {
 }
 
 export function ResetDialog({ open, onConfirm, onCancel }: ResetDialogProps) {
+  // Season 4 is a card game: the dialog names what it would unmake (play-test 2026-12-05).
+  const tale = useTaleOn();
   return (
     <Modal
       open={open}
@@ -237,12 +240,14 @@ export function ResetDialog({ open, onConfirm, onCancel }: ResetDialogProps) {
           <RitualButton variant="danger" className="es-btn--quiet" onClick={onConfirm}>
             Return it all
           </RitualButton>
-          <RitualButton onClick={onCancel}>Keep my sanctuary</RitualButton>
+          <RitualButton onClick={onCancel}>{tale ? 'Keep my tale' : 'Keep my sanctuary'}</RitualButton>
         </>
       }
     >
       <p>
-        Every warded cell, every ley-line and all consciousness gained will be unmade.
+        {tale
+          ? 'Your adventurer, the Chronicles and every tale will be unmade.'
+          : 'Every warded cell, every ley-line and all consciousness gained will be unmade.'}
         This cannot be undone, and nothing is kept anywhere else.
       </p>
       <p className="sanctum__meta es-numeric">Save format v{SAVE_VERSION}</p>

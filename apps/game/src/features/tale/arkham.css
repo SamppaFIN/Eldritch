@@ -89,7 +89,21 @@
 .tale-option__label { font-family: var(--font-serif); font-size: calc(var(--text-body) * 1.05); font-weight: 700; }
 .tale-option__attr { color: var(--ark-ink-dim); font-style: italic; }
 .tale-option__odds { font-family: var(--font-serif); font-weight: 700; color: var(--ark-ochre); }
-.tale-option:disabled .tale-option__odds { color: var(--ark-blood); }
+.tale-option__odds strong { font-weight: 700; }
+.tale-option[data-risk='likely'] .tale-option__odds strong { color: var(--ark-clue); }
+.tale-option[data-risk='long shot'] .tale-option__odds strong, .tale-option[data-risk='needs help'] .tale-option__odds strong { color: var(--ark-blood); }
+/* A finished act: the evening's best line, in gold, above the rest (re-test finding 8). */
+.tale-act { margin: 0; font-family: var(--font-gothic); font-size: calc(var(--text-body) * 1.3); color: var(--sacred-gold); text-shadow: 0 0 14px color-mix(in oklch, var(--sacred-gold) 40%, transparent); }
+.tale-outcome--even { color: var(--ark-ink); }
+/* Numbers on the card and in the pack in the serif: Orbitron's 7 reads as a bracket (finding 10). */
+.tale-side, .pack-stats dd, .tale-option__odds { font-variant-numeric: lining-nums tabular-nums; }
+:root[data-tale] .pack-stats dd { font-family: var(--font-serif); }
+/* Daylight: ink goes white on a darker page, every line at full strength (finding 9). */
+:root[data-tale][data-daylight] .tale-face { background: var(--ark-night); }
+:root[data-tale][data-daylight] .tale-text, :root[data-tale][data-daylight] .tale-note, :root[data-tale][data-daylight] .tale-events,
+:root[data-tale][data-daylight] .tale-option, :root[data-tale][data-daylight] .tale-option__attr, :root[data-tale][data-daylight] .tale-foot { color: var(--text); }
+:root[data-tale][data-daylight] .tale-tile, :root[data-tale][data-daylight] .walk-bar { background: var(--ark-night); }
+:root[data-tale][data-daylight] .ark-fog { display: none; }
 .tale-extras button { font-family: var(--font-serif); font-weight: 700; border-color: var(--ark-clue); color: var(--ark-clue); }
 
 /* Bone dice that tumble in. */

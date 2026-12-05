@@ -5,7 +5,7 @@
  * Pure. Randomness comes in as `rng`.
  */
 import { KEEP_CARDS, MADNESS } from './content/keep.js';
-import { classOf, hasWeakness, type ClassId } from './classes.js';
+import { CLASSES, classOf, hasWeakness, type ClassId } from './classes.js';
 import { ATTRIBUTES, type Adventurer, type Attribute, type KeepCard } from './types.js';
 
 export const ATTR_POINTS = 6;
@@ -130,10 +130,14 @@ export interface Reward {
 }
 
 /** A find, a finished act, a won tale: 40 % skill, 30 % item, 15 % spell, 15 % mind. */
+const STARTS: ReadonlySet<string> = new Set(CLASSES.map((c) => c.start));
+
 export function reward(a: Adventurer, rng: () => number): Reward {
   const r = rng();
   const pick = (kind: KeepCard['kind'], held: readonly string[]): string | null => {
-    const pool = KEEP_CARDS.filter((c) => c.kind === kind && (kind === 'skill' || !held.includes(c.id)));
+    // A calling's own starting card stays with that calling: a Librarian never finds Mara's
+    // crowbar on a birch (re-test 2026-12-05, finding 4).
+    const pool = KEEP_CARDS.filter((c) => c.kind === kind && !STARTS.has(c.id) && (kind === 'skill' || !held.includes(c.id)));
     return pool.length ? pool[Math.floor(rng() * pool.length)]!.id : null;
   };
   if (r < 0.4 && a.skills.length < SKILL_CAP) {

@@ -121,6 +121,7 @@ function actsCheck(s: Step, rng: () => number, events: string[]): Step {
     const r = reward({ ...adventurer, xp: adventurer.xp + 1, acts: (adventurer.acts ?? 0) + 1 }, rng);
     adventurer = healMind(r.adventurer, 1);
     events.push(`Act ${tale.actsDone} complete: ${gainedName(r.gained)}.`);
+    if (adventurer.mind > r.adventurer.mind) events.push('Mind +1 (the act).');
     if (tale.reckoning) {
       tale = { ...tale, dealt: (tale.dealt ?? 0) + SEAL_DAMAGE };
       events.push(`The act binds a thread of it: ${SEAL_DAMAGE} damage to the Ancient One.`);
@@ -283,7 +284,7 @@ export function rerollWithClue(t: TaleState, a: Adventurer, rng: () => number): 
   const faces = p.faces.map((f, j) => (j === i ? 1 + Math.floor(rng() * 6) : f));
   const successes = faces.filter((f) => f >= 5).length;
   const roll: Roll = { faces, successes, need: p.need, pass: successes >= p.need, luck: 'normal' };
-  return settle({ tale: { ...t, clues: t.clues - 1 }, adventurer: a }, card, p.optionIndex ?? 0, roll, rng, [...p.events], false);
+  return settle({ tale: { ...t, clues: t.clues - 1 }, adventurer: a }, card, p.optionIndex ?? 0, roll, rng, [...p.events, '−1 clue (the reroll).'], false);
 }
 
 /** Short by one, and keep the clue. */

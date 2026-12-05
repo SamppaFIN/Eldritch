@@ -154,9 +154,9 @@
 .tale-option {
   min-height: 52px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--glass-border);
@@ -170,7 +170,6 @@
 .tale-option:hover { transform: translateY(-2px); border-color: var(--accent); }
 .tale-option:disabled { opacity: 0.55; cursor: not-allowed; transform: none; border-color: var(--glass-border); }
 .tale-option:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
-.tale-option__what { display: flex; flex-direction: column; gap: 2px; }
 .tale-option__label { font-weight: var(--weight-semibold); }
 .tale-option__attr { font-size: var(--text-sm); color: var(--text-muted); }
 .tale-option__odds { font-family: var(--font-numeric); font-size: var(--text-sm); white-space: nowrap; color: var(--sacred-gold); }

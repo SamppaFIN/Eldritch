@@ -41,3 +41,25 @@ export function verdictOf(t: Pick<TaleState, 'actsDone' | 'agendas'>): { won: bo
   if (t.actsDone > 0) return { won: true, line: `${acts} to the Shadow’s ${t.agendas}: you held.` };
   return { won: false, line: 'A short tale: no act finished, and the Shadow never turned.' };
 }
+
+/** The chance of at least `need` successes on `dice` dice, a 5 or 6 each (one in three). */
+export function chanceOf(dice: number, need: number): number {
+  if (need <= 0) return 1;
+  if (dice < need) return 0;
+  const choose = (n: number, k: number): number => {
+    let c = 1;
+    for (let i = 1; i <= k; i += 1) c = (c * (n - i + 1)) / i;
+    return c;
+  };
+  let p = 0;
+  for (let k = need; k <= dice; k += 1) p += choose(dice, k) * (1 / 3) ** k * (2 / 3) ** (dice - k);
+  return p;
+}
+
+export type Risk = 'likely' | 'even' | 'long shot' | 'needs help';
+
+/** The odds in one word (re-test 2026-12-05, finding 3): nobody walks with a binomial table. */
+export function riskOf(dice: number, need: number): Risk {
+  const p = chanceOf(dice, need);
+  return p < 0.1 ? 'needs help' : p >= 0.6 ? 'likely' : p >= 0.3 ? 'even' : 'long shot';
+}

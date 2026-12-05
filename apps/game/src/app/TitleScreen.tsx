@@ -9,6 +9,7 @@
  */
 import { GlassPanel, MetatronsCube, RitualButton, Starfield, VesicaDivider } from '@es3/ui';
 import './title.css';
+import { useTaleOn } from '../features/tale/useTaleOn.js';
 
 export interface TitleScreenProps {
   onBegin?: () => void;
@@ -17,6 +18,7 @@ export interface TitleScreenProps {
 }
 
 export function TitleScreen({ onBegin, notice }: TitleScreenProps) {
+  const tale = useTaleOn();
   return (
     <>
       <Starfield count={110} />
@@ -36,7 +38,9 @@ export function TitleScreen({ onBegin, notice }: TitleScreenProps) {
           <VesicaDivider size={220} className="title__divider" />
 
           <p className="title__tagline">
-            Walk a closed loop in the waking world. The ground inside it remembers you.
+            {tale
+              ? 'Walk. The aurora deals you a tale, one card at a time.'
+              : 'Walk a closed loop in the waking world. The ground inside it remembers you.'}
           </p>
 
           {notice ? (
@@ -49,9 +53,11 @@ export function TitleScreen({ onBegin, notice }: TitleScreenProps) {
             Begin the Awakening
           </RitualButton>
 
-          <p className="title__phase">
-            <span aria-hidden>◇</span> Phase 1 — the ley-line
-          </p>
+          {tale ? null : (
+            <p className="title__phase">
+              <span aria-hidden>◇</span> Phase 1 — the ley-line
+            </p>
+          )}
         </GlassPanel>
       </main>
     </>

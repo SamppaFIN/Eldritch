@@ -14,7 +14,7 @@ export const WALKING: [keyof Settings, string][] = [
 export const CARD_WALKING: [keyof Settings, string][] = [
   ['sound', 'Sound'],
   ['vibration', 'Vibration'],
-  ['calmPace', 'Calm pace · a card every 80 m'],
+  ['calmPace', 'Calm pace · 80\u00a0m a card'],
   ['daylight', 'Daylight mode'],
 ];
 

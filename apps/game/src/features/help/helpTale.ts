@@ -24,7 +24,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
       `Walk. Every ${PACE_M} m or so a card comes (${PACE_M_CALM} m at the calm pace). Read it, pick one of its ways through, and roll the dice it shows.`,
       'A 5 or 6 on a die is a success. "4 dice · need 2" means you roll four dice and want two successes among them.',
       'Win, and you gather clues. Clues finish Acts — the story moving your way. Every card drawn and every test failed feeds the Shadow instead; when it fills, it turns against you.',
-      'The map shows only ground you have walked. Its marks — trees, water, roofs, open grass — are the kind of ground, and the ground underfoot shapes which cards come.',
+      'The map shows the ground you have walked and the ring around it. Its marks — trees, water, roofs, open grass — are the kind of ground, and the ground underfoot shapes which cards come.',
       'Stop whenever you like: End the walk. The last card weighs your Acts against the Shadow\'s turns and says who held tonight. Tomorrow a new tale begins with the same adventurer.',
     ],
     see: ['tale-dice', 'tale-race', 'tale-mind'],
@@ -32,7 +32,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
   'tale-dice': {
     title: 'Dice, and What Helps',
     body: [
-      `You roll as many dice as your attribute for that way — ${ATTRIBUTES.map((k) => ATTRIBUTE_NAME[k]).join(', ')} — plus whatever you bring. Each way shows its dice, the successes it needs and the clues it pays before you choose.`,
+      `You roll your attribute for that way plus one die — ${ATTRIBUTES.map((k) => ATTRIBUTE_NAME[k]).join(', ')} — and whatever you bring. Each way shows its dice, the successes it needs and the clues it pays before you choose.`,
       'The first way needs the card\'s own number of successes; the other ways need one more, and pay one clue more if you make it. A way you cannot make yet is greyed out.',
       'Skills add one die and are spent. A spell adds two dice once a walk, and one time in three it costs a Mind. A Mythos card adds two dice and feeds the Shadow by one. Items add a die against their own kind of card.',
       'Short by exactly one? Spend a clue to roll the first failed die again — or keep the clue and take the miss. Fail twice running and the next test gets a die back: a second wind.',
@@ -43,7 +43,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
     title: 'The Shadow and the Acts',
     body: [
       `Two tracks race each other. The Act needs ${acts} clues. Finish one and you take a card for your pack, a Mind back and some experience.`,
-      `The Shadow gains one with every card and every failed test. At ${SHADOW_FIRST} it turns a page: you lose a Mind and something follows you. Each later turn needs one more.`,
+      `The Shadow gains one with every card and every failed test — except a monster you fail, which follows you instead. At ${SHADOW_FIRST} it turns a page: you lose a Mind and something follows you. Each later turn needs one more.`,
       'A Follower bites at the next card. Walk well ahead before then to outwalk it, or face it with a Courage test on any card that is not a monster.',
       'Deeper? After a won scene you may press on, once: two successes for one clue more and maybe a find. Fail, and it costs a Mind.',
     ],
@@ -52,7 +52,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
   'tale-mind': {
     title: 'Mind, Horror and Insanity',
     body: [
-      `Mind is what you have left tonight; it starts at ${MIND_BASE}. Walking alone, a blow lands three times in four — sometimes you steady yourself and lose nothing.`,
+      `Mind is what you have left tonight; it starts between ${MIND_BASE} and ${MIND_BASE + 3}, by calling. Walking alone, a blow lands three times in four — sometimes you steady yourself and lose nothing.`,
       `When Mind reaches zero it breaks: a Horror card goes face down and Mind comes back to half. At most ${HORROR_PER_TALE} break in one walk.`,
       `At ${HORROR_FLIP} Horror the cards turn over and one stays as madness: Insanity rises by one and the madness gives you a goal to live with. A night\'s rest gives back ${OVERNIGHT_MIND} Mind; Horror and Insanity never heal.`,
       `At ${INSANITY_END} Insanity the story is told. The adventurer goes into the Chronicles, hands one thing on, and someone new walks from where they stood.`,

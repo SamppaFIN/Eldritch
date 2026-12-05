@@ -368,9 +368,11 @@ export function SettingsMenu({
               </div>
             ) : null}
             {/* iOS vs Android, measured in the field (2026-09-30, `gpsPace.ts`). */}
-            <p className="settings__link-sub es-numeric" aria-label="GPS pace">
-              GPS · {platformName()} · {gpsRates(Date.now()).received} fixes/min, {gpsRates(Date.now()).used} used
-            </p>
+            {cards ? null : (
+              <p className="settings__link-sub es-numeric" aria-label="GPS pace">
+                GPS · {platformName()} · {gpsRates(Date.now()).received} fixes/min, {gpsRates(Date.now()).used} used
+              </p>
+            )}
           </GlassPanel>
         ) : null}
       </div>

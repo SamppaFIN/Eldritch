@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.14.1",
+    "date": "2026-12-05",
+    "notes": [
+      "Each way through a card says its odds in a word — likely, even or long shot — and a way that needs help is shut. \"The harder way\" is now \"pays more\".",
+      "A finished act is a gold line of its own; a reroll's clue and an act's Mind show in the result. Finds no longer hand you another calling's starting card.",
+      "The title screen and the delete dialog speak of the tale, the Guide matches the pack, and Daylight mode makes the card white on black."
+    ]
+  },
+  {
     "version": "0.14.0",
     "date": "2026-12-05",
     "notes": [

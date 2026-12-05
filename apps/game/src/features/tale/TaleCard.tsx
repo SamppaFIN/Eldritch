@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, canMythos, canPress, classOf, clueReward, gainedWithEffect, mythosCost, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, canMythos, riskOf, canPress, classOf, clueReward, gainedWithEffect, mythosCost, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import type { SigilKind } from './sigil.js';
@@ -20,7 +20,7 @@ export const gainedLabel = (id: string | undefined): string | null => (!id ? nul
 
 /** What an option needs and pays, in the row's own words (play-test 2026-12-05, finding 4). */
 const odds = (dice: number, need: number, clues: number): string =>
-  dice < need ? `${dice} dice · need ${need} · needs help` : `${dice} dice · need ${need} · ${clues ? `+${clues} clue${clues === 1 ? '' : 's'}` : 'no clue'}`;
+  `${dice} ${dice === 1 ? 'die' : 'dice'} · need ${need} · ${clues ? `+${clues} clue${clues === 1 ? '' : 's'}` : 'no clue'}`;
 
 function Dice({ faces }: { faces: readonly number[] }) {
   const hits = faces.filter((f) => f >= 5).length;
@@ -45,6 +45,9 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   if (!p || !card) return null;
   // Arrival news (the Shadow's page, the Follower) was read on arrival; the result shows what the choice did.
   const after = p.events.slice(p.arrived ?? 0);
+  // A finished act is the evening's best moment: its own line, in gold (re-test finding 8).
+  const acts = after.filter((e) => /^Act \d+ complete/.test(e));
+  const rest = after.filter((e) => !acts.includes(e));
   const cost = mythosCost(tale.fast);
   const toggle = (k: keyof Extras) => setExtras((e) => ({ ...e, [k]: !e[k] }));
   const spellDice = spellDiceOf(tale, adventurer, card);
@@ -54,6 +57,13 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const landmark = card.id.startsWith('anchor-');
   const deepPockets = classOf(tale.cls).ability.id === 'deep-pockets';
   const kind: SigilKind = landmark ? 'landmark' : card.kind;
+  const ways = card.options.map((o, i) => {
+    const dice = optionDice(tale, adventurer, card, i) + extraDice;
+    const need = optionNeed(p.diff, i);
+    return { o, i, dice, need, risk: riskOf(dice, need) };
+  });
+  // Never a card with every way shut: then all of them stay open, long shots or not.
+  const stuck = ways.every((w) => w.risk === 'needs help');
 
   return (
     <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={`${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`} side={`card ${tale.encounters}`}>
@@ -68,21 +78,6 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
               {[tale.encounters === 1 ? 'A 5 or 6 on a die is a success.' : '', tale.streak >= 2 ? 'Second wind: +1 die after two misses.' : ''].filter(Boolean).join(' ')}
             </p>
           ) : null}
-          <div className="tale-options">
-            {card.options.map((o, i) => {
-              const dice = optionDice(tale, adventurer, card, i) + extraDice;
-              const need = optionNeed(p.diff, i);
-              return (
-                <button key={o.label} type="button" className="tale-option" disabled={dice < need} onClick={() => api.choose(i, extras)}>
-                  <span className="tale-option__what">
-                    <span className="tale-option__label">{o.label}</span>
-                    <span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}{i > 0 ? ' · the harder way' : ''}</span>
-                  </span>
-                  <span className="tale-option__odds">{odds(dice, need, clueReward(card, need))}</span>
-                </button>
-              );
-            })}
-          </div>
           <div className="tale-extras" role="group" aria-label="Add to the roll">
             {adventurer.skills.length ? (
               <button type="button" aria-pressed={!!extras.skill} onClick={() => toggle('skill')}>Skill +1 ({adventurer.skills.length})</button>
@@ -93,6 +88,17 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
             {canMythos(tale, adventurer) ? (
               <button type="button" aria-pressed={!!extras.mythos} onClick={() => toggle('mythos')}>Mythos +2 · {freeMythos ? 'free' : `${cost} steps`} · Shadow +1</button>
             ) : null}
+          </div>
+          <div className="tale-options">
+            {ways.map(({ o, i, dice, need, risk }) => {
+              return (
+                <button key={o.label} type="button" className="tale-option" data-risk={risk} disabled={risk === 'needs help' && !stuck} onClick={() => api.choose(i, extras)}>
+                  <span className="tale-option__label">{o.label}</span>
+                  <span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}{i > 0 ? ' · pays more' : ''}</span>
+                  <span className="tale-option__odds">{odds(dice, need, clueReward(card, need))} · <strong>{risk}</strong></span>
+                </button>
+              );
+            })}
           </div>
         </>
       ) : null}
@@ -114,7 +120,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           {p.faces ? <Dice faces={p.faces} /> : null}
           <p className={p.pass ? 'tale-outcome tale-outcome--pass' : 'tale-outcome tale-outcome--fail'}>{p.message}</p>
           {gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
-          {after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
+          {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
+          {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           {card.footnote ? <p className="tale-foot">¹ {card.footnote}</p> : null}
           {card.truth ? (
             <details className="tale-truth">
@@ -123,7 +130,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
             </details>
           ) : null}
           <div className="tale-actions tale-actions--stick">
-            {canPress(tale) ? <Liquid metal="steel" onClick={api.press}>{`Deeper? · need 2 · +1 clue${deepPockets ? '' : ' · miss −1 Mind'}`}</Liquid> : null}
+            {canPress(tale) ? <Liquid metal="steel" onClick={api.press} aria-label={`Deeper: need 2, +1 clue${deepPockets ? '' : ', a miss costs 1 Mind'}`}>Deeper? need 2</Liquid> : null}
             <Liquid onClick={api.walkOn}>Walk on</Liquid>
           </div>
         </>
