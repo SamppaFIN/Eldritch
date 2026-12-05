@@ -18,7 +18,7 @@ const fixed = (...xs: number[]) => {
 const SIX = 0.9, ONE = 0.0;
 /** A Dockworker with an even build and an empty bag: only the class tests below rely on a class rule. */
 const hero = (over: Partial<Adventurer> = {}): Adventurer => ({
-  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, items: [], ...over,
+  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, items: [], tales: 1, ...over,
 });
 const tale = (over: Partial<TaleState> = {}, cls: ClassId = 'dockworker'): TaleState => ({
   ...beginTale({ cls, seed: 's4', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),
@@ -144,7 +144,7 @@ describe('choosing', () => {
     expect(s.adventurer.skills).toEqual([]);
     expect(s.adventurer.steps).toBe(2000 - mythosCost(true));
     expect(s.tale.spellUsed).toBe(true);
-    expect(s.tale.current!.events).toContain('The spell’s price is paid.');
+    expect(s.tale.current!.events).toContain('−1 Mind (the spell’s price)');
     const poor = choose(t, hero({ steps: 10 }), 0, { mythos: true, spell: true, skill: true }, fixed(SIX));
     expect(poor.tale.current!.faces!.length).toBe(base);
   });
@@ -175,9 +175,13 @@ describe('pressing on and ending', () => {
     const won = endTale(tale({ actsDone: 1 }), hero(), fixed(0.1, 0));
     expect(won.epilogue.won).toBe(true);
     expect(won.gained).toBe('counting-steps');
-    expect(won.adventurer.tales).toBe(1);
+    expect(won.adventurer.tales).toBe(2);
+    expect(won.verdict).toBe('1 act to the Shadow’s 0: you held.');
     const lost = endTale(tale({ agendas: 2, actsDone: 0 }), hero(), fixed(0));
     expect(lost.epilogue.won).toBe(false);
+    expect(lost.verdict).toBe('The Shadow turned 2× to your 0 acts: it wins this tale.');
+    // An act finished does not make a tale the Shadow won read as won (play-test 2026-12-05).
+    expect(endTale(tale({ agendas: 2, actsDone: 1 }), hero(), fixed(0.1, 0)).epilogue.won).toBe(false);
     expect(lost.adventurer.horror).toBe(1);
     expect(lost.adventurer.xp).toBe(1);
     const clean = endTale(tale({ actsDone: CLEAN_ACTS }), hero({ horror: 2 }), fixed(0.95));
@@ -230,7 +234,7 @@ describe('the six classes', () => {
   it('Second Sitting: a spell never takes its price', () => {
     const a = hero({ cls: 'medium', spells: ['table-rap'] });
     const s = choose({ ...withCard('ticket-stub'), cls: 'medium' }, a, 0, { spell: true }, fixed(0.1, SIX));
-    expect(s.tale.current!.events).not.toContain('The spell’s price is paid.');
+    expect(s.tale.current!.events.some((e) => e.includes('spell’s price'))).toBe(false);
   });
   it('Fair Day’s Work, and items made against a kind of card', () => {
     const card = taleCard('stamp')!;
@@ -253,6 +257,6 @@ describe('the six classes', () => {
     expect(s.tale.follower).toBe(false);
     expect(spellSuits(hero({ spells: ['iron-word'] }), taleCard('stamp')!)).toBe(true);
     expect(gainedName('mind')).toBe('+1 Mind');
-    expect(gainedName('crowbar')).toBe('Mara’s Crowbar');
+    expect(gainedName('crowbar')).toBe('Mara’s Crowbar (+1 die to Courage)');
   });
 });

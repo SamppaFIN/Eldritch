@@ -14,6 +14,7 @@ import { FlowerOfLife, GlassPanel, RitualButton } from '@es3/ui';
 import type { LatLng } from '@es3/core';
 import { PATIENCE_S, SHARP_M, acceptance, acquisitionLine } from './acquisition.js';
 import { useAcquireFix } from './useAcquireFix.js';
+import { useTaleOn } from '../tale/useTaleOn.js';
 import './hearth.css';
 
 export interface HearthProps {
@@ -22,6 +23,8 @@ export interface HearthProps {
 
 export function Hearth({ onAccept }: HearthProps) {
   const fix = useAcquireFix();
+  // Season 4 claims no ground: the first screen is where the tale starts (play-test 2026-12-05).
+  const tale = useTaleOn();
 
   const refused = fix.status === 'denied' || fix.status === 'unavailable';
   // The way out for someone under a roof, offered only once waiting has been given a
@@ -38,7 +41,7 @@ export function Hearth({ onAccept }: HearthProps) {
    * fixes entirely — which is the case that got stuck, and it never resolves itself.
    */
   const label = fix.ready
-    ? 'This ground is mine'
+    ? tale ? 'Begin the tale here' : 'This ground is mine'
     : settleFor
       ? `Accept this ground · ±${Math.round(fix.accuracyM ?? 0)} m`
       : 'Waiting for the ground…';
@@ -53,16 +56,23 @@ export function Hearth({ onAccept }: HearthProps) {
         />
 
         <h1 id="hearth-heading" className="hearth__title">
-          Your Hearth
+          {tale ? 'Where the tale begins' : 'Your Hearth'}
         </h1>
 
         {/* Both names are introduced here on purpose. The map labels this cell the
             Anchor Stone from now on, and a player who was only ever told "Hearth" would
             not recognise it. */}
-        <p className="hearth__body">
-          Every sanctuary begins somewhere. The ground you are standing on becomes yours —
-          your Anchor Stone — and everything you claim afterwards grows outward from it.
-        </p>
+        {tale ? (
+          <p className="hearth__body">
+            Every tale begins somewhere. Yours begins where you stand: walk from here, and the
+            aurora deals its cards along the way.
+          </p>
+        ) : (
+          <p className="hearth__body">
+            Every sanctuary begins somewhere. The ground you are standing on becomes yours —
+            your Anchor Stone — and everything you claim afterwards grows outward from it.
+          </p>
+        )}
 
         {refused ? (
           <>

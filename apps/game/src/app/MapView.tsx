@@ -56,7 +56,7 @@ import { useSharedWorld } from '../features/territory/useSharedWorld.js';
 import { keepIfSame } from '../features/map/keepIfSame.js';
 import { nextLoaded } from '../features/map/viewportHysteresis.js';
 import { SeasonGate } from '../features/season/SeasonGate.js';
-import { NOTHING_REVEALED, NO_HEXES, TaleLayer, groundOnly, useTaleOn } from '../features/tale/index.js';
+import { NOTHING_REVEALED, NO_HEXES, NO_PLACES, TaleLayer, groundOnly, useDemoTrail, useTaleOn } from '../features/tale/index.js';
 import './mapview.css';
 
 export interface MapViewProps {
@@ -72,6 +72,7 @@ export function MapView({ onLeave }: MapViewProps) {
   const [nation] = useNation();
   const taleOn = useTaleOn(); // a cards season, or the `?s4` preview (BRDC-FAST-001, BRDC-RULESET-001)
   const [demoAt, setDemoAt] = useState<LatLng | null>(null); // the demo walker's dot
+  const demoTrail = useDemoTrail(demoAt); // …and the line it leaves (play-test 2026-12-05, finding 2)
 
   // A lit screen + near-silent loop is the only way a backgrounded page keeps getting fixes.
   const keepAlive = useKeepAlive();
@@ -222,12 +223,12 @@ export function MapView({ onLeave }: MapViewProps) {
         initialCentre={centre}
         position={demoAt ?? point}
         accuracyM={point?.accuracy}
-        trail={trail.points}
+        trail={demoAt ? demoTrail : trail.points}
         walkedPaths={trail.walkedPaths}
         auraCells={taleOn ? NO_HEXES : inspect.auraCells}
         cells={mapCells}
         playerId={profile?.id ?? null}
-        places={places} repository={repository}
+        places={taleOn ? NO_PLACES : places} repository={repository}
         questSites={taleOn ? NO_HEXES : quest.questSites}
         castle={taleOn ? null : castle} hearthRing={territory.hearthRing}
         now={minuteNow}
@@ -365,11 +366,11 @@ export function MapView({ onLeave }: MapViewProps) {
         onOpenHallOfFame={noKeep ? undefined : aside.openHallOfFame}
         onOpenClan={noKeep ? undefined : aside.openClan}
         onOpenClanCodex={noKeep ? undefined : aside.openClanCodex} onOpenGpx={aside.openGpx}
-        onOpenGuide={aside.openGuide}
+        onOpenGuide={aside.openGuide} cards={taleOn}
         onOpenEditor={EDITOR_AVAILABLE ? editor.toggle : undefined}
         repository={repository} position={point}
         onDebugGrant={() => void repository?.debugGrant(clock.now()).then(() => repository?.getResources(clock.now()).then(setResources))}
-        onResetPouch={() => void repository?.resetResources(clock.now()).then(setResources)}
+        onResetPouch={taleOn ? undefined : () => void repository?.resetResources(clock.now()).then(setResources)}
         visible={inspect.cell === null && !inspect.sanctum}
       />
 

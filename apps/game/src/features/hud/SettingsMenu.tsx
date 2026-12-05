@@ -27,6 +27,7 @@ import { ChangelogPanel } from '../changelog/ChangelogPanel.js';
 import { BugReport } from '../report/BugReport.js';
 import { PouchResetDialog } from './Sanctum.js';
 import type { Settings } from './settings.js';
+import { CARD_WALKING, MAP, WALKING } from './settingsRows.js';
 import './settings-menu.css';
 import { seedThousand } from '../dev/seedRealm.js';
 
@@ -70,25 +71,15 @@ export interface SettingsMenuProps {
   /** Dev only: top the pouch up (BRDC-ECON-002). Absent in a production build. */
   onDebugGrant?: () => void;
   /** Empty the pouch, after a confirmation (BRDC-ECON-005). */
-  onResetPouch?: () => void;
+  onResetPouch?: (() => void) | undefined;
   /** Hidden while a cell or the Hearth has the top of the screen. */
   visible?: boolean;
+  /**
+   * Season 4's card game: only what a walker of tales needs — sound, vibration, the calm
+   * pace, daylight, the Guide, what's new, a bug report, delete (play-test 2026-12-05).
+   */
+  cards?: boolean;
 }
-
-/** The document's groups. The loop toggle went with BRDC-CLAIM-010: a loop now claims on top of stepping. */
-const WALKING: [keyof Settings, string][] = [
-  ['sound', 'Sound'],
-  ['vibration', 'Vibration'],
-  ['showEverything', 'Show everything'],
-];
-
-const MAP: [keyof Settings, string][] = [
-  ['buildingIcons', 'Building icons'],
-  ['yieldOverlay', 'Yields on the map'],
-  ['revealRivals', 'Rival cell detail'],
-  ['daylight', 'Daylight mode'],
-  ['shareWorld', 'Share your realm'],
-];
 
 export function SettingsMenu({
   settings,
@@ -111,6 +102,7 @@ export function SettingsMenu({
   onDebugGrant,
   onResetPouch,
   visible = true,
+  cards = false,
 }: SettingsMenuProps) {
   const [open, setOpen] = useState(false);
   const [advanced, setAdvanced] = useState(false);
@@ -243,23 +235,25 @@ export function SettingsMenu({
               <>
             <div className="settings__group">
               <p className="settings__group-label">Walking</p>
-              <div className="settings__rows">{WALKING.map(row)}</div>
+              <div className="settings__rows">{(cards ? CARD_WALKING : WALKING).map(row)}</div>
             </div>
 
-            <div className="settings__group">
-              <p className="settings__group-label">The map</p>
-              <div className="settings__rows">{MAP.map(row)}</div>
-            </div>
+            {cards ? null : (
+              <div className="settings__group">
+                <p className="settings__group-label">The map</p>
+                <div className="settings__rows">{MAP.map(row)}</div>
+              </div>
+            )}
 
             <div className="settings__group">
               <p className="settings__group-label">Go to</p>
               <div className="settings__grid">
-                {link('Guide', 'How it plays', onOpenGuide)}
+                {link('Guide', cards ? 'How the tale plays' : 'How it plays', onOpenGuide)}
                 {onOpenCodex ? link('Codex', 'Where you stand', onOpenCodex, 'var(--sacred-gold)') : null}
                 {onOpenRouteCodex
                   ? link('Route Ledger', 'Distance and hexes measured', onOpenRouteCodex, 'var(--sacred-gold)')
                   : null}
-                {link('The Season', 'Join the week’s challenge', onOpenSeason, 'var(--r-token)')}
+                {cards ? null : link('The Season', 'Join the week’s challenge', onOpenSeason, 'var(--r-token)')}
                 {onOpenHallOfFame
                   ? link('Hall of Fame', 'Kingdoms retired', onOpenHallOfFame, 'var(--sacred-gold)')
                   : null}
@@ -279,7 +273,7 @@ export function SettingsMenu({
               aria-expanded={advanced}
               onClick={() => setAdvanced((v) => !v)}
             >
-              <span>Advanced · history · import a walk</span>
+              <span>{cards ? 'Advanced · report a bug · what’s new' : 'Advanced · history · import a walk'}</span>
               <span className="settings__chevron" aria-hidden>
                 ›
               </span>
@@ -289,12 +283,16 @@ export function SettingsMenu({
 
             {advanced ? (
               <div className="settings__rows">
-                <button type="button" className="settings__action" onClick={() => run(onOpenLog)}>
-                  History
-                </button>
-                <button type="button" className="settings__action" onClick={() => run(onOpenGpx)}>
-                  Import a walk
-                </button>
+                {cards ? null : (
+                  <>
+                    <button type="button" className="settings__action" onClick={() => run(onOpenLog)}>
+                      History
+                    </button>
+                    <button type="button" className="settings__action" onClick={() => run(onOpenGpx)}>
+                      Import a walk
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
                   className="settings__action"
@@ -310,9 +308,11 @@ export function SettingsMenu({
                   <span>What&rsquo;s new</span>
                   <span className="settings__version es-numeric">v{APP_VERSION}</span>
                 </button>
-                <button type="button" className="settings__action" onClick={() => run(onRetreat)}>
-                  Retreat from the map
-                </button>
+                {cards ? null : (
+                  <button type="button" className="settings__action" onClick={() => run(onRetreat)}>
+                    Retreat from the map
+                  </button>
+                )}
                 {onRetireKingdom ? (
                   <button
                     type="button"

@@ -8,7 +8,7 @@
  */
 import type { CSSProperties } from 'react';
 import {
-  ATTRIBUTES, ATTRIBUTE_NAME, HORROR_FLIP, INSANITY_END, KEEP_CARDS, MADNESS, WEATHER_NAME, auroraOn, classOf, maxMind, mythosCost,
+  ATTRIBUTES, ATTRIBUTE_NAME, HORROR_FLIP, INSANITY_END, KEEP_CARDS, MADNESS, WEATHER_NAME, auroraOn, cardEffect, classOf, maxMind, mythosCost,
   winterWeather, xpForNext,
 } from '@es3/core';
 import type { Adventurer, Chronicle, KeepCard } from '@es3/core';
@@ -19,8 +19,7 @@ import type { Sky } from './taleFlow.js';
 import './pack.css';
 
 const card = (id: string): KeepCard | undefined => KEEP_CARDS.find((k) => k.id === id);
-const what = (k: KeepCard | undefined): string =>
-  !k ? '' : k.attr ? `+1 die to ${ATTRIBUTE_NAME[k.attr]}` : k.vs ? `+1 die against ${k.vs === 'gate' ? 'frozen windows' : `${k.vs}s`}` : '';
+const what = (k: KeepCard | undefined): string => (k ? cardEffect(k.id) : '');
 
 export interface TalePackProps {
   adventurer: Adventurer;
@@ -98,7 +97,7 @@ export function TalePack({ adventurer: a, sky, at, chronicles, settings, onSetti
         <button type="button" aria-pressed={settings.vibration} onClick={() => toggle('vibration')}>Vibration</button>
         <button type="button" aria-pressed={settings.calmPace} onClick={() => toggle('calmPace')}>Calm pace · 80 m</button>
       </div>
-      <div className="tale-actions">
+      <div className="tale-actions tale-actions--stick">
         <Liquid onClick={onClose}>Back to the walk</Liquid>
       </div>
     </TaleFrame>

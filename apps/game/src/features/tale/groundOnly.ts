@@ -9,7 +9,7 @@
  *
  * Pure.
  */
-import type { Cell, H3Index } from '@es3/core';
+import type { Cell, H3Index, RevealedPlace } from '@es3/core';
 
 /** A cell as bare ground: its hex and its terrain, nothing anyone holds. */
 export const groundOnly = (cells: readonly Cell[]): Cell[] =>
@@ -17,6 +17,9 @@ export const groundOnly = (cells: readonly Cell[]): Cell[] =>
 
 /** Nothing revealed for the bounty layer: deposits are 4X resources. One object, so the map is not redrawn for it. */
 export const NOTHING_REVEALED: Readonly<Record<H3Index, number>> = Object.freeze({});
+
+/** No Anchor Stone or temple marker: Season 4's landmarks come as cards (play-test finding 2). */
+export const NO_PLACES: readonly RevealedPlace[] = Object.freeze([]);
 
 /** No hexes highlighted. */
 export const NO_HEXES: readonly string[] = Object.freeze([]);

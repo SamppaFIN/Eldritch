@@ -8,6 +8,7 @@ export * from './tale.js';
 export * from './ending.js';
 export * from './chronicle.js';
 export * from './winter.js';
+export * from './hints.js';
 export { ENCOUNTERS, FINDS, GATES, HORRORS, MONSTERS } from './content/encounters.js';
 export { SCENES } from './content/scenes.js';
 export { EPILOGUES, KEEP_CARDS, MADNESS, PRELUDES, RECKONING_PRELUDE, preludeOf } from './content/keep.js';

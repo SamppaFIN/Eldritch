@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { createAdventurer, maxMind } from './adventurer.js';
 import { CHRONICLE_CAP, chronicleOf, heirlooms, inscribe } from './chronicle.js';
 import { preludeOf } from './content/keep.js';
+import { cardEffect, clueReward, gainedWithEffect, verdictOf } from './hints.js';
 import { endTale } from './ending.js';
 import { mythosCost } from './pace.js';
 import { MYTHOS_HELD, beginTale, canMythos, choose, drawEncounter, spellDice, taleCard, type Step } from './tale.js';
@@ -18,7 +19,7 @@ const fixed = (...xs: number[]) => {
 };
 const SIX = 0.9, ONE = 0.0;
 const hero = (over: Partial<Adventurer> = {}): Adventurer => ({
-  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, items: [], ...over,
+  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, items: [], tales: 1, ...over,
 });
 const tale = (over: Partial<TaleState> = {}): TaleState => ({
   ...beginTale({ cls: 'dockworker', seed: 's4', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),
@@ -46,7 +47,7 @@ describe('alone on the path (BRDC-STEPCOIN-001)', () => {
   it('a spared blow says so', () => {
     const s = blow({ tale: tale({ carry: -0.5 }), adventurer: hero() });
     expect(s.adventurer.mind).toBe(7);
-    expect(s.tale.current!.events).toContain('Alone on the path, you steady yourself: no Mind lost.');
+    expect(s.tale.current!.events).toContain('No Mind lost to the scene: alone, you steady yourself.');
   });
 });
 
@@ -167,5 +168,44 @@ describe('the Chronicles (SEASON4-RULES §4)', () => {
     expect(createAdventurer('', 'medium', '2026-12-21', 'table-rap').items).toEqual([]);
     expect(createAdventurer('', 'medium', '2026-12-21').born).toBe('2026-12-21');
     expect(maxMind(b)).toBe(6 + 1 - 1);
+  });
+});
+
+describe('play-test 2026-12-05: the card says what it means', () => {
+  it('a new adventurer’s first two cards ask one success, storm or not', () => {
+    const fresh = hero({ tales: 0 });
+    for (let i = 0; i < 40; i++) {
+      const first = drawEncounter(tale(), fresh, `gentle${i}`, 0, 0, 0, fixed(0.5), { storm: true });
+      if (first.tale.current!.phase === 'choose') expect(first.tale.current!.diff).toBe(1);
+      const third = drawEncounter(tale({ encounters: 2 }), fresh, `gentle${i}`, 0, 0, 0, fixed(0.5), { storm: true });
+      if (third.tale.current!.phase === 'choose') expect(third.tale.current!.diff).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it('the result lists only what the choice changed; arrival news stays with the arrival', () => {
+    const t = tale({ shadow: 5 });
+    const drawn = drawEncounter(t, hero(), 'arrive', 0, 0, 0, fixed(0.5));
+    const p = drawn.tale.current!;
+    if (p.phase !== 'choose') return;
+    expect(p.events).toContain('The Shadow turns a page. Something follows you.');
+    expect(p.arrived).toBe(p.events.length);
+    const after = choose(drawn.tale, drawn.adventurer, 0, {}, fixed(ONE, ONE, ONE, ONE, 0.9)).tale.current!;
+    expect(after.events.slice(0, after.arrived)).toEqual(p.events);
+    expect(after.events.slice(after.arrived ?? 0)).not.toContain('The Shadow turns a page. Something follows you.');
+  });
+  it('every Mind loss names its cause, a miss names the Shadow, a Mythos names its price', () => {
+    const miss = choose(withCard('ticket-stub', { streak: 0 }), hero(), 0, {}, fixed(ONE, ONE, ONE, 0.9)).tale.current!;
+    expect(miss.events).toContain('Shadow +1.');
+    expect(miss.events.some((e) => /^(−1 Mind|No Mind lost to) .*scene/.test(e) || e === '−1 Mind (the scene)')).toBe(true);
+    const bought = choose(withCard('ticket-stub'), hero({ steps: 5000 }), 0, { mythos: true }, fixed(SIX)).tale.current!;
+    expect(bought.events).toContain('Mythos played: −750 steps, Shadow +1.');
+  });
+  it('says what a kept card does and what an option pays', () => {
+    expect(cardEffect('crowbar')).toBe('+1 die to Courage');
+    expect(cardEffect('ice-pick')).toBe('+1 die against monsters');
+    expect(gainedWithEffect('ice-pick')).toBe('Ice Pick (+1 die against monsters)');
+    expect(clueReward({ kind: 'scene' }, 3)).toBe(3);
+    expect(clueReward({ kind: 'gate' }, 1)).toBe(2);
+    expect(clueReward({ kind: 'horror' }, 2)).toBe(0);
+    expect(verdictOf({ actsDone: 0, agendas: 0 }).line).toBe('A short tale: no act finished, and the Shadow never turned.');
   });
 });

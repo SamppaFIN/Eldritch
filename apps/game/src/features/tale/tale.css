@@ -134,6 +134,20 @@
   color: var(--text);
 }
 .tale-truth strong { color: var(--sacred-gold); }
+.tale-truth summary { cursor: pointer; min-height: 28px; }
+/* The card's way on stays in reach however long the result (play-test 2026-12-05, finding 9). */
+.tale-actions--stick {
+  position: sticky;
+  bottom: calc(-1 * var(--space-3));
+  margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  background: var(--surface);
+  border-radius: 0 0 calc(var(--radius-lg) - 1.5px) calc(var(--radius-lg) - 1.5px);
+}
+/* The menu and the Guide open over a card and the tiles, not under them (finding 3). */
+:root[data-tale] .settings-menu { z-index: calc(var(--z-modal) + 1); }
+/* The Guide opens from the menu, so it lies over the menu's own button too. */
+:root[data-tale] .help-panel { z-index: calc(var(--z-modal) + 2); }
 .tale-events { margin: 0; padding-left: var(--space-4); font-size: var(--text-sm); color: var(--text); }
 
 .tale-options { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -154,6 +168,7 @@
   transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 .tale-option:hover { transform: translateY(-2px); border-color: var(--accent); }
+.tale-option:disabled { opacity: 0.55; cursor: not-allowed; transform: none; border-color: var(--glass-border); }
 .tale-option:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
 .tale-option__what { display: flex; flex-direction: column; gap: 2px; }
 .tale-option__label { font-weight: var(--weight-semibold); }
@@ -260,9 +275,8 @@
   padding: var(--space-2) var(--space-2) 7px;
   border-radius: var(--radius-md);
   border: 1px solid var(--glass-border);
-  background: var(--glass-tint-deep);
-  backdrop-filter: var(--glass-filter);
-  -webkit-backdrop-filter: var(--glass-filter);
+  /* Solid, so street names never show through the numbers in daylight (finding 10). */
+  background: var(--surface);
 }
 .tale-tile::after {
   content: '';
@@ -271,14 +285,15 @@
   background: linear-gradient(90deg, var(--tile) var(--share), var(--glass-border) var(--share));
 }
 .tale-tile dt { font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; }
-.tale-tile dd { margin: 0; font-family: var(--font-numeric); font-weight: 700; color: var(--tile); white-space: nowrap; }
+/* The body face, not Orbitron: its 7 reads as a bracket in "7/7" (finding 10). */
+.tale-tile dd { margin: 0; font-family: var(--font-body); font-variant-numeric: tabular-nums; font-weight: 800; color: var(--tile); white-space: nowrap; }
 .tale-hud__row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-2); }
 .tale-hud__row > * { pointer-events: auto; }
 .tale-chip {
   margin: 0;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: var(--glass-tint-deep);
+  background: var(--surface);
   color: var(--text-muted);
   font-size: var(--text-sm);
 }

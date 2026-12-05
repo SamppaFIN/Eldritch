@@ -35,12 +35,17 @@ export interface WalkBarProps {
   onEnd: () => void;
   /** The adventurer's own card: the pack, the Chronicles, the switches. */
   onPack: () => void;
+  /**
+   * "Next card →" skips the wait: the demo, and the tester's `?s4` preview. A real walk in a
+   * cards season waits for its feet (play-test 2026-12-05, finding 6).
+   */
+  canSkip: boolean;
   walk: DemoWalk | null;
   onAgain: () => void;
   onExit: () => void;
 }
 
-export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, walk, onAgain, onExit }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, canSkip, walk, onAgain, onExit }: WalkBarProps) {
   const gid = useId();
   const until = tale && !tale.current && !a.ended ? untilNext(tale, clockMs, walkedM, calm) : null;
   const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : 'Walking';
@@ -80,7 +85,7 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
       ) : null}
 
       <div className="walk-bar__do">
-        {a.ended ? null : walk?.done && !tale ? (
+        {a.ended || (tale && !canSkip) ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
         ) : (
           <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : 'Begin now'}</Liquid>

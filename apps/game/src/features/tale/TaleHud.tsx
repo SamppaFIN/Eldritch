@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
-import { HORROR_FLIP, INSANITY_END, MADNESS, maxMind, taleActNeed, taleShadowThreshold } from '@es3/core';
+import { HORROR_FLIP, INSANITY_END, MADNESS, maxMind, mythosCost, taleActNeed, taleShadowThreshold } from '@es3/core';
 import type { Adventurer, AuroraDay, TaleState, Weather } from '@es3/core';
 
 interface Tile {
@@ -48,7 +48,8 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
           { label: `Act ${tale.actsDone + 1}`, value: `${tale.clues}/${taleActNeed(tale)}`, share: tale.clues / taleActNeed(tale), colour: 'var(--sacred-gold)' },
         ]
       : []),
-    { label: 'Steps', value: a.steps.toLocaleString('en-GB'), share: Math.min(1, (a.steps % 1000) / 1000), colour: 'var(--mystic-cyan)' },
+    // The bar fills toward a Mythos card: steps are what you spend (play-test 2026-12-05, finding 5).
+    { label: 'Steps', value: a.steps.toLocaleString('en-GB'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--mystic-cyan)' },
   ];
   const goals = a.madness.map((id) => MADNESS.find((m) => m.id === id)).filter((m) => m !== undefined);
 
@@ -67,6 +68,7 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
         {weather === 'storm' ? <p className="tale-chip">Snowstorm · +1 success</p> : null}
         {aurora?.spell ? <p className="tale-chip">Aurora {aurora.spell > 0 ? 'high · spells +1' : 'quiet · spells −1'}</p> : null}
         {a.mythos ? <p className="tale-chip">Mythos ×{a.mythos} free</p> : null}
+        {tale?.follower ? <p className="tale-chip tale-chip--madness">Followed</p> : null}
         <p className="tale-chip">Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
         {goals.length ? <p className="tale-chip tale-chip--madness">{goals.map((g) => g.goal).join(' · ')}</p> : null}
       </div>

@@ -676,6 +676,7 @@ avauksessa, Infinite ajaa) `todo`.
 | [BRDC-WINTER-001](BRDC-WINTER-001.md) | Talvi kauden päälle: lumimyrsky, revontulet, jäätyneet portit (#4) | M | FAST-001, MOON-001, DOOM-002 |
 | [BRDC-LORE-001](BRDC-LORE-001.md) | Lore-pankki: kortit, joilla on tarina (#9) | M | — / HAND-001 |
 | [BRDC-ART-009](BRDC-ART-009.md) | Korttiteema ja äänet: oma ilme kaavoista | M–L | — / HAND-001 |
+| [BRDC-S4-001](BRDC-S4-001.md) | ✅ Pelitestin korjaukset: korttipeli kertoo omat sääntönsä (v0.13.4) | M | FAST-001, RULESET-001 |
 
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`
 

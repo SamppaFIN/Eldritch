@@ -14,6 +14,7 @@ import { ENCOUNTERS } from './content/encounters.js';
 import { CARD_TERRAIN, TERRAIN_WEIGHT } from './content/terrain.js';
 import { KEEP_CARDS, PRELUDES, RECKONING_PRELUDE } from './content/keep.js';
 import { OUTWALK_M, OUTWALK_M_SURVEYOR, hardShare, mythosCost, stepsFor } from './pace.js';
+import { gainedWithEffect } from './hints.js';
 import { mythosChance } from './route.js';
 import { seeded, weighted } from './rng.js';
 import type { TerrainKind } from '../types/domain.js';
@@ -30,13 +31,15 @@ export const SPELL_PRICE = 1 / 3;
 export const SOLO_LOSS = 0.75;
 /** Free Mythos cards a familiar route can put in the hand at once. */
 export const MYTHOS_HELD = 2;
+/** A new adventurer's first cards ask one success, whatever the deck or the weather (play-test 2026-12-05). */
+export const GENTLE_CARDS = 2;
 
 export const actNeed = (actsDone: number): number => ACT_NEEDS[Math.min(actsDone, ACT_NEEDS.length - 1)]!;
 export const shadowThreshold = (agendas: number): number => SHADOW_FIRST + agendas;
 export const taleCard = (id: string): EncounterCard | undefined =>
   ENCOUNTERS.find((c) => c.id === id) ?? (id.startsWith('anchor-') ? anchorCard(id.slice(7)) : undefined);
 /** A kept card's name for the news line. */
-export const gainedName = (id: string): string => (id === 'mind' ? '+1 Mind' : KEEP_CARDS.find((k) => k.id === id)?.title ?? id);
+export const gainedName = gainedWithEffect;
 
 /** This tale's act need: the Surveyor measures the first act twice. */
 export const taleActNeed = (t: Pick<TaleState, 'actsDone' | 'cls'>): number =>
@@ -79,7 +82,7 @@ export function beginTale(i: BeginInput): TaleState {
 }
 
 /** Lose mind inside a tale: the walk's horror cap, and the news for the card. */
-function hurt(s: Step, n: number, rng: () => number, events: string[]): Step {
+function hurt(s: Step, n: number, rng: () => number, events: string[], why: string): Step {
   if (n > 0 && !s.tale.wardUsed && hasAbility(s.tale.cls, 'seen-worse')) {
     events.push('Seen worse: the first blow of the walk misses.');
     return { ...s, tale: { ...s.tale, wardUsed: true } };
@@ -89,12 +92,12 @@ function hurt(s: Step, n: number, rng: () => number, events: string[]): Step {
   const lost = Math.max(0, Math.round(owed));
   let tale = { ...s.tale, carry: owed - lost };
   if (lost === 0) {
-    events.push('Alone on the path, you steady yourself: no Mind lost.');
+    events.push(`No Mind lost to ${why}: alone, you steady yourself.`);
     return { ...s, tale };
   }
   const allow = s.tale.horrorThisTale < HORROR_PER_TALE;
   const c = loseMind(s.adventurer, lost, rng, allow);
-  events.push(`−${lost} Mind`);
+  events.push(`−${lost} Mind (${why})`);
   if (c.broke) {
     tale = { ...tale, horrorThisTale: tale.horrorThisTale + 1 };
     events.push('Your mind breaks: a horror card goes face down.');
@@ -108,7 +111,7 @@ function shadowCheck(s: Step, rng: () => number, events: string[]): Step {
   if (s.tale.shadow < thr) return s;
   events.push('The Shadow turns a page. Something follows you.');
   const next = { ...s, tale: { ...s.tale, shadow: s.tale.shadow - thr, agendas: s.tale.agendas + 1, follower: true } };
-  return hurt(next, 1, rng, events);
+  return hurt(next, 1, rng, events, 'the Shadow');
 }
 
 function actsCheck(s: Step, rng: () => number, events: string[]): Step {
@@ -172,8 +175,9 @@ export function drawEncounter(
   let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
   const ramp = (hardShare(doom) - hardShare(0)) / (1 - hardShare(0));
   const ramped = card.diff === 1 && card.kind !== 'find' && r() < ramp ? 2 : card.diff;
-  const storm = where.storm && card.kind !== 'find' ? 1 : 0;
-  const diff = ramped + storm + (card.kind === 'horror' && hasWeakness(t.cls, 'something-answered') ? 1 : 0);
+  const gentle = a0.tales === 0 && t.encounters < GENTLE_CARDS;
+  const storm = where.storm && card.kind !== 'find' && !gentle ? 1 : 0;
+  const diff = gentle ? Math.min(1, card.diff) : ramped + storm + (card.kind === 'horror' && hasWeakness(t.cls, 'something-answered') ? 1 : 0);
   const events: string[] = storm ? ['Snowstorm: this test needs one more success.'] : [];
   if (where.familiar && (a.mythos ?? 0) < MYTHOS_HELD && r() < mythosChance(where.familiar)) {
     a = { ...a, mythos: (a.mythos ?? 0) + 1 };
@@ -192,7 +196,7 @@ export function drawEncounter(
       events.push('You outwalked the Follower.');
     } else {
       events.push('The Follower catches up.');
-      s = hurt(s, 1, rng, events);
+      s = hurt(s, 1, rng, events, 'the Follower');
     }
   }
   s = shadowCheck(s, rng, events);
@@ -205,7 +209,7 @@ export function drawEncounter(
     s = { adventurer: got.adventurer, tale: s.tale };
     return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, gained: got.gained, events } } };
   }
-  return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'choose', diff, events } } };
+  return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'choose', diff, events, arrived: events.length } } };
 }
 
 export interface Extras {
@@ -251,14 +255,14 @@ export function choose(t: TaleState, a: Adventurer, index: number, extras: Extra
     dice += spellDice(t, a, card);
     s = { ...s, tale: { ...s.tale, spellUsed: true } };
     if (!hasAbility(t.cls, 'second-sitting') && rng() < SPELL_PRICE) {
-      events.push('The spell’s price is paid.');
-      s = hurt(s, 1, rng, events);
+      s = hurt(s, 1, rng, events, 'the spell’s price');
     }
   }
   if (extras.mythos && canMythos(t, s.adventurer)) {
     const held = s.adventurer.mythos ?? 0;
     const paid = held > 0 ? { mythos: held - 1 } : { steps: s.adventurer.steps - mythosCost(t.fast) };
     dice += 2;
+    events.push(held > 0 ? 'Mythos played, free: Shadow +1.' : `Mythos played: −${mythosCost(t.fast)} steps, Shadow +1.`);
     s = { tale: { ...s.tale, shadow: s.tale.shadow + 1 }, adventurer: { ...s.adventurer, ...paid } };
   }
   const roll = rollTest(dice, optionNeed(p.diff, index), 'normal', rng);
@@ -329,12 +333,17 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
   } else {
     s = { ...s, tale: { ...s.tale, streak: s.tale.streak + 1 } };
     if (pressed && hasAbility(s.tale.cls, 'deep-pockets')) events.push('Deep pockets: you slip away with nothing lost.');
-    else if (pressed) s = hurt(s, 1, rng, events);
-    else if (card.kind === 'monster') s = hurt({ ...s, tale: { ...s.tale, follower: true } }, 1, rng, events);
-    else if (card.kind === 'scene' && rng() < 0.5) {
+    else if (pressed) s = hurt(s, 1, rng, events, 'going too deep');
+    else if (card.kind === 'monster') {
+      events.push('It follows you now.');
+      s = hurt({ ...s, tale: { ...s.tale, follower: true } }, 1, rng, events, 'the monster');
+    } else if (card.kind === 'scene' && rng() < 0.5) {
       s = { ...s, tale: { ...s.tale, wounds: { ...s.tale.wounds, [attr]: 1 }, shadow: s.tale.shadow + 1 } };
-      events.push(`A wound: −1 die to ${attr} for this walk.`);
-    } else s = hurt({ ...s, tale: { ...s.tale, shadow: s.tale.shadow + 1 } }, card.kind === 'scene' ? 1 : 2, rng, events);
+      events.push(`A wound: −1 die to ${attr} for this walk.`, 'Shadow +1.');
+    } else {
+      events.push('Shadow +1.');
+      s = hurt({ ...s, tale: { ...s.tale, shadow: s.tale.shadow + 1 } }, card.kind === 'scene' ? 1 : 2, rng, events, `the ${card.kind === 'gate' ? 'window' : card.kind}`);
+    }
   }
   s = shadowCheck(s, rng, events);
   const message = pressed ? (roll.pass ? 'Deeper, and you find the edge of something true.' : 'Too deep.') : roll.pass ? card.pass : card.fail;
@@ -342,7 +351,7 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
   const current = {
     cardId: card.id, phase: 'result' as const, diff: base?.diff ?? card.diff, optionIndex: index,
     faces: roll.faces, need: roll.need, successes: roll.successes, pass: roll.pass, pressed, message, events,
-    ...(gained ? { gained } : {}),
+    arrived: pressed ? 0 : (base?.arrived ?? 0), ...(gained ? { gained } : {}),
   };
   return { ...s, tale: { ...s.tale, current } };
 }

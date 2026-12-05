@@ -16,6 +16,8 @@ import { SEASON_THREE_HELP, SEASON_THREE_TOPICS } from './helpSeasonThree.js';
 import type { SeasonThreeTopic } from './helpSeasonThree.js';
 import { REALM_HELP, REALM_TOPICS } from './helpRealm.js';
 import type { RealmTopic } from './helpRealm.js';
+import { TALE_HELP, TALE_TOPICS } from './helpTale.js';
+import type { TaleTopic } from './helpTale.js';
 
 export type HelpTopic =
   | 'how-to-play'
@@ -38,7 +40,8 @@ export type HelpTopic =
   | 'sky'
   | 'consciousness'
   | SeasonThreeTopic
-  | RealmTopic;
+  | RealmTopic
+  | TaleTopic;
 
 export interface HelpEntry {
   title: string;
@@ -51,6 +54,7 @@ export interface HelpEntry {
 export const HELP: Readonly<Record<HelpTopic, HelpEntry>> = {
   ...SEASON_THREE_HELP,
   ...REALM_HELP,
+  ...TALE_HELP,
   'how-to-play': {
     title: 'How to Play',
     body: [
@@ -220,7 +224,11 @@ export const HELP: Readonly<Record<HelpTopic, HelpEntry>> = {
  * The order and grouping of the guide's front page. Every HelpTopic appears in exactly
  * one group — help.test.ts fails the run on an orphan or a duplicate.
  */
+/** Season 4's group: while the tale is on, the Guide's front page is this and nothing else. */
+export const TALE_GROUP = 'The tale';
+
 export const GROUPS: readonly { heading: string; topics: readonly HelpTopic[] }[] = [
+  { heading: TALE_GROUP, topics: TALE_TOPICS },
   { heading: 'Getting started', topics: ['how-to-play', 'first-walk', 'vocabulary', 'consciousness', ...REALM_TOPICS] },
   { heading: 'This season', topics: SEASON_THREE_TOPICS },
   {

@@ -3,7 +3,7 @@
  * adventurer goes to the Chronicles, and one item they carried is handed to whoever walks
  * next. One tap: the item, or nothing.
  */
-import { KEEP_CARDS, MADNESS, classOf, heirlooms } from '@es3/core';
+import { KEEP_CARDS, MADNESS, cardEffect, classOf, heirlooms } from '@es3/core';
 import type { Adventurer } from '@es3/core';
 import { TaleFrame } from './parts.js';
 import './pack.css';
@@ -25,7 +25,7 @@ export function TaleSuccession({ adventurer: a, onPass }: { adventurer: Adventur
               const k = KEEP_CARDS.find((c) => c.id === id);
               return (
                 <button key={id} type="button" onClick={() => onPass(id)}>
-                  <strong>{k?.title ?? id}</strong> — {k?.text ?? ''}
+                  <strong>{k?.title ?? id}</strong> · {cardEffect(id)} — {k?.text ?? ''}
                 </button>
               );
             })}

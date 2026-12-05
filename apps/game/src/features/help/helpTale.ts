@@ -1,0 +1,72 @@
+/**
+ * The Guide's pages for Season 4's card game (BRDC-ONBOARD-007, play-test 2026-12-05
+ * finding 1: *"Guide on 4X-ohje … Mind, Shadow, Act, clue, Horror, Insanity, Mythos ja
+ * Deeper ei selitetä missään"*).
+ *
+ * While the tale is on, the Guide's front page shows these and nothing of the paused realm.
+ * The numbers are read from the rules, so a balance change never leaves a page lying.
+ */
+import {
+  ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, ITEM_CAP, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_FIRST,
+  SKILL_CAP, SPELL_CAP, mythosCost,
+} from '@es3/core';
+import type { HelpEntry } from './help.js';
+
+export type TaleTopic = 'tale-how' | 'tale-dice' | 'tale-race' | 'tale-mind' | 'tale-pack';
+export const TALE_TOPICS: readonly TaleTopic[] = ['tale-how', 'tale-dice', 'tale-race', 'tale-mind', 'tale-pack'];
+
+const acts = ACT_NEEDS.join(', then ');
+
+export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
+  'tale-how': {
+    title: 'How the Tale Plays',
+    body: [
+      `Walk. Every ${PACE_M} m or so a card comes (${PACE_M_CALM} m at the calm pace). Read it, pick one of its ways through, and roll the dice it shows.`,
+      'A 5 or 6 on a die is a success. "4 dice · need 2" means you roll four dice and want two successes among them.',
+      'Win, and you gather clues. Clues finish Acts — the story moving your way. Every card drawn and every test failed feeds the Shadow instead; when it fills, it turns against you.',
+      'The map shows only ground you have walked. Its marks — trees, water, roofs, open grass — are the kind of ground, and the ground underfoot shapes which cards come.',
+      'Stop whenever you like: End the walk. The last card weighs your Acts against the Shadow\'s turns and says who held tonight. Tomorrow a new tale begins with the same adventurer.',
+    ],
+    see: ['tale-dice', 'tale-race', 'tale-mind'],
+  },
+  'tale-dice': {
+    title: 'Dice, and What Helps',
+    body: [
+      'You roll as many dice as your attribute for that way — Strength, Attention, Courage, Lore or Charm — plus whatever you bring. Each way shows its dice, the successes it needs and the clues it pays before you choose.',
+      'The first way needs the card\'s own number of successes; the other ways need one more, and pay one clue more if you make it. A way you cannot make yet is greyed out.',
+      'Skills add one die and are spent. A spell adds two dice once a walk, and one time in three it costs a Mind. A Mythos card adds two dice and feeds the Shadow by one. Items add a die against their own kind of card.',
+      'Short by exactly one? Spend a clue to roll the first failed die again — or keep the clue and take the miss. Fail twice running and the next test gets a die back: a second wind.',
+    ],
+    see: ['tale-how', 'tale-pack'],
+  },
+  'tale-race': {
+    title: 'The Shadow and the Acts',
+    body: [
+      `Two tracks race each other. The Act needs ${acts} clues. Finish one and you take a card for your pack, a Mind back and some experience.`,
+      `The Shadow gains one with every card and every failed test. At ${SHADOW_FIRST} it turns a page: you lose a Mind and something follows you. Each later turn needs one more.`,
+      'A Follower bites at the next card. Walk well ahead before then to outwalk it, or face it with a Courage test on any card that is not a monster.',
+      'Deeper? After a won scene you may press on, once: two successes for one clue more and maybe a find. Fail, and it costs a Mind.',
+    ],
+    see: ['tale-how', 'tale-mind'],
+  },
+  'tale-mind': {
+    title: 'Mind, Horror and Insanity',
+    body: [
+      `Mind is what you have left tonight; it starts at ${MIND_BASE}. Walking alone, a blow lands three times in four — sometimes you steady yourself and lose nothing.`,
+      `When Mind reaches zero it breaks: a Horror card goes face down and Mind comes back to half. At most ${HORROR_PER_TALE} break in one walk.`,
+      `At ${HORROR_FLIP} Horror the cards turn over and one stays as madness: Insanity rises by one and the madness gives you a goal to live with. A night\'s rest gives back ${OVERNIGHT_MIND} Mind; Horror and Insanity never heal.`,
+      `At ${INSANITY_END} Insanity the story is told. The adventurer goes into the Chronicles, hands one thing on, and someone new walks from where they stood.`,
+    ],
+    see: ['tale-race', 'tale-pack'],
+  },
+  'tale-pack': {
+    title: 'Your Pack',
+    body: [
+      'Open Pack on the walk bar to see your adventurer: attributes, Mind, what you carry, and your calling\'s gift and weakness.',
+      `You carry up to ${ITEM_CAP} items, ${SKILL_CAP} skills and ${SPELL_CAP} spells. Acts and gates give new ones; the line under each says what it does in a test.`,
+      `Mythos cards are bought with steps — ${mythosCost(true).toLocaleString('en-GB')} for one — or come free on a road you walk often.`,
+      'Sound, vibration and the calm pace switch on and off in the pack too.',
+    ],
+    see: ['tale-dice', 'tale-how'],
+  },
+};

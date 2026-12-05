@@ -6,6 +6,7 @@
  */
 import { gainHorror, levelUp, reward } from './adventurer.js';
 import { EPILOGUES } from './content/keep.js';
+import { verdictOf } from './hints.js';
 import { seeded } from './rng.js';
 import { CLEAN_ACTS, HORROR_PER_TALE } from './tale.js';
 import { ATTRIBUTES, ATTRIBUTE_NAME, type Adventurer, type EpilogueCard, type TaleState } from './types.js';
@@ -13,6 +14,8 @@ import { ATTRIBUTES, ATTRIBUTE_NAME, type Adventurer, type EpilogueCard, type Ta
 export interface Ending {
   adventurer: Adventurer;
   epilogue: EpilogueCard;
+  /** The tale's verdict, said first: did the acts outrun the Shadow (play-test 2026-12-05)? */
+  verdict: string;
   gained?: string;
   events: string[];
   /** Insanity reached its end in this tale: the story goes to the Chronicles (SEASON4-RULES §4). */
@@ -47,11 +50,13 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
     if (adventurer.attrs[k] > before.attrs[k]) events.push(`Experience spent: ${ATTRIBUTE_NAME[k]} ${before.attrs[k]} → ${adventurer.attrs[k]}.`);
   }
   if (t.dealt) events.push(`This tale dealt the Ancient One ${t.dealt}.`);
-  const pool = EPILOGUES.filter((e) => e.won === t.actsDone > 0);
+  // A tale the Shadow won reads as lost, even with an act finished on the way.
+  const verdict = verdictOf(t);
+  const pool = EPILOGUES.filter((e) => e.won === verdict.won);
   const epilogue = pool[Math.floor(seeded(`${t.id}:epilogue`)() * pool.length)] ?? EPILOGUES[0]!;
   const storyOver = adventurer.ended;
   if (storyOver) events.push('Insanity has reached its end. The story goes to the Chronicles.');
   return {
-    adventurer, epilogue, events, gathered: t.gathered ?? 0, dealt: t.dealt ?? 0, ...(gained ? { gained } : {}), ...(storyOver ? { storyOver } : {}),
+    adventurer, epilogue, verdict: verdict.line, events, gathered: t.gathered ?? 0, dealt: t.dealt ?? 0, ...(gained ? { gained } : {}), ...(storyOver ? { storyOver } : {}),
   };
 }

@@ -18,7 +18,7 @@ import { TaleSuccession } from './TaleSuccession.js';
 import { WalkBar } from './WalkBar.js';
 import { CALLING, TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
-import { DEMO_NS, clearDemo, demoAsked } from './taleStore.js';
+import { DEMO_NS, clearDemo, demoAsked, previewOn } from './taleStore.js';
 import { useDemoWalk, type DemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
 import './tale.css';
@@ -83,7 +83,8 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   const cls = classOf(a.cls);
   const weather = sky.winter ? winterWeather(sky.seed, at) : null;
   const aurora = sky.winter ? auroraOn(sky.seed, at) : null;
-  const tomorrow = api.season ? mythosFor(api.season, at + DAY_MS).headline : null;
+  // Tomorrow's paper: the season's own, or the coming one's from its seed (play-test finding 7).
+  const tomorrow = mythosFor(api.season ?? { seed: sky.seed, opensAt: 0 }, at + DAY_MS).headline;
   const card = !packOpen && tale?.current;
 
   return (
@@ -92,6 +93,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
       <WalkBar
         adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
         onNext={api.next} onEnd={api.end} onPack={() => setPackOpen(true)} walk={walk} onAgain={onAgain} onExit={onExit}
+        canSkip={demo || previewOn()}
       />
 
       {packOpen ? (
@@ -107,13 +109,13 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
           {prelude.footnote ? <p className="tale-foot">¹ {prelude.footnote}</p> : null}
           <p className="tale-note tale-gift" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}><strong>{cls.ability.name}.</strong> {cls.ability.text}</p>
           <p className="tale-foot"><strong>{cls.weakness.name}.</strong> {cls.weakness.text}</p>
-          <p className="tale-note">Act 1 needs {taleActNeed(tale)} clues; the Shadow turns at {taleShadowThreshold(tale)}. The first card comes in about a minute.</p>
+          <p className="tale-note">Act 1 needs {taleActNeed(tale)} clues; the Shadow turns at {taleShadowThreshold(tale)}. Finish acts before it turns: every card moves the Shadow one step, and every miss one more. A 5 or 6 on a die is a success. The first card comes in about a minute.</p>
           {weather === 'storm' || aurora?.spell ? (
             <p className="tale-note pack-sky">
               {[weather === 'storm' ? 'Snowstorm tonight: every test needs one more success.' : '', aurora?.spell ? `${aurora.name}: spells ${aurora.spell > 0 ? 'roll a die more' : 'roll a die fewer'}.` : ''].filter(Boolean).join(' ')}
             </p>
           ) : null}
-          <div className="tale-actions">
+          <div className="tale-actions tale-actions--stick">
             <Liquid onClick={() => setPreludeRead(tale.id)}>Walk</Liquid>
           </div>
         </TaleFrame>
@@ -123,13 +125,14 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
 
       {ending && !packOpen ? (
         <TaleFrame kind="epilogue" id={ending.epilogue.id} titleId="tale-end-title" head="Epilogue" side={a.name}>
+          <p className={ending.epilogue.won ? 'tale-outcome tale-outcome--pass' : 'tale-outcome tale-outcome--fail'}>{ending.verdict}</p>
           <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
           {ending.events.length ? <ul className="tale-events">{ending.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
           {tomorrow && !ending.storyOver ? <p className="tale-truth"><strong>Tomorrow’s paper.</strong> {tomorrow}</p> : null}
-          <div className="tale-actions">
+          <div className="tale-actions tale-actions--stick">
             <Liquid onClick={api.closeEnding}>{ending.storyOver ? 'To the Chronicles' : 'Close'}</Liquid>
           </div>
         </TaleFrame>

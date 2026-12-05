@@ -32,7 +32,7 @@ export async function acceptHearth(page: Page, at: Coords): Promise<void> {
    * delivered to nobody, the device looked to the game like a single stationary fix, and
    * the button that only appears when the fixes agree never appeared at all.
    */
-  await expect(page.getByRole('heading', { name: 'Your Hearth' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: /^(Your Hearth|Where the tale begins)$/ })).toBeVisible({
     timeout: 15_000,
   });
 
@@ -49,7 +49,7 @@ export async function acceptHearth(page: Page, at: Coords): Promise<void> {
     await page.waitForTimeout(250);
   }
 
-  const accept = page.getByRole('button', { name: 'This ground is mine' });
+  const accept = page.getByRole('button', { name: /^(This ground is mine|Begin the tale here)$/ });
   await expect(accept).toBeEnabled({ timeout: 20_000 });
   await accept.click();
 

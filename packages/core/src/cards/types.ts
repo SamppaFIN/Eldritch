@@ -153,6 +153,8 @@ export interface PendingEncounter {
   /** The Librarian may cross-reference this failed roll. */
   canAbility?: boolean;
   events: string[];
+  /** How many of `events` came with the card's arrival: the result shows only what came after. */
+  arrived?: number;
 }
 
 export interface TaleState {
