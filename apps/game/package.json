@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "e2e": "playwright test",
+    "playtest": "playwright test -c playtest.config.ts",
     "e2e:decay": "pnpm dev --port 5174 --strictPort & sleep 10 && playwright test decay.spec.ts"
   },
   "dependencies": {

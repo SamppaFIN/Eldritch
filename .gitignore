@@ -25,3 +25,6 @@ files.zip
 shot-*.png
 sim-final.png
 probe.tmp.mjs
+
+# Play sessions for the play-tester (pnpm playtest)
+playtest-results/

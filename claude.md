@@ -636,6 +636,7 @@ pnpm test         # Vitest, packages/core
 pnpm typecheck    # tsc -b, strict
 pnpm lint:lines   # 400-line limit, enforced not remembered
 pnpm e2e          # Playwright; the 360px project runs first
+pnpm playtest     # play sessions for the play-tester (.claude/agents/pelitestaaja.md)
 
 supabase db push          # Phase 5+
 npx cap sync android      # Phase 4+
