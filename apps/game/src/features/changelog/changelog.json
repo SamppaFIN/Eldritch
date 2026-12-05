@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.15.1",
+    "date": "2026-12-05",
+    "notes": [
+      "A welcome when your adventurer wakes: who they are, their gift and weakness, and the five things to do on a walk.",
+      "Every card has Your hand: your calling's gift (on here or not, and why), the items that already count, and the skill, spell and Mythos card you can add — each named, each a clear switch.",
+      "Bigger, calmer type on the cards: one serif for every line, no italics or drop caps; gothic only for titles."
+    ]
+  },
+  {
     "version": "0.15.0",
     "date": "2026-12-05",
     "notes": [

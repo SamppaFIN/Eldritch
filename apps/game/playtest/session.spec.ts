@@ -101,6 +101,7 @@ test('ensimmainen-ilta: a new player walks the demo lap to its end', async ({ pa
   const calling = await chooseCalling(page, j);
   await expect(page.locator('.tale-sheet[data-kind="prelude"]')).toBeVisible();
   await j.look('prelude');
+  await j.tap(page.getByRole('button', { name: 'I am awake' }), 'welcome');
   await j.tap(page.getByRole('button', { name: 'Walk', exact: true }), 'walk');
   await j.tap(page.getByRole('button', { name: /Speed ×8/ }), 'faster');
   await j.look('walking');
@@ -151,6 +152,7 @@ test('oikea-kavely: a real walk, and what the bar says between cards', async ({ 
   await openMap(page, HERE);
   const calling = await chooseCalling(page, j);
   await j.look('prelude');
+  await j.tap(page.getByRole('button', { name: 'I am awake' }), 'welcome');
   await j.tap(page.getByRole('button', { name: 'Walk', exact: true }), 'walk');
   await j.look('standing-still');
   // Not awaited: the walk goes on while cards are read, as it does in a pocket.
@@ -194,6 +196,7 @@ test('tarina-paattyy: a story at its end, and the next walker', async ({ page })
   await j.tap(passed, `hand on: ${(await passed.innerText()).split('—')[0]?.trim()}`);
   const calling = await chooseCalling(page, j);
   await j.look('prelude');
+  await j.tap(page.getByRole('button', { name: 'I am awake' }), 'welcome');
   await j.tap(page.getByRole('button', { name: 'Walk', exact: true }), 'walk');
   await j.tap(page.getByRole('button', { name: 'Pack', exact: true }), 'open the pack');
   await j.look('pack');

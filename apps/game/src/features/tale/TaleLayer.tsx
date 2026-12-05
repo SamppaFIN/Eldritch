@@ -8,7 +8,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { HORROR_FLIP, INSANITY_END, auroraOn, classOf, mythosFor, preludeOf, taleActNeed, taleShadowThreshold, winterWeather } from '@es3/core';
+import { HORROR_FLIP, INSANITY_END, auroraOn, classOf, load, saveNow, mythosFor, preludeOf, taleActNeed, taleShadowThreshold, winterWeather } from '@es3/core';
 import type { GameRepository, LatLng } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
@@ -18,6 +18,7 @@ import { TaleSuccession } from './TaleSuccession.js';
 import { WalkBar } from './WalkBar.js';
 import { CALLING, TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
+import { TaleWelcome } from './TaleWelcome.js';
 import { DEMO_NS, clearDemo, demoAsked, previewOn } from './taleStore.js';
 import { useDemoWalk, type DemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
@@ -61,10 +62,14 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   const { adventurer: a, tale, ending, sky } = api;
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
   const [packOpen, setPackOpen] = useState(false);
+  // The welcome is read once per adventurer (TaleWelcome).
+  const [welcomed, setWelcomed] = useState(() => load<string>(`${ns}tale-welcomed`, ''));
+  const welcomeKey = a ? `${a.cls}:${a.born ?? ''}` : '';
+  const welcome = !!a && !!tale && !a.ended && tale.encounters === 0 && welcomed !== welcomeKey;
   const prelude = a && tale && tale.encounters === 0 && preludeRead !== tale.id ? preludeOf(tale.prelude) : undefined;
   const told = !!a?.ended && !tale && !ending;
   // A card is read standing still: the demo walker waits while one is open.
-  const held = !a || !!prelude || !!tale?.current || !!ending || packOpen || told;
+  const held = !a || welcome || !!prelude || !!tale?.current || !!ending || packOpen || told;
   useEffect(() => onHold(held), [held, onHold]);
 
   // The demo's lap is walked: the tale ends and the epilogue is read.
@@ -104,7 +109,11 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
 
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}
 
-      {prelude && tale && !packOpen ? (
+      {welcome && tale && !packOpen ? (
+        <TaleWelcome adventurer={a} tale={tale} calm={calm} onReady={() => { saveNow(`${ns}tale-welcomed`, welcomeKey); setWelcomed(welcomeKey); }} />
+      ) : null}
+
+      {prelude && tale && !packOpen && !welcome ? (
         <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
           <h2 id="tale-prelude-title" className="tale-title">{prelude.title}</h2>
           <p className="tale-text">{prelude.text}</p>

@@ -8,9 +8,10 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, SPECIAL_TEXT, canMythos, foeLine, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, mythosCost, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, SPECIAL_TEXT, canMythos, foeLine, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
+import { TaleHand } from './TaleHand.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
 
@@ -51,10 +52,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   // A finished act is the evening's best moment: its own line, in gold (re-test finding 8).
   const acts = after.filter((e) => /^Act \d+ complete/.test(e));
   const rest = after.filter((e) => !acts.includes(e));
-  const cost = mythosCost(tale.fast);
   const toggle = (k: keyof Extras) => setExtras((e) => ({ ...e, [k]: !e[k] }));
   const spellDice = spellDiceOf(tale, adventurer, card);
-  const freeMythos = (adventurer.mythos ?? 0) > 0;
   const extraDice = (extras.skill ? 1 : 0) + (extras.spell ? spellDice : 0) + (extras.mythos ? 2 : 0);
   const shortByOne = p.need !== undefined && p.successes === p.need - 1 && tale.clues > 0;
   const landmark = card.id.startsWith('anchor-');
@@ -88,17 +87,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
               {[tale.encounters === 1 ? 'A 5 or 6 on a die is a success.' : '', tale.streak >= 2 ? 'Second wind: +1 die after two misses.' : ''].filter(Boolean).join(' ')}
             </p>
           ) : null}
-          <div className="tale-extras" role="group" aria-label="Add to the roll">
-            {adventurer.skills.length ? (
-              <button type="button" aria-pressed={!!extras.skill} onClick={() => toggle('skill')}>Skill +1 ({adventurer.skills.length})</button>
-            ) : null}
-            {adventurer.spells.length && !tale.spellUsed ? (
-              <button type="button" aria-pressed={!!extras.spell} onClick={() => toggle('spell')}>Spell +{spellDice}{classOf(tale.cls).ability.id === 'second-sitting' ? '' : ', a price'}</button>
-            ) : null}
-            {canMythos(tale, adventurer) ? (
-              <button type="button" aria-pressed={!!extras.mythos} onClick={() => toggle('mythos')}>Mythos +2 · {freeMythos ? 'free' : `${cost} steps`} · Shadow +1</button>
-            ) : null}
-          </div>
+          <TaleHand tale={tale} adventurer={adventurer} card={card} extras={extras} spellDice={spellDice} canMythos={canMythos(tale, adventurer)} onToggle={toggle} />
           <div className="tale-options">
             {ways.map(({ o, i, dice, need, risk, way }) => {
               return (

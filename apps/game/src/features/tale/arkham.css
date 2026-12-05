@@ -171,3 +171,50 @@
 /* A fight's own numbers, under the text: might, hits to beat, the round (combat.ts). */
 .tale-foe { margin: 0; padding: var(--space-1) var(--space-2); border-left: 3px solid var(--ark-blood); font-size: var(--text-sm); color: var(--ark-ink); background: color-mix(in oklch, var(--ark-blood) 12%, transparent); }
 .tale-foe strong { color: var(--ark-blood); }
+
+/* --- Type: bigger, calmer (Infinite 2026-12-05: "Fontti on jotenkin pieni ja sekanen") ----
+   Crimson Pro has a small x-height, so the tale's sizes go up a step; one serif for every
+   line under the title, no italics, no drop cap, no spaced capitals. The gothic face is for
+   titles and outcomes only. */
+:root[data-tale] {
+  --text-body: 1.15rem;
+  --text-sm: 1rem;
+}
+:root[data-tale] .tale-face, :root[data-tale] .walk-bar, :root[data-tale] .tale-hud { line-height: 1.4; }
+.tale-text::first-letter { font: inherit; color: inherit; }
+.tale-kind { letter-spacing: 0.06em; }
+.tale-side, .tale-option__attr, :root[data-tale] .tale-tile dt, :root[data-tale] .walk-bar__next, .tale-foot { font-style: normal; }
+.tale-option__attr, .tale-option__odds { font-size: var(--text-sm); }
+.tale-events { font-size: var(--text-sm); line-height: 1.45; }
+:root[data-tale] .tale-tile dt { font-size: 0.9rem; }
+
+/* --- Your hand: the gift, the items that count, what you can spend ------------- */
+.tale-hand { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-3); border: 1px solid color-mix(in oklch, var(--ark-brass) 35%, transparent); background: color-mix(in oklch, var(--ark-night) 45%, transparent); }
+.tale-hand__head { margin: 0; font-family: var(--font-gothic); font-weight: 400; font-size: calc(var(--text-body) * 1.1); color: var(--ark-ochre); }
+.tale-hand__gift { margin: 0; font-size: var(--text-sm); color: var(--ark-ink-dim); }
+.tale-hand__gift--on { color: var(--ark-ink); }
+.tale-hand__gift--on strong { color: var(--ark-clue); }
+.tale-hand__spend { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-1); }
+.tale-hand__spend button {
+  min-height: var(--touch-min);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--ark-clue);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ark-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.tale-hand__spend button strong { color: var(--ark-clue); }
+.tale-hand__spend button[aria-pressed='true'] { border-style: solid; border-width: 2px; background: color-mix(in oklch, var(--ark-clue) 16%, transparent); }
+.tale-hand__spend button:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; }
+.tale-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--ark-ink); }
+.tale-steps strong { color: var(--ark-ochre); }
+/* A smaller figure, so the ways stay in view under the hand. */
+.tale-sigil { height: clamp(44px, 7vh, 72px); }
