@@ -17,3 +17,4 @@ export { ANCHOR_CARDS, ANCHOR_SITES, anchorCard } from './content/anchors.js';
 export * from './route.js';
 export * from './ways.js';
 export { fight, foeLine } from './combat.js';
+export * from './terms.js';

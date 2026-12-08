@@ -1,25 +1,29 @@
 /**
  * Is the card game the game? (BRDC-RULESET-001)
  *
- * Yes when the shared season is played by cards, or on a device that asked for the preview
- * (`?s4`). The last season heard is remembered, so a Season 4 phone opens straight into the
- * tale instead of flashing Season 3 while the Worker answers.
+ * Yes, unless the shared season says outright that it is played by the realm (`ruleset:
+ * 'civ'`). Season 4 is the game for everyone (Infinite 2026-12-05: *"kaikilla se alkaa
+ * alusta näillä uuden seasonin säännöillä"*; issue #16: a fresh session still opened on
+ * Season 3's sealed "It Has Risen"). Seasons 1–3 carry no ruleset and the live Worker still
+ * serves the sealed Season 3 until it is reset, so a missing ruleset means cards.
  */
 import { useEffect, useState } from 'react';
-import { load, rulesetOf, saveNow } from '@es3/core';
+import { load, saveNow } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
 import { previewOn } from './taleStore.js';
 
 const KEY = 'season-ruleset';
+/** What a device that has heard no season plays: cards, but the realm in the e2e build (`.env.e2e`). */
+const DEFAULT: string = import.meta.env['VITE_DEFAULT_RULESET'] ?? 'cards';
 
 export function useTaleOn(): boolean {
   const [preview] = useState(previewOn);
-  const [cards, setCards] = useState(() => load<string>(KEY, 'civ') === 'cards');
+  const [cards, setCards] = useState(() => load<string>(KEY, DEFAULT) !== 'civ');
   useEffect(() => {
     let live = true;
     void seasonOnce().then((s) => {
       if (!live || !s) return;
-      const rules = rulesetOf(s);
+      const rules = s.ruleset ?? DEFAULT;
       saveNow(KEY, rules);
       setCards(rules === 'cards');
     });

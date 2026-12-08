@@ -31,3 +31,4 @@ export * from './strengthArc.js';
 export { GEOMETRY_CACHE_MAX, cellCentreLngLat, cellNeighbours, cellRing, geometryWork } from './cellGeometry.js';
 export { realmOutline } from './realmOutline.js';
 export type { OutlineCoords } from './realmOutline.js';
+export { walkedCells } from './walked.js';

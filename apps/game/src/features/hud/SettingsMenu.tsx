@@ -30,6 +30,7 @@ import type { Settings } from './settings.js';
 import { CARD_WALKING, MAP, WALKING } from './settingsRows.js';
 import './settings-menu.css';
 import { seedThousand } from '../dev/seedRealm.js';
+import { useBackClose } from '../../lib/useBackClose.js';
 
 export interface SettingsMenuProps {
   settings: Settings;
@@ -105,6 +106,7 @@ export function SettingsMenu({
   cards = false,
 }: SettingsMenuProps) {
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false)); // issue #15
   const [advanced, setAdvanced] = useState(false);
   const [changelog, setChangelog] = useState(false);
   const [report, setReport] = useState(false);

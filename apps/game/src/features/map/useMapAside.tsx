@@ -27,6 +27,7 @@ import { HallOfFamePanel } from '../hall/HallOfFamePanel.js';
 import { ClanPanel } from '../clan/ClanPanel.js';
 import { ClanCodexPanel } from '../clan/ClanCodexPanel.js';
 import { useClan } from '../clan/useClan.js';
+import { useBackClose } from '../../lib/useBackClose.js';
 
 export interface MapAside {
   node: ReactNode;
@@ -85,6 +86,7 @@ export function useMapAside(
   const changed = useRef(onWorldChanged);
   changed.current = onWorldChanged;
   const [help, setHelp] = useState<HelpView | null>(null);
+  useBackClose(help !== null, () => setHelp(null)); // issue #15
   const [logOpen, setLogOpen] = useState(false);
   const [logEntries, setLogEntries] = useState<LogEntry[]>([]);
   const [characterOpen, setCharacterOpen] = useState(false);

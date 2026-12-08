@@ -7,9 +7,11 @@
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { HORROR_FLIP, INSANITY_END, MADNESS, maxMind, mythosCost, taleActNeed, taleShadowThreshold } from '@es3/core';
-import type { Adventurer, AuroraDay, TaleState, Weather } from '@es3/core';
+import type { Adventurer, AuroraDay, TaleState, TermId, Weather } from '@es3/core';
+import { Term } from './TaleTerms.js';
 
 interface Tile {
+  term: TermId;
   label: string;
   value: string;
   share: number;
@@ -41,15 +43,15 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
 
   const mind = maxMind(a);
   const tiles: Tile[] = [
-    { label: 'Mind', value: `${a.mind}/${mind}`, share: a.mind / mind, colour: 'var(--ark-clue)' },
+    { term: 'mind', label: 'Mind', value: `${a.mind}/${mind}`, share: a.mind / mind, colour: 'var(--ark-clue)' },
     ...(tale
       ? [
-          { label: 'Shadow', value: `${tale.shadow}/${taleShadowThreshold(tale)}`, share: tale.shadow / taleShadowThreshold(tale), colour: 'var(--ark-blood)' },
-          { label: `Act ${tale.actsDone + 1}`, value: `${tale.clues}/${taleActNeed(tale)}`, share: tale.clues / taleActNeed(tale), colour: 'var(--ark-ochre)' },
+          { term: 'shadow' as const, label: 'Shadow', value: `${tale.shadow}/${taleShadowThreshold(tale)}`, share: tale.shadow / taleShadowThreshold(tale), colour: 'var(--ark-blood)' },
+          { term: 'act' as const, label: `Act ${tale.actsDone + 1}`, value: `${tale.clues}/${taleActNeed(tale)}`, share: tale.clues / taleActNeed(tale), colour: 'var(--ark-ochre)' },
         ]
       : []),
     // The bar fills toward a Mythos card: steps are what you spend (play-test 2026-12-05, finding 5).
-    { label: 'Steps', value: a.steps.toLocaleString('en-GB'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--ark-ink)' },
+    { term: 'steps', label: 'Steps', value: a.steps.toLocaleString('en-GB'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--ark-ink)' },
   ];
   const goals = a.madness.map((id) => MADNESS.find((m) => m.id === id)).filter((m) => m !== undefined);
 
@@ -60,17 +62,18 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
           <div key={t.label} className="tale-tile" style={{ '--tile': t.colour, '--share': `${Math.round(Math.max(0, Math.min(1, t.share)) * 100)}%` } as CSSProperties}>
             <dt>{t.label}</dt>
             <dd>{t.value}</dd>
+            <Term id={t.term} className="tale-tile__hit" label={`${t.label} ${t.value}: what is this?`}>{''}</Term>
           </div>
         ))}
       </dl>
       <div className="tale-hud__row">
-        {tale?.reckoning ? <p className="tale-chip tale-chip--madness">The Reckoning{tale.dealt ? ` · dealt ${tale.dealt}` : ''}</p> : null}
-        {weather === 'storm' ? <p className="tale-chip">Snowstorm · +1 success</p> : null}
-        {aurora?.spell ? <p className="tale-chip">Aurora {aurora.spell > 0 ? 'high · spells +1' : 'quiet · spells −1'}</p> : null}
-        {a.mythos ? <p className="tale-chip">Mythos ×{a.mythos} free</p> : null}
-        {tale?.follower ? <p className="tale-chip tale-chip--madness">Followed</p> : null}
-        <p className="tale-chip">Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
-        {goals.length ? <p className="tale-chip tale-chip--madness">{goals.map((g) => g.goal).join(' · ')}</p> : null}
+        {tale?.reckoning ? <Term id="reckoning" className="tale-chip tale-chip--madness">The Reckoning{tale.dealt ? ` · dealt ${tale.dealt}` : ''}</Term> : null}
+        {weather === 'storm' ? <Term id="storm" className="tale-chip">Snowstorm · +1 success</Term> : null}
+        {aurora?.spell ? <Term id="aurora" className="tale-chip">Aurora {aurora.spell > 0 ? 'high · spells +1' : 'quiet · spells −1'}</Term> : null}
+        {a.mythos ? <Term id="mythos" className="tale-chip">Mythos ×{a.mythos} free</Term> : null}
+        {tale?.follower ? <Term id="follower" className="tale-chip tale-chip--madness">Followed</Term> : null}
+        <Term id="horror" className="tale-chip">Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</Term>
+        {goals.length ? <Term id="madness" className="tale-chip tale-chip--madness">{goals.map((g) => g.goal).join(' · ')}</Term> : null}
       </div>
     </div>
   );

@@ -21,6 +21,7 @@ import { LegacyTable } from '../keep/LegacyTally.js';
 import { HeirloomChoice } from './HeirloomChoice.js';
 import { captureRealm } from '../hall/snapshot.js';
 import { SeasonIntro } from './SeasonIntro.js';
+import { useTaleOn } from '../tale/useTaleOn.js';
 import './season-panel.css';
 
 /** The sealed season whose close this device has already read. */
@@ -36,6 +37,9 @@ export function SeasonGate({ repository }: { repository: GameRepository | null }
   const [gate, setGate] = useState<Gate>(null);
   const [era, setEra] = useState('');
   const [busy, setBusy] = useState(false);
+  // The season's own screens — intro, retire, "It Has Risen" — belong to the realm. A cards
+  // season has the tale's welcome instead (issue #16).
+  const tale = useTaleOn();
 
   useEffect(() => {
     if (!repository) return;
@@ -72,7 +76,7 @@ export function SeasonGate({ repository }: { repository: GameRepository | null }
     })();
   }, [repository]);
 
-  if (!gate || !repository) return null;
+  if (tale || !gate || !repository) return null;
 
   if (gate.kind === 'intro') {
     return <SeasonIntro season={gate.season} heirloom={gate.heirloom} onClose={() => setGate(null)} />;

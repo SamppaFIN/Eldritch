@@ -14,6 +14,7 @@ import {
 import type { Adventurer, Chronicle, KeepCard } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
 import { Liquid, TaleFrame } from './parts.js';
+import { Term } from './TaleTerms.js';
 import { CALLING } from './TaleOpening.js';
 import type { Sky } from './taleFlow.js';
 import './pack.css';
@@ -43,11 +44,11 @@ export function TalePack({ adventurer: a, sky, at, chronicles, settings, onSetti
       <h2 id="tale-pack-title" className="tale-title" tabIndex={-1}>{a.name}</h2>
       <dl className="pack-stats">
         {ATTRIBUTES.map((k) => (
-          <div key={k}><dt>{ATTRIBUTE_NAME[k]}</dt><dd>{a.attrs[k]}</dd></div>
+          <div key={k}><dt><Term id={k}>{ATTRIBUTE_NAME[k]}</Term></dt><dd>{a.attrs[k]}</dd></div>
         ))}
-        <div><dt>Mind</dt><dd>{a.mind}/{maxMind(a)}</dd></div>
-        <div><dt>Horror</dt><dd>{a.horror}/{HORROR_FLIP}</dd></div>
-        <div><dt>Insanity</dt><dd>{a.insanity}/{INSANITY_END}</dd></div>
+        <div><dt><Term id="mind">Mind</Term></dt><dd>{a.mind}/{maxMind(a)}</dd></div>
+        <div><dt><Term id="horror">Horror</Term></dt><dd>{a.horror}/{HORROR_FLIP}</dd></div>
+        <div><dt><Term id="insanity">Insanity</Term></dt><dd>{a.insanity}/{INSANITY_END}</dd></div>
       </dl>
       <p className="tale-note">Level {a.levels} · XP {a.xp}/{xpForNext(a)} · tales told {a.tales} · acts {a.acts ?? 0}</p>
       <p className="tale-note tale-gift" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}><strong>{cls.ability.name}.</strong> {cls.ability.text}</p>

@@ -56,12 +56,15 @@ import { useSharedWorld } from '../features/territory/useSharedWorld.js';
 import { keepIfSame } from '../features/map/keepIfSame.js';
 import { nextLoaded } from '../features/map/viewportHysteresis.js';
 import { SeasonGate } from '../features/season/SeasonGate.js';
-import { NOTHING_REVEALED, NO_HEXES, NO_PLACES, TaleLayer, groundOnly, useDemoTrail, useTaleOn } from '../features/tale/index.js';
+import { NOTHING_REVEALED, NO_HEXES, NO_PLACES, TaleLayer, groundOnly, useDemoTrail, useTaleOn, useWalkedGround, withWalked } from '../features/tale/index.js';
 import './mapview.css';
 
 export interface MapViewProps {
   onLeave: () => void;
 }
+
+/** No points: the realm keeps its own fog of war. */
+const NO_POINTS: readonly never[] = [];
 
 export function MapView({ onLeave }: MapViewProps) {
   const [basemap, setBasemap] = useState<BasemapState>('loading');
@@ -163,7 +166,8 @@ export function MapView({ onLeave }: MapViewProps) {
 
   // What the map may draw: fog of war, minus wherever a Scrying is looking.
   const shownCells = useShownCells({ cells: territory.cells, owned: territory.owned, active: inspect.spell.active, xp: profile?.xp ?? 0, now: clock.now, repository });
-  const mapCells = useMemo(() => (taleOn ? groundOnly(shownCells) : shownCells), [taleOn, shownCells]);
+  const walked = useWalkedGround(taleOn ? trail.points : NO_POINTS, demoTrail); // issue #13: the map opens wherever you walk
+  const mapCells = useMemo(() => (taleOn ? groundOnly(withWalked(shownCells, walked)) : shownCells), [taleOn, shownCells, walked]);
 
   const pace = useMemo(() => {
     const pts = trail.points;

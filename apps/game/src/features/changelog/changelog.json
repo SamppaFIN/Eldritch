@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.16.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Season 4 is the game for everyone: a new browser, a desktop or a private window opens on the tale and the choice of adventurer, not on Season 3's \"It Has Risen\".",
+      "The map opens wherever you walk: the ground underfoot and its ring, kept on this phone, whether or not you started at home.",
+      "Tap any tile or chip — Mind, Shadow, Act, Steps, Horror, Followed, Snowstorm — or an attribute in your pack, and a short page says what it means, with links to the words it leads to.",
+      "The phone's back button closes the pack, the glossary, the menu and the Guide instead of getting stuck."
+    ]
+  },
+  {
     "version": "0.15.1",
     "date": "2026-12-05",
     "notes": [

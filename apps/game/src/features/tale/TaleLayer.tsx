@@ -19,6 +19,8 @@ import { WalkBar } from './WalkBar.js';
 import { CALLING, TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleWelcome } from './TaleWelcome.js';
+import { TermSheet } from './TaleTerms.js';
+import { useBackClose } from '../../lib/useBackClose.js';
 import { DEMO_NS, clearDemo, demoAsked, previewOn } from './taleStore.js';
 import { useDemoWalk, type DemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
@@ -62,6 +64,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   const { adventurer: a, tale, ending, sky } = api;
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
   const [packOpen, setPackOpen] = useState(false);
+  useBackClose(packOpen, () => setPackOpen(false)); // issue #15
   // The welcome is read once per adventurer (TaleWelcome).
   const [welcomed, setWelcomed] = useState(() => load<string>(`${ns}tale-welcomed`, ''));
   const welcomeKey = a ? `${a.cls}:${a.born ?? ''}` : '';
@@ -96,6 +99,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   return (
     <>
       <div className="ark-fog" aria-hidden="true" />
+      <TermSheet />
       <TaleHud adventurer={a} tale={tale} weather={weather} aurora={aurora} />
       <WalkBar
         adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
