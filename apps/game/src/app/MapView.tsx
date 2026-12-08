@@ -75,6 +75,7 @@ export function MapView({ onLeave }: MapViewProps) {
   const [nation] = useNation();
   const taleOn = useTaleOn(); // a cards season, or the `?s4` preview (BRDC-FAST-001, BRDC-RULESET-001)
   const [demoAt, setDemoAt] = useState<LatLng | null>(null); // the demo walker's dot
+  const [talePlaces, setTalePlaces] = useState<readonly string[]>(NO_HEXES); // places found on the walk (places.ts)
   const demoTrail = useDemoTrail(demoAt); // …and the line it leaves (play-test 2026-12-05, finding 2)
 
   // A lit screen + near-silent loop is the only way a backgrounded page keeps getting fixes.
@@ -233,7 +234,7 @@ export function MapView({ onLeave }: MapViewProps) {
         cells={mapCells}
         playerId={profile?.id ?? null}
         places={taleOn ? NO_PLACES : places} repository={repository}
-        questSites={taleOn ? NO_HEXES : quest.questSites}
+        questSites={taleOn ? talePlaces : quest.questSites}
         castle={taleOn ? null : castle} hearthRing={territory.hearthRing}
         now={minuteNow}
         awakening={awakening}
@@ -353,7 +354,7 @@ export function MapView({ onLeave }: MapViewProps) {
       {/* Spelled out, not imported: only a literal lets the build drop the panel (BRDC-SIM-002). */}
       {import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? <PlaybackDev playback={playback} walked={trail.points} /> : null}
       {taleOn ? null : <PouchGain collected={latestGain(latestGain(collected, discovery.revealGain), aside.landsGain)} settings={settings} />}
-      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} settings={settings} onSettings={onSettingsChange} repository={repository} onDemoPosition={setDemoAt} /> : null}
+      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} settings={settings} onSettings={onSettingsChange} repository={repository} onDemoPosition={setDemoAt} onPlaces={setTalePlaces} /> : null}
 
       <SettingsMenu
         settings={settings}

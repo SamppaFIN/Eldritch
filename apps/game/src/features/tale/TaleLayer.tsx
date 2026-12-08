@@ -6,7 +6,7 @@
  * The demo walk (`?s4=demo`, or the link on the opening card) swaps the trail for a
  * walker of its own and keeps its own save; the story underneath is the same code.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { HORROR_FLIP, INSANITY_END, auroraOn, classOf, load, saveNow, mythosFor, preludeOf, taleActNeed, taleShadowThreshold, winterWeather } from '@es3/core';
 import type { GameRepository, LatLng } from '@es3/core';
@@ -37,6 +37,8 @@ export interface TaleLayerProps {
   repository: GameRepository | null;
   /** Where the demo walker is, for the map's dot; null outside the demo. */
   onDemoPosition?: (p: LatLng | null) => void;
+  /** The hexes of the places found, for the map (`places.ts`). */
+  onPlaces?: (h3s: readonly string[]) => void;
 }
 
 const DAY_MS = 86_400_000;
@@ -54,13 +56,16 @@ interface StageProps {
   onDemo?: (() => void) | undefined;
   onAgain: () => void;
   onExit: () => void;
+  onPlaces?: ((h3s: readonly string[]) => void) | undefined;
 }
 
-function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit }: StageProps) {
+function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces }: StageProps) {
   const demo = walk !== null;
   const demoDone = walk?.done ?? false;
   const { sound, vibration, calmPace: calm } = settings;
   const api = useTale({ distanceM, at, point, sound, vibration, calm, ns, repository: demo ? null : repository });
+  const placeHexes = useMemo(() => api.places.map((p) => p.h3), [api.places]);
+  useEffect(() => onPlaces?.(placeHexes), [placeHexes, onPlaces]);
   const { adventurer: a, tale, ending, sky } = api;
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
   const [packOpen, setPackOpen] = useState(false);
@@ -108,7 +113,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
       />
 
       {packOpen ? (
-        <TalePack adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={() => setPackOpen(false)} />
+        <TalePack places={api.places} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={() => setPackOpen(false)} />
       ) : null}
 
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}
@@ -156,7 +161,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   );
 }
 
-export function TaleLayer({ distanceM, at, point, settings, onSettings, repository, onDemoPosition }: TaleLayerProps) {
+export function TaleLayer({ distanceM, at, point, settings, onSettings, repository, onDemoPosition, onPlaces }: TaleLayerProps) {
   // `?s4=demo` opens straight into a fresh demo.
   const [demo, setDemo] = useState(() => {
     const asked = demoAsked();
@@ -188,6 +193,7 @@ export function TaleLayer({ distanceM, at, point, settings, onSettings, reposito
         onSettings={onSettings}
         repository={repository}
         walk={demo ? walk : null}
+        onPlaces={onPlaces}
         onHold={setHeld}
         onDemo={demo ? undefined : startDemo}
         onAgain={startDemo}

@@ -25,9 +25,10 @@ export const DEFAULT_FOE: Foe = { might: 1, toughness: 2, tier: 2 };
 export const foeOf = (card: Pick<EncounterCard, 'foe'>): Foe => card.foe ?? DEFAULT_FOE;
 
 /** The card's own first line is how you attack; holding and fleeing are the same for every monster. */
-export function waysOf(card: Pick<EncounterCard, 'options'>): readonly Way[] {
+export function waysOf(card: Pick<EncounterCard, 'options' | 'foe'>): readonly Way[] {
   return [
-    { id: 'attack', attr: 'courage', label: card.options[0]?.label ?? 'Attack' },
+    // The Dream-Weaver is not physical: you fight it with your nerve (bosses.ts).
+    { id: 'attack', attr: card.foe?.special === 'dream' ? 'composure' : 'courage', label: card.options[0]?.label ?? 'Attack' },
     { id: 'defend', attr: 'composure', label: 'Hold your ground' },
     { id: 'flee', attr: 'attention', label: 'Flee' },
   ];
@@ -42,4 +43,7 @@ export const SPECIAL_TEXT: Readonly<Record<FoeSpecial, string>> = {
   mist: 'Technically fog. It cannot hurt you, and you cannot hurt it.',
   'reads-on': 'Lose to it and it hands you a Mythos card, laughing.',
   wakes: 'Every blow you land wakes something else: Shadow +1.',
+  shifts: 'Changes shape as you strike: only half your hits land, unless you carry something made for monsters.',
+  deep: 'The water drinks your Mind: −1 every round. It dies only by the rite — a Mythos card spent at the end.',
+  dream: 'Not a body: you fight it with Composure, and a spell gives a die more.',
 };

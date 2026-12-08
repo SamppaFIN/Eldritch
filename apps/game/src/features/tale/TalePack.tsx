@@ -8,10 +8,11 @@
  */
 import type { CSSProperties } from 'react';
 import {
-  ATTRIBUTES, ATTRIBUTE_NAME, HORROR_FLIP, INSANITY_END, KEEP_CARDS, MADNESS, WEATHER_NAME, auroraOn, cardEffect, classOf, maxMind, mythosCost,
+  ATTRIBUTES, ATTRIBUTE_NAME, HORROR_FLIP, PLACE_NAME, INSANITY_END, KEEP_CARDS, MADNESS, WEATHER_NAME, auroraOn, cardEffect, classOf, maxMind, mythosCost,
   winterWeather, xpForNext,
 } from '@es3/core';
-import type { Adventurer, Chronicle, KeepCard } from '@es3/core';
+import type { Adventurer, Chronicle, KeepCard, TalePlace } from '@es3/core';
+import { localDay } from './taleStore.js';
 import type { Settings } from '../hud/settings.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { Term } from './TaleTerms.js';
@@ -27,12 +28,14 @@ export interface TalePackProps {
   sky: Sky;
   at: number;
   chronicles: readonly Chronicle[];
+  /** Places found on the walk (`places.ts`). */
+  places?: readonly TalePlace[];
   settings: Settings;
   onSettings: (s: Settings) => void;
   onClose: () => void;
 }
 
-export function TalePack({ adventurer: a, sky, at, chronicles, settings, onSettings, onClose }: TalePackProps) {
+export function TalePack({ adventurer: a, sky, at, chronicles, places = [], settings, onSettings, onClose }: TalePackProps) {
   const cls = classOf(a.cls);
   const weather = sky.winter ? winterWeather(sky.seed, at) : null;
   const aurora = sky.winter ? auroraOn(sky.seed, at) : null;
@@ -80,6 +83,15 @@ export function TalePack({ adventurer: a, sky, at, chronicles, settings, onSetti
           {[sky.reckoning ? 'The Reckoning: it is awake' : '', weather && weather !== 'calm' ? (weather === 'storm' ? 'Snowstorm: every test needs one more success' : WEATHER_NAME[weather]) : '',
             aurora ? `${aurora.name}${aurora.spell ? `: spells ${aurora.spell > 0 ? '+1 die' : '−1 die'}` : ''}` : ''].filter(Boolean).join(' · ')}
         </p>
+      ) : null}
+
+      {places.length ? (
+        <>
+          <h3 className="pack-head">Places on your map</h3>
+          <ul className="pack-list">
+            {places.map((p) => <li key={p.h3}><strong>{PLACE_NAME[p.kind]}</strong> · found {p.day}{p.visited === localDay(at) ? ' · visited today' : ' · walk back to it'}</li>)}
+          </ul>
+        </>
       ) : null}
 
       {chronicles.length ? (

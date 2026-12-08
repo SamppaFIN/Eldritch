@@ -6,7 +6,7 @@
  * else keeps Season 3 exactly as it is.
  */
 import { load, remove, saveNow } from '@es3/core';
-import type { Adventurer, Chronicle, RouteMemory, TaleState } from '@es3/core';
+import type { Adventurer, Chronicle, RouteMemory, TaleState, TalePlace } from '@es3/core';
 
 const FLAG = 'preview-s4';
 const ADVENTURER = 'tale-adventurer';
@@ -49,6 +49,8 @@ export interface SavedTale {
   prevAt: number;
   /** Res-9 hexes walked this past week: a familiar road deals free Mythos cards (BRDC-FAST-001). */
   memory?: RouteMemory;
+  /** Places found on the walk; they stay on the map and deal their own cards (`places.ts`). */
+  places?: TalePlace[];
 }
 
 /**

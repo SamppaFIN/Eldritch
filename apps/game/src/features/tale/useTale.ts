@@ -19,7 +19,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { acceptRoll, choose, crossReference, dismiss, endTale, pressOn, rerollWithClue, rest, rulesetOf } from '@es3/core';
-import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, Season, TaleState } from '@es3/core';
+import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
 import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, type Sky, type Story } from './taleFlow.js';
 import { sendTale } from './seasonLink.js';
@@ -44,6 +44,8 @@ export interface UseTaleInput {
   repository?: GameRepository | null;
 }
 
+const NO_PLACES: readonly TalePlace[] = [];
+
 export interface TaleApi {
   adventurer: Adventurer | null;
   tale: TaleState | null;
@@ -56,6 +58,8 @@ export interface TaleApi {
   sky: Sky;
   chronicles: Story['chronicles'];
   heirloom: string | null;
+  /** Places found on the walk (`places.ts`), for the map and the pack. */
+  places: readonly TalePlace[];
   create: (name: string, cls: ClassId) => void;
   /** Skip the wait: the next card now (or the tale, if none is running). */
   next: () => void;
@@ -178,6 +182,7 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     sky,
     chronicles: story.chronicles,
     heirloom: story.heirloom,
+    places: story.saved.places ?? NO_PLACES,
     next: () => {
       unlockAudio();
       const { at: t, point: pt, sky: k } = here.current;

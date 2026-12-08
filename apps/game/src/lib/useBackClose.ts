@@ -2,35 +2,60 @@
  * The phone's back button closes what is open, instead of leaving the game or doing
  * nothing (issue #15: *"Takaisin-painike jumiutuu / ei toimi"*).
  *
- * While `open`, one history entry is ours. Back pops it and calls `onClose`; closing with
- * the on-screen button removes it again, so the history never fills up with dead entries.
- * Overlays stack: each owns its own entry, and back closes the newest.
+ * One history entry guards every open overlay together. Back pops it: the newest overlay
+ * closes, and if others are still open the guard goes back up. When the last overlay closes
+ * on screen, the guard is taken off — a tick later, so an overlay opening from another (the
+ * Guide from the menu) keeps it, and a back never walks out of the game by mistake.
  */
 import { useEffect, useRef } from 'react';
 
-let depth = 0;
+interface Entry {
+  close: () => void;
+}
+
+const stack: Entry[] = [];
+let guard = false;
+let skip = 0;
+let listening = false;
+
+function raise(): void {
+  if (guard) return;
+  window.history.pushState({ es3Overlay: true }, '');
+  guard = true;
+}
+
+function onPop(): void {
+  if (skip > 0) {
+    skip -= 1;
+    return;
+  }
+  guard = false;
+  stack.pop()?.close();
+  if (stack.length) raise();
+}
 
 export function useBackClose(open: boolean, onClose: () => void): void {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
     if (!open || typeof window === 'undefined') return;
-    depth += 1;
-    const mine = depth;
-    let popped = false;
-    window.history.pushState({ es3Overlay: mine }, '');
-    const onPop = () => {
-      // Only the newest overlay answers a back.
-      if (depth !== mine) return;
-      popped = true;
-      close.current();
-    };
-    window.addEventListener('popstate', onPop);
+    if (!listening) {
+      window.addEventListener('popstate', onPop);
+      listening = true;
+    }
+    const entry: Entry = { close: () => close.current() };
+    stack.push(entry);
+    raise();
     return () => {
-      window.removeEventListener('popstate', onPop);
-      depth -= 1;
-      // Closed on screen: take our entry back off, so back does not hit a dead one.
-      if (!popped && (window.history.state as { es3Overlay?: number } | null)?.es3Overlay === mine) window.history.back();
+      const i = stack.indexOf(entry);
+      if (i < 0) return; // closed by back: the guard is already gone
+      stack.splice(i, 1);
+      setTimeout(() => {
+        if (stack.length || !guard) return;
+        guard = false;
+        skip += 1;
+        window.history.back();
+      }, 0);
     };
   }, [open]);
 }

@@ -35,7 +35,8 @@ export const clueReward = (card: Pick<EncounterCard, 'kind'>, need: number): num
   card.kind === 'gate' ? 2 : card.kind === 'horror' ? 0 : need;
 
 /** The tale's verdict, for the first line of the epilogue (play-test finding 7). */
-export function verdictOf(t: Pick<TaleState, 'actsDone' | 'agendas'>): { won: boolean; line: string } {
+export function verdictOf(t: Pick<TaleState, 'actsDone' | 'agendas' | 'bossBeaten'>): { won: boolean; line: string } {
+  if (t.bossBeaten) return { won: true, line: `You beat ${t.bossBeaten}. Whatever the Shadow did, this tale is yours.` };
   const acts = `${t.actsDone} act${t.actsDone === 1 ? '' : 's'}`;
   if (t.agendas > t.actsDone) return { won: false, line: `The Shadow turned ${t.agendas}× to your ${acts}: it wins this tale.` };
   if (t.actsDone > 0) return { won: true, line: `${acts} to the Shadow’s ${t.agendas}: you held.` };

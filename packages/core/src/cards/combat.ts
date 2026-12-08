@@ -16,6 +16,7 @@ import { reward } from './adventurer.js';
 import { KEEP_CARDS } from './content/keep.js';
 import { actsCheck, hurt, optionDice, shadowCheck, spendExtras, taleCard, type Extras, type Step } from './tale.js';
 import { ROUNDS, SPOILS, foeOf, wayNeed, waysOf } from './ways.js';
+import { mythosCost } from './pace.js';
 import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './types.js';
 
 type Fight = NonNullable<PendingEncounter['fight']>;
@@ -48,6 +49,12 @@ function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight,
     s = { ...s, adventurer: got.adventurer };
     gained = got.gained;
   }
+  if (foe.tier === 3) {
+    const more = reward(s.adventurer, rng);
+    s = { tale: { ...s.tale, bossBeaten: card.title }, adventurer: more.adventurer };
+    gained ??= more.gained;
+    events.push('The tale is won.');
+  }
   s = actsCheck(s, rng, events);
   return done(s, card, index, roll, rng, true, f.round > 1 ? `${card.pass} It took ${f.round} rounds.` : card.pass, events, gained);
 }
@@ -64,6 +71,14 @@ function lost(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: () 
   return done(s, card, index, roll, rng, false, why, events);
 }
 
+/** The Lord of the Deep's rite: a held Mythos card, or one bought with steps. */
+function riteOf(s: Step, fast: boolean): Step | null {
+  const held = s.adventurer.mythos ?? 0;
+  if (held > 0) return { ...s, adventurer: { ...s.adventurer, mythos: held - 1 } };
+  if (s.adventurer.steps >= mythosCost(fast)) return { ...s, adventurer: { ...s.adventurer, steps: s.adventurer.steps - mythosCost(fast) } };
+  return null;
+}
+
 /** One round against a monster: way 0 attack, 1 hold your ground, 2 flee. */
 export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
   const p = t.current;
@@ -75,7 +90,8 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   let f: Fight = p.fight ?? { wounds: 0, toughness: foe.toughness, round: 1 };
   const spent = spendExtras({ tale: t, adventurer: a }, card, extras, rng, events);
   let s = spent.s;
-  const dice = optionDice(t, a, card, index) + spent.bonus + (way.id === 'attack' && f.braced ? 1 : 0);
+  const dream = foe.special === 'dream' && extras.spell && spent.bonus > 0 ? 1 : 0;
+  const dice = optionDice(t, a, card, index) + spent.bonus + dream + (way.id === 'attack' && f.braced ? 1 : 0);
   const roll = rollTest(dice, wayNeed(way.id, p.diff), 'normal', rng);
   let blocked = false;
 
@@ -89,7 +105,9 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     events.push(roll.pass ? 'You hold. Its blow glances off; your next attack has +1 die.' : 'Your guard breaks.');
     f = { ...f, braced: roll.pass };
   } else {
-    const hits = foe.special === 'mist' ? 0 : roll.successes;
+    const armed = s.adventurer.items.some((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === 'monster');
+    const hits = foe.special === 'mist' ? 0 : foe.special === 'shifts' && !armed ? Math.floor(roll.successes / 2) : roll.successes;
+    if (foe.special === 'shifts' && !armed && roll.successes) events.push('It changes shape under your blows: half of them miss.');
     if (foe.special === 'mist') events.push('Your blow passes straight through. It is fog.');
     else events.push(hits ? `${hits} hit${hits === 1 ? '' : 's'}.` : 'You miss.');
     f = { ...f, wounds: f.wounds + hits, braced: false };
@@ -101,6 +119,16 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
       s = { ...s, tale: { ...s.tale, shadow: s.tale.shadow + 1 } };
       events.push('The noise wakes something else: Shadow +1.');
     }
+    if (f.wounds >= f.toughness && foe.special === 'deep') {
+      const rite = riteOf(s, t.fast);
+      if (rite) {
+        s = rite;
+        events.push('The rite: a Mythos card burns on the ice.');
+      } else {
+        f = { ...f, wounds: f.toughness - 1 };
+        events.push('It will not die without the rite. You need a Mythos card.');
+      }
+    }
     if (f.wounds >= f.toughness) return won(s, card, index, roll, f, rng, events);
     if (foe.special === 'calls-help' && !f.called) {
       f = { ...f, toughness: f.toughness + 1, called: true };
@@ -108,6 +136,7 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     }
   }
   if (!blocked && foe.might) s = hurt(s, foe.might, rng, events, 'its blow');
+  if (foe.special === 'deep') s = hurt(s, 1, rng, events, 'the cold water');
   if (f.round >= ROUNDS) {
     if (foe.special === 'mist') return done(s, card, index, roll, rng, false, 'The fog lifts. It was fog all along.', events);
     events.push('It slips back into the dark.');

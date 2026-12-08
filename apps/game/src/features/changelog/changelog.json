@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.17.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Places stay on the map: a card may mark a shop that sells for steps, a Mythos point, a place that remembers, a window that opens, or something curious. Walk back another day and it deals its own card. Your pack lists them.",
+      "The last monsters: finish the third act and the Envoy of the Shadow King, the Master of the Dream-Weave or — by the water — the Lord of the Deep comes for you. Beat it and the tale is yours.",
+      "Fixes: the tiles' explanations open with a tap, and the back button never walks out of the game."
+    ]
+  },
+  {
     "version": "0.16.0",
     "date": "2026-12-09",
     "notes": [

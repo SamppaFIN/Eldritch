@@ -171,6 +171,22 @@ test('the pack: who you are, what you carry, and the calm pace (BRDC-ADVENTURER-
   await shot(page, 'tale-pack');
   await page.getByRole('button', { name: 'Back to the walk' }).click();
   await expect(pack).toHaveCount(0);
+
+  // The phone's back button closes the pack and stays in the game (issue #15).
+  await page.getByRole('button', { name: 'Pack', exact: true }).click();
+  await expect(pack).toBeVisible();
+  await page.goBack();
+  await expect(pack).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pack', exact: true })).toBeVisible();
+
+  // Tiles explain themselves (issue #14).
+  await page.getByRole('button', { name: /^Mind .*what is this\?/ }).click();
+  const term = page.getByRole('dialog', { name: 'Mind' });
+  await expect(term).toBeVisible();
+  await term.getByRole('button', { name: 'Horror' }).click();
+  await expect(page.getByRole('dialog', { name: 'Horror' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog', { name: 'Horror' })).toHaveCount(0);
 });
 
 test('a story told: into the Chronicles, one item handed on (SEASON4-RULES §4)', async ({ page }) => {

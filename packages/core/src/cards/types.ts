@@ -40,13 +40,13 @@ export interface EncounterCard {
   /** A real, sourced fact, shown on the result side (`docs/backlog/cards-lore.md`). */
   truth?: string;
   /** A find that mends instead of rewarding: Mind back, or one horror card returned (BRDC-ANCHOR-001). */
-  boon?: { mind?: number; horror?: number };
+  boon?: { mind?: number; horror?: number; mythos?: number; clue?: number; buy?: number };
   /** A monster's fighting numbers (`ways.ts`); a monster without them uses `DEFAULT_FOE`. */
   foe?: Foe;
 }
 
 /** What a monster does besides hitting (Infinite 2026-12-05, "PIENEMMÄT HIRVIÖT"). */
-export type FoeSpecial = 'calls-help' | 'eats-item' | 'mist' | 'reads-on' | 'wakes';
+export type FoeSpecial = 'calls-help' | 'eats-item' | 'mist' | 'reads-on' | 'wakes' | 'shifts' | 'deep' | 'dream';
 
 export interface Foe {
   /** Mind a blow of it costs. */
@@ -196,6 +196,8 @@ export interface TaleState {
   encounters: number;
   streak: number;
   follower: boolean;
+  /** The tale's last monster is beaten (`bosses.ts`): the tale is won outright. */
+  bossBeaten?: string;
   wounds: Partial<Record<Attribute, number>>;
   spellUsed: boolean;
   horrorThisTale: number;

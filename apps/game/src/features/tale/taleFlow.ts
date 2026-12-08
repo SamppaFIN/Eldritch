@@ -8,9 +8,9 @@
  */
 import {
   addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chronicleOf, createAdventurer, drawEncounter, encounterDue,
-  familiarDays, inscribe, remember, rest, routeKey, terrainAt, toneZone, winterWeather,
+  PLACE_NAME, discoverPlace, familiarDays, inscribe, placeNear, remember, rest, routeKey, terrainAt, toneZone, visitPlace, winterWeather,
 } from '@es3/core';
-import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Where } from '@es3/core';
+import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Step, Where } from '@es3/core';
 import { taleAnchorSites } from './anchorSites.js';
 import { clockDelta, localDay, walkedDelta, type SavedTale } from './taleStore.js';
 
@@ -53,6 +53,21 @@ export interface Fix {
 /** A winter snowstorm, from the season's seed and the day. */
 const weather = (sky: Sky, at: number): Pick<Where, 'storm'> => (sky.winter && winterWeather(sky.seed, at) === 'storm' ? { storm: true } : {});
 
+/**
+ * After a draw (design plan "PAIKKATYYPIT"): a place that dealt its card is marked visited
+ * for today; otherwise the card may mark a new place here, said on the card.
+ */
+function placesAfter(step: Step, saved: SavedTale, cell: string, day: string, dealt: { h3: string } | undefined): Pick<SavedTale, 'tale' | 'places'> {
+  const places = saved.places ?? [];
+  if (dealt) return { tale: step.tale, places: visitPlace(places, dealt.h3, day) };
+  const d = discoverPlace(places, cell, day, Math.random);
+  const cur = step.tale.current;
+  if (!d.found || !cur) return { tale: step.tale, places };
+  const events = [...cur.events, `Marked on your map: ${PLACE_NAME[d.found.kind]}. Come back another day.`];
+  const current = { ...cur, events, ...(cur.phase === 'choose' ? { arrived: events.length } : {}) };
+  return { tale: { ...step.tale, current }, places: d.places };
+}
+
 /** A tale opens: the night's rest first, if a new day has come since the last one. */
 function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story {
   const a0 = cur.adventurer;
@@ -85,15 +100,16 @@ export function advance(cur: Story, { distanceM, at, point, calm, sky }: Fix): S
   if (s.tale.current || !point || !cell) return moved;
   // A fixed place within reach deals its own card, early; otherwise the deck, at its pace.
   const site = anchorWithin(next, day, point, taleAnchorSites());
+  const place = placeNear(s.places ?? [], cell, day);
   const where: Where | null =
     site && anchorDue(s.tale, clockMs, walkedM) ? { anchor: { site, day } }
-    : encounterDue(s.tale, clockMs, walkedM, calm) ? { terrain: terrainAt(cell).kind }
+    : encounterDue(s.tale, clockMs, walkedM, calm) ? { terrain: terrainAt(cell).kind, ...(place ? { place: place.kind } : {}) }
     : null;
   if (!where) return moved;
   const step = drawEncounter(s.tale, next, routeKey(day, cell), clockMs, walkedM, sky.doom, Math.random, {
     ...where, ...weather(sky, at), familiar: familiarDays(memory, day, cell),
   });
-  return { ...moved, adventurer: step.adventurer, saved: { ...saved, tale: step.tale } };
+  return { ...moved, adventurer: step.adventurer, saved: { ...saved, ...placesAfter(step, saved, cell, day, where.place ? place : undefined) } };
 }
 
 /**
@@ -109,10 +125,11 @@ export function drawNow(cur: Story, point: LatLng | null, at: number, sky: Sky):
   const day = localDay(at);
   const cell = point ? cellAt(point) : null;
   const site = point ? anchorWithin(a, day, point, taleAnchorSites()) : null;
-  const where: Where = site ? { anchor: { site, day } } : cell ? { terrain: terrainAt(cell).kind } : {};
+  const place = cell && !site ? placeNear(s.places ?? [], cell, day) : undefined;
+  const where: Where = site ? { anchor: { site, day } } : cell ? { terrain: terrainAt(cell).kind, ...(place ? { place: place.kind } : {}) } : {};
   const familiar = cell ? familiarDays(s.memory ?? {}, day, cell) : 0;
   const step = drawEncounter(tale, a, cell ? routeKey(day, cell) : `${day}:here`, s.clockMs, s.walkedM, sky.doom, Math.random, { ...where, ...weather(sky, at), familiar });
-  return { ...cur, adventurer: step.adventurer, saved: { ...s, tale: step.tale } };
+  return { ...cur, adventurer: step.adventurer, saved: { ...s, ...(cell ? placesAfter(step, s, cell, day, place) : { tale: step.tale }) } };
 }
 
 /** Choosing a calling is the start of the story: the first tale opens with it, the heirloom in the bag. */
@@ -127,7 +144,7 @@ export function create(cur: Story, name: string, cls: ClassId, at: number, point
  * — distance and clock — carries on.
  */
 export const freshStory = (cur: Story): Story => ({
-  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, memory: {} },
+  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, memory: {}, places: [] },
 });
 
 /** The story is told: one line in the Chronicles, and the item handed on (or none). */

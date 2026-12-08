@@ -18,6 +18,8 @@ import { gainedWithEffect } from './hints.js';
 import { mythosChance } from './route.js';
 import { seeded, weighted } from './rng.js';
 import { fight } from './combat.js';
+import { BOSSES, bossFor } from './bosses.js';
+import { PLACE_CARDS, applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf, waysOf } from './ways.js';
 import type { TerrainKind } from '../types/domain.js';
 import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState, ToneZone } from './types.js';
@@ -39,7 +41,7 @@ export const GENTLE_CARDS = 2;
 export const actNeed = (actsDone: number): number => ACT_NEEDS[Math.min(actsDone, ACT_NEEDS.length - 1)]!;
 export const shadowThreshold = (agendas: number): number => SHADOW_FIRST + agendas;
 export const taleCard = (id: string): EncounterCard | undefined =>
-  ENCOUNTERS.find((c) => c.id === id) ?? (id.startsWith('anchor-') ? anchorCard(id.slice(7)) : undefined);
+  ENCOUNTERS.find((c) => c.id === id) ?? BOSSES.find((c) => c.id === id) ?? PLACE_CARDS.find((c) => c.id === id) ?? (id.startsWith('anchor-') ? anchorCard(id.slice(7)) : undefined);
 /** A kept card's name for the news line. */
 export const gainedName = gainedWithEffect;
 
@@ -147,6 +149,8 @@ export interface Where {
   storm?: boolean;
   /** Earlier days this week the route came this way (BRDC-FAST-001). */
   familiar?: number;
+  /** A place you found before, within reach (`places.ts`): it deals its own card. */
+  place?: TalePlaceKind;
 }
 
 function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefined): EncounterCard {
@@ -160,23 +164,14 @@ function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefine
   return pool[Number(weighted(weights, r()))]!;
 }
 
-/** A shrine mends: horror cards return first, whatever is left over comes back as Mind. */
-function mend(a: Adventurer, boon: NonNullable<EncounterCard['boon']>, events: string[]): Adventurer {
-  const back = Math.min(a.horror, boon.horror ?? 0);
-  const mended = healMind({ ...a, horror: a.horror - back }, (boon.mind ?? 0) + (boon.horror ?? 0) - back);
-  const mind = mended.mind - a.mind;
-  if (back) events.push(`${back} horror card${back === 1 ? '' : 's'} returned.`);
-  events.push(mind ? `Mind +${mind}.` : back ? 'Your Mind was already whole.' : 'Your Mind was already whole. Rest anyway.');
-  return mended;
-}
 
 export function drawEncounter(
   t: TaleState, a0: Adventurer, key: string, now: number, distanceM: number, doom: number, rng: () => number, where: Where = {},
 ): Step {
   const r = seeded(`${t.seed}:${key}:${t.encounters}`);
   const { anchor, terrain } = where;
-  const fixed = anchor ? anchorCard(anchor.site) : undefined;
-  const card = fixed ?? fromDeck(t, r, terrain);
+  const fixed = anchor ? anchorCard(anchor.site) : where.place ? placeCard(where.place) : undefined;
+  const card = fixed ?? bossFor(t, terrain) ?? fromDeck(t, r, terrain);
   let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
   const ramp = (hardShare(doom) - hardShare(0)) / (1 - hardShare(0));
   const ramped = card.diff === 1 && card.kind !== 'find' && r() < ramp ? 2 : card.diff;
@@ -206,8 +201,10 @@ export function drawEncounter(
   }
   s = shadowCheck(s, rng, events);
   if (card.kind === 'find' && card.boon) {
-    const mended = mend(s.adventurer, card.boon, events);
-    return { adventurer: mended, tale: { ...s.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, events } } };
+    const b = applyBoon(s, card.boon, events);
+    const paid = b.bought === true ? reward(b.adventurer, rng) : null;
+    const pass = b.bought !== false;
+    return { adventurer: paid?.adventurer ?? b.adventurer, tale: { ...b.tale, current: { cardId: card.id, phase: 'result', diff, pass, message: pass ? card.pass : card.fail, events, ...(paid ? { gained: paid.gained } : {}) } } };
   }
   if (card.kind === 'find') {
     const got = reward(s.adventurer, rng);

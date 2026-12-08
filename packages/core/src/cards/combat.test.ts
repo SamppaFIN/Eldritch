@@ -3,6 +3,7 @@ import { createAdventurer, maxMind } from './adventurer.js';
 import { foeLine } from './combat.js';
 import { beginTale, choose, drawEncounter, taleCard } from './tale.js';
 import { DEFAULT_FOE, ROUNDS, foeOf, waysOf } from './ways.js';
+import { bossFor } from './bosses.js';
 import type { Adventurer, TaleState } from './types.js';
 
 const fixed = (...xs: number[]) => {
@@ -80,5 +81,35 @@ describe('monster fights (design plan 2026-12-05: "HIRVIÖTAISTELU")', () => {
       const card = taleCard(s.tale.current!.cardId)!;
       if (card.kind === 'monster') expect(foeOf(card).tier).toBe(1);
     }
+  });
+});
+
+describe('the last monsters (design plan: "LOPPUHIRVIÖT")', () => {
+  it('come once the third act is done, by the water the Lord of the Deep', () => {
+    const t = { ...fightAt('x'), current: null };
+    expect(bossFor({ ...t, actsDone: 2 }, undefined)).toBeUndefined();
+    expect(bossFor({ ...t, actsDone: 3 }, 'lake')!.id).toBe('boss-deep');
+    expect(['boss-envoy', 'boss-dream']).toContain(bossFor({ ...t, actsDone: 3 }, 'forest')!.id);
+    expect(bossFor({ ...t, actsDone: 3, seen: ['boss-deep'] }, 'lake')).toBeUndefined();
+  });
+
+  it('the Dream-Weaver is fought with Composure', () => {
+    expect(waysOf(taleCard('boss-dream')!)[0]!.attr).toBe('composure');
+  });
+
+  it('the Envoy shifts: half the hits land unless you are armed for monsters', () => {
+    const bare = choose(fightAt('boss-envoy'), hero({ attrs: { courage: 3, attention: 2, composure: 2 } }), 0, {}, fixed(SIX));
+    expect(bare.tale.current!.fight!.wounds).toBe(2); // 4 sixes → 2 land
+  });
+
+  it('the Lord of the Deep dies only by the rite, and beating a last monster wins the tale', () => {
+    const strong = hero({ attrs: { courage: 5, attention: 2, composure: 2 }, mind: 9 });
+    const noRite = choose(fightAt('boss-deep'), { ...strong, steps: 0 }, 0, {}, fixed(SIX));
+    expect(noRite.tale.current!.phase).toBe('choose');
+    expect(noRite.tale.current!.fight!.wounds).toBe(4);
+    const rite = choose(fightAt('boss-deep'), { ...strong, mythos: 1 }, 0, {}, fixed(SIX));
+    expect(rite.tale.current!.pass).toBe(true);
+    expect(rite.tale.bossBeaten).toBe('The Lord of the Deep');
+    expect(rite.adventurer.mythos).toBe(0);
   });
 });
