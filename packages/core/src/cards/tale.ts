@@ -7,12 +7,16 @@
  */
 import { rollTest, type Roll } from '../rules/investigator.js';
 import { SEAL_DAMAGE, STRIKE_PER_SUCCESS } from '../rules/reckoning.js';
-import { baseDice, healMind, loseMind, maxMind, reward } from './adventurer.js';
-import { classOf, hasAbility, hasWeakness, type ClassId } from './classes.js';
+import { baseDice, healMind, loseMind, maxMind } from './adventurer.js';
+import { grant } from './offer.js';
+import { XP_ACT, XP_TEST, earn } from './growth.js';
+import { hasRelic } from './relics.js';
+import { talentClues, talentDice } from './talents.js';
+import { classOf, hasAbility, hasWeakness } from './classes.js';
 import { anchorCard } from './content/anchors.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { CARD_TERRAIN, TERRAIN_WEIGHT } from './content/terrain.js';
-import { KEEP_CARDS, PRELUDES, RECKONING_PRELUDE } from './content/keep.js';
+import { KEEP_CARDS } from './content/keep.js';
 import { OUTWALK_M, OUTWALK_M_SURVEYOR, hardShare, mythosCost, stepsFor } from './pace.js';
 import { gainedWithEffect } from './hints.js';
 import { mythosChance } from './route.js';
@@ -24,7 +28,7 @@ import { BOSSES, bossFor } from './bosses.js';
 import { PLACE_CARDS, applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf, waysOf } from './ways.js';
 import type { TerrainKind } from '../types/domain.js';
-import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState, ToneZone } from './types.js';
+import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState } from './types.js';
 import { ATTRIBUTE_NAME } from './types.js';
 
 export const MIX: Readonly<Record<TaleEncounterKind, number>> = { scene: 55, monster: 18, horror: 12, find: 10, gate: 5 };
@@ -49,44 +53,18 @@ export const taleCard = (id: string): EncounterCard | undefined =>
 export const gainedName = gainedWithEffect;
 
 /** This tale's act need: the Surveyor measures the first act twice. */
-export const taleActNeed = (t: Pick<TaleState, 'actsDone' | 'cls'>): number =>
-  actNeed(t.actsDone) + (t.actsDone === 0 && hasWeakness(t.cls, 'measured') ? 1 : 0);
+export const taleActNeed = (t: Pick<TaleState, 'actsDone' | 'cls' | 'relics'>): number =>
+  actNeed(t.actsDone) + (t.actsDone === 0 && hasWeakness(t.cls, 'measured') ? 1 : 0) - (t.actsDone === 0 && hasRelic(t, 'second-ticket') ? 1 : 0);
 /** This tale's Shadow threshold: Management turns the page sooner for the Smuggler. */
-export const taleShadowThreshold = (t: Pick<TaleState, 'agendas' | 'cls'>): number =>
-  shadowThreshold(t.agendas) - (hasWeakness(t.cls, 'wanted') ? 1 : 0);
+export const taleShadowThreshold = (t: Pick<TaleState, 'agendas' | 'cls' | 'relics'>): number =>
+  shadowThreshold(t.agendas) - (hasWeakness(t.cls, 'wanted') ? 1 : 0) + (hasRelic(t, 'unwound-clock') ? 1 : 0);
 
 export interface Step {
   tale: TaleState;
   adventurer: Adventurer;
 }
 
-export interface BeginInput {
-  cls: ClassId;
-  seed: string;
-  day: string;
-  zone: ToneZone;
-  fast: boolean;
-  now: number;
-  distanceM: number;
-  /** Dice the aurora gives spells today (winter only). */
-  aurora?: number;
-  /** The season is in its Reckoning. */
-  reckoning?: boolean;
-}
-
-export function beginTale(i: BeginInput): TaleState {
-  const preludes = PRELUDES.filter((p) => p.zone === i.zone);
-  const pool = preludes.length ? preludes : PRELUDES;
-  const prelude = i.reckoning ? RECKONING_PRELUDE : pool[Math.floor(seeded(`${i.seed}:${i.day}:${i.now}:prelude`)() * pool.length)]!;
-  return {
-    ...(i.aurora ? { aurora: i.aurora } : {}), ...(i.reckoning ? { reckoning: true } : {}),
-    id: `${i.day}:${i.now}`, cls: i.cls, abilityUsed: false, wardUsed: false, seed: i.seed, zone: i.zone, fast: i.fast,
-    startedAt: i.now, startDistanceM: i.distanceM, prelude: prelude.id,
-    shadow: hasWeakness(i.cls, 'overdue') ? 1 : 0, agendas: 0, clues: 0, actsDone: 0, encounters: 0, streak: 0,
-    follower: false, wounds: {}, spellUsed: false, horrorThisTale: 0,
-    lastAt: i.now, lastDistanceM: i.distanceM, seen: [], current: null,
-  };
-}
+export { beginTale, type BeginInput } from './begin.js';
 
 /** Lose mind inside a tale: the walk's horror cap, and the news for the card. */
 export function hurt(s: Step, n: number, rng: () => number, events: string[], why: string): Step {
@@ -127,7 +105,9 @@ export function actsCheck(s: Step, rng: () => number, events: string[]): Step {
   let { tale, adventurer } = s;
   while (tale.clues >= taleActNeed(tale)) {
     tale = { ...tale, clues: tale.clues - taleActNeed(tale), actsDone: tale.actsDone + 1 };
-    const r = reward({ ...adventurer, xp: adventurer.xp + 1, acts: (adventurer.acts ?? 0) + 1 }, rng);
+    const paid = earn({ tale, adventurer: { ...adventurer, acts: (adventurer.acts ?? 0) + 1 } }, XP_ACT);
+    const r = grant(paid.tale, paid.adventurer, rng);
+    tale = r.tale;
     adventurer = healMind(r.adventurer, 1);
     events.push(`Act ${tale.actsDone} complete: ${gainedName(r.gained)}.`);
     if (adventurer.mind > r.adventurer.mind) events.push('Mind +1 (the act).');
@@ -177,6 +157,10 @@ export function drawEncounter(
   t: TaleState, a0: Adventurer, key: string, now: number, distanceM: number, doom: number, rng: () => number, where: Where = {},
 ): Step {
   // The calling and the tale number in the seed: the demo deals each investigator their own evening (finding 2).
+  if (t.offer) {
+    const { offer: _done, ...rest } = t;
+    t = rest;
+  }
   const r = seeded(`${t.seed}:${t.cls}:${a0.tales}:${key}:${t.encounters}`);
   const { anchor, terrain } = where;
   const fixed = anchor ? anchorCard(anchor.site) : where.place ? placeCard(where.place) : undefined;
@@ -215,13 +199,13 @@ export function drawEncounter(
   s = shadowCheck(s, rng, events);
   if (card.kind === 'find' && card.boon) {
     const b = applyBoon(s, card.boon, events);
-    const paid = b.bought === true ? reward(b.adventurer, rng) : null;
+    const paid = b.bought === true ? grant(b.tale, b.adventurer, rng) : null;
     const pass = b.bought !== false;
-    return { adventurer: paid?.adventurer ?? b.adventurer, tale: { ...b.tale, current: { cardId: card.id, phase: 'result', diff, pass, message: pass ? card.pass : card.fail, events, ...(paid ? { gained: paid.gained } : {}) } } };
+    return { adventurer: paid?.adventurer ?? b.adventurer, tale: { ...(paid?.tale ?? b.tale), current: { cardId: card.id, phase: 'result', diff, pass, message: pass ? card.pass : card.fail, events, ...(paid ? { gained: paid.gained } : {}) } } };
   }
   if (card.kind === 'find') {
-    const got = card.gives ? promised(s.adventurer, card.gives, events) : reward(s.adventurer, rng);
-    s = { adventurer: got.adventurer, tale: s.tale };
+    const got = card.gives ? { ...promised(s.adventurer, card.gives, events), tale: s.tale } : grant(s.tale, s.adventurer, rng);
+    s = { adventurer: got.adventurer, tale: got.tale };
     return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, gained: got.gained, events } } };
   }
   return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'choose', diff, events, arrived: events.length } } };
@@ -254,7 +238,7 @@ export function optionDice(t: TaleState, a: Adventurer, card: EncounterCard, ind
   const attr = (card.kind === 'monster' ? waysOf(card)[index] : card.options[index])!.attr;
   const crowbar = card.kind === 'monster' && hasAbility(t.cls, 'crowbar') ? 1 : 0;
   const against = a.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind).length;
-  return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against);
+  return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against + talentDice(a, card.kind, attr));
 }
 
 export function choose(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
@@ -314,8 +298,8 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
   let s = s0;
   let gained: string | undefined;
   if (roll.pass) {
-    const clues = pressed ? 1 : card.kind === 'gate' ? 2 : card.kind === 'horror' ? 0 : roll.need;
-    s = { ...s, tale: { ...s.tale, clues: s.tale.clues + clues, gathered: (s.tale.gathered ?? 0) + clues, streak: 0 } };
+    const clues = pressed ? 1 : (card.kind === 'gate' ? 2 : card.kind === 'horror' ? 0 : roll.need) + talentClues(s.adventurer, card.kind);
+    s = earn({ ...s, tale: { ...s.tale, clues: s.tale.clues + clues, gathered: (s.tale.gathered ?? 0) + clues, streak: 0 } }, XP_TEST);
     if (clues) events.push(`+${clues} clue${clues > 1 ? 's' : ''}`);
     if (s.tale.reckoning && card.kind === 'monster' && !pressed) {
       const dmg = roll.successes * STRIKE_PER_SUCCESS;
@@ -323,8 +307,8 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
       events.push(`It was one of the Ancient One’s: ${dmg} damage to it.`);
     }
     if (card.kind === 'gate' || (pressed && rng() < PRESS_FIND)) {
-      const got = reward(s.adventurer, rng);
-      s = { ...s, adventurer: got.adventurer };
+      const got = grant(s.tale, s.adventurer, rng);
+      s = { tale: got.tale, adventurer: got.adventurer };
       gained = got.gained;
     }
     if (attr === 'courage' && s.tale.follower && card.kind !== 'monster') {
@@ -377,7 +361,10 @@ export function pressOn(t: TaleState, a: Adventurer, rng: () => number): Step {
 }
 
 /** Back to walking. */
-export const dismiss = (t: TaleState): TaleState => ({ ...t, current: null });
+export const dismiss = (t: TaleState): TaleState => {
+  const { offer: _done, ...rest } = t;
+  return { ...rest, current: null };
+};
 
 export function addSteps(a: Adventurer, metres: number): Adventurer {
   return metres > 0 ? { ...a, steps: a.steps + stepsFor(metres) } : a;

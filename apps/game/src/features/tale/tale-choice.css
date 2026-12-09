@@ -1,0 +1,74 @@
+/* The reward is one of three (BRDC-GROW-001): three small cards, the kept one lit. */
+.tale-choice { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); }
+.tale-choice__head { margin: 0; font-family: var(--font-gothic); font-size: calc(var(--text-body) * 1.1); color: var(--ark-ochre); }
+.tale-choice__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+.tale-choice__card {
+  --kind: var(--ark-brass);
+  min-height: calc(var(--touch-min) * 2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px dashed color-mix(in oklch, var(--kind) 70%, transparent);
+  border-top: 3px solid var(--kind);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--ark-night) 40%, transparent);
+  color: var(--ark-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.tale-choice__card[data-kind='skill'] { --kind: var(--ark-clue); }
+.tale-choice__card[data-kind='spell'] { --kind: var(--s4-spell); }
+.tale-choice__card[data-kind='mind'] { --kind: var(--ark-bone); }
+.tale-choice__card[aria-pressed='true'] { border-style: solid; background: color-mix(in oklch, var(--kind) 16%, var(--ark-paper)); cursor: default; }
+.tale-choice__card strong { font-family: var(--font-serif); font-size: var(--text-body); color: var(--ark-bone); }
+.tale-choice__kind { font-size: var(--text-sm); letter-spacing: 0.04em; color: var(--kind); }
+.tale-choice__what { color: var(--ark-ink-dim); line-height: 1.25; }
+
+/* The level chosen at night (BRDC-GROW-002). */
+.tale-level { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--ark-ochre); border-radius: var(--radius-sm); background: color-mix(in oklch, var(--ark-ochre) 10%, transparent); }
+.tale-level__head { margin: 0; font-family: var(--font-gothic); font-size: calc(var(--text-body) * 1.15); color: var(--ark-ochre); }
+.tale-level__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); }
+.tale-level__pick {
+  --kind: var(--ark-brass);
+  min-height: var(--touch-min);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid color-mix(in oklch, var(--kind) 60%, transparent);
+  border-left: 3px solid var(--kind);
+  border-radius: var(--radius-sm);
+  background: var(--ark-paper);
+  color: var(--ark-ink-dim);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.tale-level__pick strong { font-family: var(--font-serif); font-size: var(--text-body); color: var(--ark-bone); }
+.tale-level__pick[data-attr='courage'] { --kind: var(--ark-blood); }
+.tale-level__pick[data-attr='attention'] { --kind: var(--ark-clue); }
+.tale-level__pick[data-attr='composure'] { --kind: var(--s4-spell); }
+.tale-level__pick[data-attr='mind'] { --kind: var(--ark-bone); }
+.tale-level__pick[data-attr='talent'] { --kind: var(--ark-ochre); grid-column: 1 / -1; }
+
+/* Since the last walk (BRDC-ONBOARD-008) and first-time notes. */
+.tale-since { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) var(--space-3); border-left: 3px solid var(--ark-ochre); background: color-mix(in oklch, var(--ark-night) 40%, transparent); }
+.tale-since__streak { margin: 0; font-family: var(--font-serif); font-weight: 700; color: var(--ark-ochre); }
+.tale-since__streak span { letter-spacing: 0.15em; }
+.tale-since__line { margin: 0; font-size: var(--text-sm); color: var(--ark-ink); }
+.tale-new { margin: 0; padding: var(--space-1) var(--space-2); border: 1px dashed var(--ark-clue); border-radius: var(--radius-sm); font-size: var(--text-sm); color: var(--ark-ink); }
+.tale-new strong { color: var(--ark-clue); }
+
+/* The campaign's chapter (BRDC-STORY-001). */
+.tale-chapter { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--space-2); border-bottom: 1px solid color-mix(in oklch, var(--ark-brass) 35%, transparent); }
+.tale-chapter__n { margin: 0; font-size: var(--text-sm); letter-spacing: 0.06em; color: var(--ark-ochre); }
+.tale-chapter__title { margin: 0; font-family: var(--font-gothic); font-weight: 400; font-size: calc(var(--text-body) * 1.35); color: var(--ark-bone); }

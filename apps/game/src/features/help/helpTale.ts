@@ -8,12 +8,12 @@
  */
 import {
   ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, ITEM_CAP, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_FIRST,
-  SKILL_CAP, SPELL_CAP, mythosCost,
+  SKILL_CAP, SPELL_CAP, STREAK_WEEK, XP_ACT, XP_BOSS, XP_FIRST, XP_NIGHT, XP_STEP, XP_TEST, mythosCost,
 } from '@es3/core';
 import type { HelpEntry } from './help.js';
 
-export type TaleTopic = 'tale-how' | 'tale-dice' | 'tale-race' | 'tale-mind' | 'tale-pack' | 'tale-fight' | 'tale-places' | 'tale-who';
-export const TALE_TOPICS: readonly TaleTopic[] = ['tale-how', 'tale-dice', 'tale-fight', 'tale-race', 'tale-mind', 'tale-pack', 'tale-places', 'tale-who'];
+export type TaleTopic = 'tale-how' | 'tale-dice' | 'tale-race' | 'tale-mind' | 'tale-pack' | 'tale-fight' | 'tale-places' | 'tale-who' | 'tale-grow';
+export const TALE_TOPICS: readonly TaleTopic[] = ['tale-how', 'tale-dice', 'tale-fight', 'tale-race', 'tale-mind', 'tale-pack', 'tale-grow', 'tale-places', 'tale-who'];
 
 const acts = ACT_NEEDS.join(', then ');
 
@@ -90,12 +90,23 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
   'tale-pack': {
     title: 'Your Pack',
     body: [
-      'Open Pack on the walk bar to see your adventurer: attributes, Mind, what you carry, and your calling\'s gift and weakness.',
+      'The walk bar has three buttons: Character (attributes, Mind, level and talents), Pack (what you carry) and Places.',
       `You carry up to ${ITEM_CAP} items, ${SKILL_CAP} skills and ${SPELL_CAP} spells. Acts and gates give new ones; the line under each says what it does in a test.`,
       `Mythos cards are bought with steps — ${mythosCost(true).toLocaleString('en-GB')} for one — or come free on a road you walk often.`,
       'Some cards mark a place on your map: a shop that sells for steps, a Mythos point, a place that remembers, a window that opens, something curious. Walk back to it another day and it deals its own card. The pack lists them.',
       'Sound, vibration and the calm pace switch on and off in the pack too.',
     ],
-    see: ['tale-dice', 'tale-how'],
+    see: ['tale-dice', 'tale-grow'],
+  },
+  'tale-grow': {
+    title: 'Growing Day by Day',
+    body: [
+      'A reward is a choice: after an act, a beaten monster or a find you see three cards. The lit one is already in your pack; tap another to swap. The choice stays open until you walk on.',
+      `Experience: a passed test ${XP_TEST}, an act ${XP_ACT}, the tale\'s last monster ${XP_BOSS}; every walk at least ${XP_NIGHT}, won or lost. The first level takes ${XP_FIRST}, each after it ${XP_STEP} more.`,
+      'Levels are chosen, not given: in Character, or on the night\'s last card, raise an attribute, take a steadier mind, or learn your calling\'s next talent (levels 2, 4 and 6).',
+      `The first walk of a day starts with a clue. Walking days in a row make a streak — one day off is forgiven — and day ${STREAK_WEEK} brings a relic. Relics change a rule and take no pack slot; the tale\'s last monster gives one too.`,
+      'The season is a campaign in seven chapters, one a tale. Each prelude opens the next chapter, and how last night went colours how it begins.',
+    ],
+    see: ['tale-pack', 'tale-how'],
   },
 };

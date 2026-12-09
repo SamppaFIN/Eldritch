@@ -133,10 +133,12 @@ describe('clues for the town (BRDC-MYSTERY-001)', () => {
 });
 
 describe('the ending', () => {
-  it('says what experience bought', () => {
-    const e = endTale(tale(), hero({ xp: 9, attrs: { courage: 3, attention: 1, composure: 2 } }), fixed(0.5));
-    expect(e.adventurer.levels).toBe(1);
-    expect(e.events).toContain('Experience spent: Attention 1 → 2.');
+  it('tells the night and leaves the level to be chosen (BRDC-GROW-002)', () => {
+    const e = endTale(tale(), hero({ xp: 11, attrs: { courage: 3, attention: 1, composure: 2 } }), fixed(0.5));
+    expect(e.events[0]).toMatch(/^Tonight: \+2 XP · 0 acts/);
+    expect(e.xp).toBe(2);
+    expect(e.adventurer.levels).toBe(0);
+    expect(e.levelReady).toBe(true);
   });
   it('a story that reaches insanity 5 goes to the Chronicles', () => {
     const e = endTale(tale(), hero({ ended: true, insanity: 5 }), fixed(0.5));

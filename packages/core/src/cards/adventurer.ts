@@ -4,6 +4,7 @@
  *
  * Pure. Randomness comes in as `rng`.
  */
+import { talentMind } from './talents.js';
 import { KEEP_CARDS, MADNESS } from './content/keep.js';
 import { CLASSES, classOf, hasWeakness, type ClassId } from './classes.js';
 import { ATTRIBUTES, type Adventurer, type Attribute, type KeepCard } from './types.js';
@@ -19,8 +20,9 @@ export const INSANITY_END = 5;
 export const ITEM_CAP = 2;
 export const SKILL_CAP = 4;
 export const SPELL_CAP = 2;
-export const XP_FIRST = 10;
-export const XP_STEP = 6;
+/** Every card pays now (BRDC-GROW-002): about a level a walk at first, slower after. */
+export const XP_FIRST = 12;
+export const XP_STEP = 8;
 
 /** Why a build is not allowed, or null. */
 export function buildProblem(attrs: Record<Attribute, number>): string | null {
@@ -32,8 +34,8 @@ export function buildProblem(attrs: Record<Attribute, number>): string | null {
   return null;
 }
 
-export const maxMind = (a: Pick<Adventurer, 'attrs' | 'cls'>): number =>
-  MIND_BASE + a.attrs.composure - (hasWeakness(a.cls, 'night-shift') ? 1 : 0);
+export const maxMind = (a: Pick<Adventurer, 'attrs' | 'cls' | 'mindUp' | 'talents'>): number =>
+  MIND_BASE + a.attrs.composure + (a.mindUp ?? 0) + talentMind(a) - (hasWeakness(a.cls, 'night-shift') ? 1 : 0);
 
 /** A new adventurer; `heirloom` is the item the last one passed down (SEASON4-RULES §4). */
 export function createAdventurer(name: string, cls: ClassId, day: string, heirloom?: string): Adventurer {
@@ -127,18 +129,20 @@ export interface Reward {
   adventurer: Adventurer;
   /** A kept card's id, or 'mind' for a point of mind back. */
   gained: string;
+  /** A spell that came with the card (the old book). */
+  extra?: string;
 }
 
 /** A find, a finished act, a won tale: 40 % skill, 30 % item, 15 % spell, 15 % mind. */
 // A calling's starting card, and what a landmark promises, are never a random find.
-const STARTS: ReadonlySet<string> = new Set([...CLASSES.map((c) => c.start), 'grug-trinket', 'counting-staff', 'wisdom-stone']);
+export const REWARD_EXCLUDED: ReadonlySet<string> = new Set([...CLASSES.map((c) => c.start), 'grug-trinket', 'counting-staff', 'wisdom-stone']);
 
 export function reward(a: Adventurer, rng: () => number): Reward {
   const r = rng();
   const pick = (kind: KeepCard['kind'], held: readonly string[]): string | null => {
     // A calling's own starting card stays with that calling: a Librarian never finds Mara's
     // crowbar on a birch (re-test 2026-12-05, finding 4).
-    const pool = KEEP_CARDS.filter((c) => c.kind === kind && !STARTS.has(c.id) && (kind === 'skill' || !held.includes(c.id)));
+    const pool = KEEP_CARDS.filter((c) => c.kind === kind && !REWARD_EXCLUDED.has(c.id) && (kind === 'skill' || !held.includes(c.id)));
     return pool.length ? pool[Math.floor(rng() * pool.length)]!.id : null;
   };
   if (r < 0.4 && a.skills.length < SKILL_CAP) {
@@ -149,7 +153,7 @@ export function reward(a: Adventurer, rng: () => number): Reward {
     const id = pick('item', a.items);
     // The old book "gives one random spell" (design plan, ESINEET): it comes with one, if there is room.
     const book = id === 'old-book' && a.spells.length < SPELL_CAP ? pick('spell', a.spells) : null;
-    if (id) return { adventurer: { ...a, items: [...a.items, id], spells: book ? [...a.spells, book] : a.spells }, gained: id };
+    if (id) return { adventurer: { ...a, items: [...a.items, id], spells: book ? [...a.spells, book] : a.spells }, gained: id, ...(book ? { extra: book } : {}) };
   }
   if (r < 0.85 && a.spells.length < SPELL_CAP) {
     const id = pick('spell', a.spells);

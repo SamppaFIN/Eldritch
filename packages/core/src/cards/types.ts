@@ -136,6 +136,16 @@ export interface Adventurer {
   heirloom?: string;
   /** The rules this adventurer was made under (`TALE_GEN`); an older one must be chosen again. */
   gen?: number;
+  /** Levels spent on a steadier mind (`growth.ts`): +1 max Mind each. */
+  mindUp?: number;
+  /** Relics held (`relics.ts`): they change a rule and take no pack slot. */
+  relics?: string[];
+  /** Talents learned at levels 2, 4, 6 (`talents.ts`). */
+  talents?: string[];
+  /** Walking days in a row, one day off forgiven (`rhythm.ts`). */
+  streak?: { count: number; last: string };
+  /** The last night's card, for the next prelude (BRDC-ONBOARD-008). */
+  lastNight?: { day: string; xp: number; acts: number; kept: string[]; won: boolean };
 }
 
 /** An adventurer whose story is over: one line in the Chronicles (SEASON4-RULES §4). */
@@ -178,6 +188,16 @@ export interface PendingEncounter {
   fight?: { wounds: number; toughness: number; round: number; braced?: boolean; called?: boolean };
 }
 
+/** A reward is one of three (BRDC-GROW-001): the dealt card and two others to swap for. */
+export interface TaleOffer {
+  gained: string;
+  others: string[];
+  /** A spell that came with the dealt card (the old book). */
+  extra?: string;
+  /** Mind the dealt "+1 Mind" really gave back. */
+  healed?: number;
+}
+
 export interface TaleState {
   id: string;
   cls: ClassId;
@@ -211,6 +231,18 @@ export interface TaleState {
   lastDistanceM: number;
   seen: string[];
   current: PendingEncounter | null;
+  /** The last reward's choice, open until the next card (`offer.ts`). */
+  offer?: TaleOffer;
+  /** Experience paid this tale, for the night's card (`growth.ts`). */
+  xpEarned?: number;
+  /** Cards kept this tale, as last chosen (`offer.ts`). */
+  kept?: string[];
+  /** Relics carried into this tale (`relics.ts`). */
+  relics?: string[];
+  /** The first walk of the day: it began with a clue (`rhythm.ts`). */
+  firstToday?: boolean;
+  /** News for the prelude (a relic from the streak). */
+  news?: string[];
   /** Solo Mind loss ×0.75 (BRDC-STEPCOIN-001): the fraction carried from blow to blow. */
   carry?: number;
   /** Dice the aurora gives (or takes from) a spell today (BRDC-WINTER-001). */

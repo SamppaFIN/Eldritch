@@ -13,12 +13,15 @@ import type { GameRepository, LatLng } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
 import { TaleHud } from './TaleHud.js';
-import { TalePack } from './TalePack.js';
+import { TalePack, type PackView } from './TalePack.js';
 import { TaleSuccession } from './TaleSuccession.js';
 import { WalkBar } from './WalkBar.js';
 import { CALLING, TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleWelcome } from './TaleWelcome.js';
+import { TaleLevel } from './TaleLevel.js';
+import { TaleChapter, TaleSince } from './TaleSince.js';
+import './tale-choice.css';
 import { TermSheet } from './TaleTerms.js';
 import { useBackClose } from '../../lib/useBackClose.js';
 import { DEMO_NS, clearDemo, demoAsked, previewOn } from './taleStore.js';
@@ -73,8 +76,10 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   useEffect(() => onSight?.(sight), [sight, onSight]);
   const { adventurer: a, tale, ending, sky } = api;
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
-  const [packOpen, setPackOpen] = useState(false);
-  useBackClose(packOpen, () => setPackOpen(false)); // issue #15
+  const [packView, setPackView] = useState<PackView | null>(null);
+  const packOpen = packView !== null;
+  const closePack = () => setPackView(null);
+  useBackClose(packOpen, closePack); // issue #15
   // The welcome is read once per adventurer (TaleWelcome).
   const [welcomed, setWelcomed] = useState(() => load<string>(`${ns}tale-welcomed`, ''));
   const welcomeKey = a ? `${a.cls}:${a.born ?? ''}` : '';
@@ -113,12 +118,12 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
       <TaleHud adventurer={a} tale={tale} weather={weather} aurora={aurora} />
       <WalkBar
         adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
-        onNext={api.next} onEnd={api.end} onPack={() => setPackOpen(true)} walk={walk} onAgain={onAgain} onExit={onExit}
+        onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} walk={walk} onAgain={onAgain} onExit={onExit}
         canSkip={demo || previewOn()}
       />
 
       {packOpen ? (
-        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={() => setPackOpen(false)} />
+        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={closePack} view={packView ?? 'pack'} onView={setPackView} onRaise={tale?.current ? undefined : api.raise} />
       ) : null}
 
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}
@@ -129,11 +134,17 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
 
       {prelude && tale && !packOpen && !welcome ? (
         <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
+          <TaleChapter adventurer={a} />
+          <TaleSince adventurer={a} tale={tale} />
           <h2 id="tale-prelude-title" className="tale-title">{prelude.title}</h2>
           <p className="tale-text">{prelude.text}</p>
           {prelude.footnote ? <p className="tale-foot">¹ {prelude.footnote}</p> : null}
-          <p className="tale-note tale-gift" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}><strong>{cls.ability.name}.</strong> {cls.ability.text}</p>
-          <p className="tale-foot"><strong>{cls.weakness.name}.</strong> {cls.weakness.text}</p>
+          {a.tales < 2 ? (
+            <>
+              <p className="tale-note tale-gift" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}><strong>{cls.ability.name}.</strong> {cls.ability.text}</p>
+              <p className="tale-foot"><strong>{cls.weakness.name}.</strong> {cls.weakness.text}</p>
+            </>
+          ) : null}
           <p className="tale-note">Act 1 needs {taleActNeed(tale)} clues; the Shadow turns at {taleShadowThreshold(tale)}. Finish acts before it turns: every card moves the Shadow one step, and a missed test one more — a monster you miss follows you instead. A 5 or 6 on a die is a success. The first card comes in about a minute.</p>
           {weather === 'storm' || aurora?.spell ? (
             <p className="tale-note pack-sky">
@@ -155,6 +166,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
           {ending.events.length ? <ul className="tale-events">{ending.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
+          <TaleLevel adventurer={a} onRaise={api.raise} />
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
           {tomorrow && !ending.storyOver ? <p className="tale-truth"><strong>Tomorrow’s paper.</strong> {tomorrow}</p> : null}
           <div className="tale-actions tale-actions--stick">

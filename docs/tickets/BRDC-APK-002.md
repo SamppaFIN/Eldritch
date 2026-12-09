@@ -42,7 +42,15 @@ käsityötä tiedostojen kanssa.
 - iOS: sama Capacitor-projekti, mutta taustasijainti vaatii App Storen; ei tämän tiketin
   laajuutta.
 
-## Kysymykset Infiniteltä
+## Päätökset (Infinite 2026-12-09)
 
-1. Rakennetaanko APK GitHub Actionsissa (allekirjoitusavain salaisuutena) vai omalla koneella?
-2. Saako kortti tulla myös kävellessä, vai vain kotona jälkikäteen (vai pelaajan valinta)?
+*"Pidetään sekä PWA että APK-versio mahdollisena, tehdään helpoksi asentaminen. Ja korteista,
+mikäli avaa pelin, niin ne tulee kävellessä, taikka jos peli on takana pyörimässä, ne jäävät
+jonoon, jonka pelaaja voi purkaa sitten kotona."*
+
+1. **Molemmat asennustavat**: PWA pysyy, APK rinnalle. Asennus helpoksi: GitHub Actions
+   rakentaa allekirjoitetun APK:n jokaisesta julkaisusta Pagesiin, ja pelin valikossa on
+   *Asenna* -kohta, joka tarjoaa puhelimessa APK-latauksen ja muualla PWA-asennuksen.
+2. **Kortit**: peli auki → kortti tulee heti kävellessä. Peli taustalla tai näyttö lukossa →
+   kortit jonoon (paikka ja maasto talteen), ja jono puretaan, kun peli avataan
+   (*"9 korttia odottaa"*).

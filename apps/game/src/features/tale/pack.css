@@ -42,3 +42,22 @@
 .pack-heirlooms { display: flex; flex-direction: column; gap: var(--space-2); }
 .pack-heirlooms button { border-style: solid; border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); text-align: left; }
 .pack-heirlooms button strong { color: var(--sacred-gold); }
+/* Character · Pack · Places (BRDC-HUD-015). */
+.pack-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+.pack-tabs button {
+  min-height: var(--touch-min);
+  border: 1px solid color-mix(in oklch, var(--ark-brass) 40%, transparent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ark-ink-dim);
+  font: inherit;
+  font-family: var(--font-serif);
+  cursor: pointer;
+}
+.pack-tabs button[aria-selected='true'] { border-color: var(--ark-ochre); background: color-mix(in oklch, var(--ark-ochre) 14%, var(--ark-paper)); color: var(--ark-bone); font-weight: 700; }
+.pack-level strong { color: var(--ark-bone); }
+.pack-xp {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--ark-ochre) var(--share), color-mix(in oklch, var(--ark-brass) 22%, transparent) var(--share));
+}

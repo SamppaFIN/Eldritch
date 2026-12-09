@@ -12,6 +12,9 @@ import { ATTRIBUTE_NAME, SPECIAL_TEXT, canMythos, isBoss, foeLine, foeOf, riskOf
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
+import { TaleChoice } from './TaleChoice.js';
+import { FirstTip } from './FirstTip.js';
+import './tale-choice.css';
 import { Linked } from './TaleTerms.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
@@ -80,6 +83,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
 
       {p.phase === 'choose' ? (
         <>
+          {monster ? <FirstTip id="fight">A monster is fought in rounds. Attack hits on each 5–6 until it falls; hold your ground to take no blow and gain a die; or flee. A miss lets it strike.</FirstTip> : null}
           {monster ? <p className="tale-foe"><strong>{foeLine(card, p.fight)}</strong>{special ? ` · ${SPECIAL_TEXT[special]}` : ''}</p> : null}
           {p.fight && p.faces ? <Dice faces={p.faces} /> : null}
           {p.fight && after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i}><Linked text={e} /></li>)}</ul> : null}
@@ -119,8 +123,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
         <>
           {p.faces ? <Dice faces={p.faces} /> : null}
           <p className={p.pass ? 'tale-outcome tale-outcome--pass' : 'tale-outcome tale-outcome--fail'}>{p.message}</p>
-          {gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
-          {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
+          {acts.map((e) => <p key={e} className="tale-act">{tale.offer ? e.replace(/:.*$/, '.') : e}</p>)}
+          {tale.offer ? <TaleChoice offer={tale.offer} onTake={api.take} /> : gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
           {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i}><Linked text={e} /></li>)}</ul> : null}
           {card.footnote ? <p className="tale-foot">¹ {card.footnote}</p> : null}
           {card.truth ? (

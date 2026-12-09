@@ -12,6 +12,7 @@ import { untilNext } from '@es3/core';
 import type { Adventurer, TaleState } from '@es3/core';
 import { Liquid } from './parts.js';
 import type { DemoWalk } from './useDemoWalk.js';
+import type { PackView } from './TalePack.js';
 
 const km = (m: number) => (m / 1000).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.ceil((ms % 60_000) / 1000) % 60).padStart(2, '0')}`;
@@ -33,8 +34,10 @@ export interface WalkBarProps {
   calm: boolean;
   onNext: () => void;
   onEnd: () => void;
-  /** The adventurer's own card: the pack, the Chronicles, the switches. */
-  onPack: () => void;
+  /** The adventurer's own card, at one of its three views (BRDC-HUD-015). */
+  onPack: (view: PackView) => void;
+  /** Places found, for the Places button's count. */
+  placeCount?: number;
   /**
    * "Next card →" skips the wait: the demo, and the tester's `?s4` preview. A real walk in a
    * cards season waits for its feet (play-test 2026-12-05, finding 6).
@@ -45,7 +48,7 @@ export interface WalkBarProps {
   onExit: () => void;
 }
 
-export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, canSkip, walk, onAgain, onExit }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, walk, onAgain, onExit }: WalkBarProps) {
   const gid = useId();
   const until = tale && !tale.current && !a.ended ? untilNext(tale, clockMs, walkedM, calm) : null;
   const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : 'Walking';
@@ -84,6 +87,11 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
         <div className="walk-bar__meter" style={{ '--share': `${Math.round(until.share * 100)}%` } as CSSProperties} role="progressbar" aria-label="Next card" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(until.share * 100)} />
       ) : null}
 
+      <nav className="walk-bar__tabs" aria-label="Your card">
+        <button type="button" aria-label="Character" onClick={() => onPack('character')}>Character<small>Lv {a.levels}</small></button>
+        <button type="button" aria-label="Pack" onClick={() => onPack('pack')}>Pack<small>{a.items.length + a.spells.length + a.skills.length}</small></button>
+        <button type="button" aria-label="Places" onClick={() => onPack('places')}>Places<small>{placeCount}</small></button>
+      </nav>
       <div className="walk-bar__do">
         {a.ended || (tale && !canSkip) ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
@@ -96,7 +104,6 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
             <Liquid small metal="steel" onClick={walk.faster} aria-label={`Speed ×${walk.speed}, tap for the next`}>×{walk.speed}</Liquid>
           </>
         ) : null}
-        <Liquid small metal="steel" onClick={onPack}>Pack</Liquid>
         {walk ? (
           <Liquid small metal="steel" onClick={onExit}>Exit demo</Liquid>
         ) : tale ? (

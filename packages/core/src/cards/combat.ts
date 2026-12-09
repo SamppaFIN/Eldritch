@@ -12,7 +12,10 @@
  */
 import { rollTest, type Roll } from '../rules/investigator.js';
 import { STRIKE_PER_SUCCESS } from '../rules/reckoning.js';
-import { reward } from './adventurer.js';
+import { grant } from './offer.js';
+import { XP_BOSS, XP_TEST, earn } from './growth.js';
+import { giveRelic, hasRelic } from './relics.js';
+import { talentClues } from './talents.js';
 import { KEEP_CARDS } from './content/keep.js';
 import { actsCheck, hurt, optionDice, shadowCheck, taleCard, type Extras, type Step } from './tale.js';
 import { spendExtras } from './extras.js';
@@ -38,8 +41,8 @@ function done(s: Step, card: EncounterCard, index: number, roll: Roll, rng: () =
 
 function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight, rng: () => number, events: string[]): Step {
   const foe = foeOf(card);
-  const clues = foe.toughness;
-  let s: Step = { ...s0, tale: { ...s0.tale, clues: s0.tale.clues + clues, gathered: (s0.tale.gathered ?? 0) + clues } };
+  const clues = foe.toughness + (hasRelic(s0.adventurer, 'grugs-ledger') ? 1 : 0) + talentClues(s0.adventurer, 'monster');
+  let s: Step = earn({ ...s0, tale: { ...s0.tale, clues: s0.tale.clues + clues, gathered: (s0.tale.gathered ?? 0) + clues } }, foe.tier === 3 ? XP_BOSS : XP_TEST);
   events.push(`It is beaten. +${clues} clue${clues === 1 ? '' : 's'}`);
   if (foe.special === 'eats-item' && s.adventurer.items.length) {
     const eaten = s.adventurer.items[s.adventurer.items.length - 1]!;
@@ -48,13 +51,13 @@ function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight,
   }
   let gained: string | undefined;
   if (rng() < SPOILS) {
-    const got = reward(s.adventurer, rng);
-    s = { ...s, adventurer: got.adventurer };
+    const got = grant(s.tale, s.adventurer, rng);
+    s = { tale: got.tale, adventurer: got.adventurer };
     gained = got.gained;
   }
   if (foe.tier === 3) {
-    const more = reward(s.adventurer, rng);
-    s = { tale: { ...s.tale, bossBeaten: card.title }, adventurer: more.adventurer };
+    const more = grant(s.tale, s.adventurer, rng);
+    s = { tale: { ...more.tale, bossBeaten: card.title }, adventurer: giveRelic(more.adventurer, events) };
     gained ??= more.gained;
     events.push('The tale is won.');
   }

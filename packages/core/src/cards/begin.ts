@@ -1,0 +1,41 @@
+/** A tale opens (BRDC-FAST-001): its prelude, the class's marks, the day's first clue and relics. */
+import { hasWeakness, type ClassId } from './classes.js';
+import { PRELUDES, RECKONING_PRELUDE } from './content/keep.js';
+import { seeded } from './rng.js';
+import { DAY_CLUES } from './rhythm.js';
+import type { TaleState, ToneZone } from './types.js';
+
+export interface BeginInput {
+  cls: ClassId;
+  seed: string;
+  day: string;
+  zone: ToneZone;
+  fast: boolean;
+  now: number;
+  distanceM: number;
+  /** Dice the aurora gives spells today (winter only). */
+  aurora?: number;
+  /** The season is in its Reckoning. */
+  reckoning?: boolean;
+  /** Relics the adventurer carries in (`relics.ts`). */
+  relics?: readonly string[];
+  /** The day's first walk starts with a clue (`rhythm.ts`). */
+  firstToday?: boolean;
+  /** News for the prelude: a relic from the streak. */
+  news?: readonly string[];
+}
+
+export function beginTale(i: BeginInput): TaleState {
+  const preludes = PRELUDES.filter((p) => p.zone === i.zone);
+  const pool = preludes.length ? preludes : PRELUDES;
+  const prelude = i.reckoning ? RECKONING_PRELUDE : pool[Math.floor(seeded(`${i.seed}:${i.day}:${i.now}:prelude`)() * pool.length)]!;
+  return {
+    ...(i.aurora ? { aurora: i.aurora } : {}), ...(i.reckoning ? { reckoning: true } : {}),
+    ...(i.relics?.length ? { relics: [...i.relics] } : {}), ...(i.firstToday ? { firstToday: true } : {}), ...(i.news?.length ? { news: [...i.news] } : {}),
+    id: `${i.day}:${i.now}`, cls: i.cls, abilityUsed: false, wardUsed: false, seed: i.seed, zone: i.zone, fast: i.fast,
+    startedAt: i.now, startDistanceM: i.distanceM, prelude: prelude.id,
+    shadow: hasWeakness(i.cls, 'overdue') ? 1 : 0, agendas: 0, clues: i.firstToday ? DAY_CLUES : 0, actsDone: 0, encounters: 0, streak: 0,
+    follower: false, wounds: {}, spellUsed: false, horrorThisTale: 0,
+    lastAt: i.now, lastDistanceM: i.distanceM, seen: [], current: null,
+  };
+}

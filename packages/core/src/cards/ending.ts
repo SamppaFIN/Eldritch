@@ -1,15 +1,17 @@
 /**
  * The epilogue (BRDC-FAST-001, `files/SEASON4-RULES.md` §3–§5): never a test. A reward if
- * any act was finished, the Shadow's verdict, a clean tale's mercy, and experience spent.
+ * any act was finished, the Shadow's verdict, a clean tale's mercy, and the night's ledger:
+ * experience paid, cards kept, and a level to choose (BRDC-GROW-002).
  *
  * Pure.
  */
-import { gainHorror, levelUp, reward } from './adventurer.js';
-import { EPILOGUES } from './content/keep.js';
+import { gainHorror, reward } from './adventurer.js';
+import { XP_NIGHT, canLevel } from './growth.js';
+import { EPILOGUES, KEEP_CARDS } from './content/keep.js';
 import { verdictOf } from './hints.js';
 import { seeded } from './rng.js';
 import { CLEAN_ACTS, HORROR_PER_TALE } from './tale.js';
-import { ATTRIBUTES, ATTRIBUTE_NAME, type Adventurer, type EpilogueCard, type TaleState } from './types.js';
+import { type Adventurer, type EpilogueCard, type TaleState } from './types.js';
 
 export interface Ending {
   adventurer: Adventurer;
@@ -18,6 +20,10 @@ export interface Ending {
   verdict: string;
   gained?: string;
   events: string[];
+  /** Experience this tale paid, the walk's own included (BRDC-GROW-002). */
+  xp: number;
+  /** A level waits to be chosen. */
+  levelReady?: boolean;
   /** Insanity reached its end in this tale: the story goes to the Chronicles (SEASON4-RULES §4). */
   storyOver?: boolean;
   /** For the season: the tale's clues found, and the damage it dealt the Ancient One. */
@@ -34,7 +40,11 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
     const r = reward(adventurer, rng);
     adventurer = r.adventurer;
     gained = r.gained;
-  } else adventurer = { ...adventurer, xp: adventurer.xp + 1 };
+  }
+  // Every walk pays: a lost evening too (Arkham LCG), at least XP_NIGHT in all.
+  const night = Math.max(1, XP_NIGHT - (t.xpEarned ?? 0));
+  adventurer = { ...adventurer, xp: adventurer.xp + night };
+  const xp = (t.xpEarned ?? 0) + night;
   if (t.agendas > t.actsDone && t.horrorThisTale < HORROR_PER_TALE && !adventurer.ended) {
     const h = gainHorror(adventurer, rng);
     adventurer = h.adventurer;
@@ -44,11 +54,11 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
     adventurer = { ...adventurer, horror: adventurer.horror - 1 };
     events.push('A clean tale: one horror card is washed away.');
   }
-  const before = adventurer;
-  adventurer = levelUp(adventurer);
-  for (const k of ATTRIBUTES) {
-    if (adventurer.attrs[k] > before.attrs[k]) events.push(`Experience spent: ${ATTRIBUTE_NAME[k]} ${before.attrs[k]} → ${adventurer.attrs[k]}.`);
-  }
+  const kept = [...(t.kept ?? []), ...(gained ? [gained] : [])].filter((id) => id !== 'mind');
+  events.unshift(`Tonight: +${xp} XP · ${t.actsDone} act${t.actsDone === 1 ? '' : 's'}${kept.length ? ` · kept ${kept.map((id) => KEEP_CARDS.find((k) => k.id === id)?.title ?? id).join(', ')}` : ''}.`);
+  adventurer = { ...adventurer, lastNight: { day: t.id.slice(0, 10), xp, acts: t.actsDone, kept, won: verdictOf(t).won } };
+  const levelReady = canLevel(adventurer);
+  if (levelReady) events.push('A level is ready: choose what grows.');
   if (t.dealt) events.push(`This tale dealt the Ancient One ${t.dealt}.`);
   // A tale the Shadow won reads as lost, even with an act finished on the way.
   const verdict = verdictOf(t);
@@ -57,6 +67,6 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
   const storyOver = adventurer.ended;
   if (storyOver) events.push('Insanity has reached its end. The story goes to the Chronicles.');
   return {
-    adventurer, epilogue, verdict: verdict.line, events, gathered: t.gathered ?? 0, dealt: t.dealt ?? 0, ...(gained ? { gained } : {}), ...(storyOver ? { storyOver } : {}),
+    adventurer, epilogue, verdict: verdict.line, events, xp, ...(levelReady ? { levelReady } : {}), gathered: t.gathered ?? 0, dealt: t.dealt ?? 0, ...(gained ? { gained } : {}), ...(storyOver ? { storyOver } : {}),
   };
 }

@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.20.0",
+    "date": "2026-12-09",
+    "notes": [
+      "A reward is now a choice: after an act, a beaten monster or a find you see three cards — the one the dice dealt and two others — and keep the one you want. A full pack lets go of its oldest card of that kind.",
+      "Experience comes from every passed test (1), every act (3) and the last monster (5); a walk always pays at least 2, lost or won. Levels are no longer automatic: between cards and at the night's end you choose an attribute, a steadier mind, or your calling's next talent.",
+      "Every calling has three talents, opening at levels 2, 4 and 6.",
+      "The day's rhythm: the first walk of a day starts with a clue, walking days in a row make a streak (one day off is forgiven), and the seventh day brings a relic. Relics change a rule: the Shadow turns later, a beaten monster gives a clue more, the first act needs one clue fewer. The tale's last monster gives one too.",
+      "The season is a campaign in seven chapters. Each prelude opens the next one, coloured by how the last night went, and says what happened since: last night's ledger, the streak, a level waiting.",
+      "Three buttons on the walk bar: Character (level, experience bar, talents, streak), Pack and Places. New things — the reward choice, the first fight, the first level — explain themselves the first time you meet them."
+    ]
+  },
+  {
     "version": "0.19.0",
     "date": "2026-12-09",
     "notes": [

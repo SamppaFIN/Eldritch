@@ -163,7 +163,10 @@ test('the pack: who you are, what you carry, and the calm pace (BRDC-ADVENTURER-
   const pack = page.locator('.tale-sheet[data-kind="landmark"]');
   await expect(pack.getByRole('heading', { name: 'The Dockworker' })).toBeVisible();
   await expect(pack.getByText('Mara’s Crowbar')).toBeVisible();
+  // Character · Pack · Places (BRDC-HUD-015): growth on its own view.
+  await pack.getByRole('tab', { name: 'Character' }).click();
   await expect(pack.getByText('Insanity', { exact: true })).toBeVisible();
+  await expect(pack.getByRole('progressbar', { name: /Experience/ })).toBeVisible();
   const calm = pack.getByRole('button', { name: /Calm pace/ });
   await expect(calm).toHaveAttribute('aria-pressed', 'false');
   await calm.click();
@@ -213,6 +216,7 @@ test('a story told: into the Chronicles, one item handed on (SEASON4-RULES §4)'
   const pack = page.locator('.tale-sheet[data-kind="landmark"]');
   await expect(pack.getByText(/Ice Pick/).first()).toBeVisible();
   await expect(pack.getByText(/heirloom/)).toBeVisible();
+  await pack.getByRole('tab', { name: 'Character' }).click();
   await expect(pack.getByRole('heading', { name: 'The Chronicles' })).toBeVisible();
   await expect(pack.getByText(/Mara/)).toBeVisible();
 });

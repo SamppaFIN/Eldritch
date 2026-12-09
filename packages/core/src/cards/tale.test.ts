@@ -91,7 +91,8 @@ describe('choosing', () => {
     const s = choose(withCard('ticket-stub', { clues: 1 }), hero(), 0, {}, fixed(SIX));
     expect(s.tale.current!.pass).toBe(true);
     expect(s.tale.actsDone).toBe(1);
-    expect(s.adventurer.xp).toBe(1);
+    expect(s.adventurer.xp).toBe(4); // the pass 1, the act 3 (BRDC-GROW-002)
+    expect(s.tale.xpEarned).toBe(4);
     expect(canPress(s.tale)).toBe(true);
   });
   it('alternatives need one more success', () => {
@@ -183,7 +184,7 @@ describe('pressing on and ending', () => {
     // An act finished does not make a tale the Shadow won read as won (play-test 2026-12-05).
     expect(endTale(tale({ agendas: 2, actsDone: 1 }), hero(), fixed(0.1, 0)).epilogue.won).toBe(false);
     expect(lost.adventurer.horror).toBe(1);
-    expect(lost.adventurer.xp).toBe(1);
+    expect(lost.adventurer.xp).toBe(2); // a lost walk still pays XP_NIGHT
     const clean = endTale(tale({ actsDone: CLEAN_ACTS }), hero({ horror: 2 }), fixed(0.95));
     expect(clean.adventurer.horror).toBe(1);
     const flipped = endTale(tale({ agendas: 1 }), hero({ horror: 2 }), fixed(0));

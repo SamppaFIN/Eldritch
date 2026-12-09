@@ -18,8 +18,8 @@
  * under the coming season's sky: winter, on the preview's own seed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { acceptRoll, choose, crossReference, dismiss, endTale, pressOn, rerollWithClue, rest, rulesetOf } from '@es3/core';
-import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, Season, TaleState, TalePlace } from '@es3/core';
+import { acceptRoll, choose, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
+import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, LevelChoice, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
 import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, type Sky, type Story } from './taleFlow.js';
 import { sendTale } from './seasonLink.js';
@@ -71,6 +71,10 @@ export interface TaleApi {
   accept: () => void;
   press: () => void;
   walkOn: () => void;
+  /** Take another of the reward's three (BRDC-GROW-001). */
+  take: (id: string) => void;
+  /** Spend a level on what the walker chose (BRDC-GROW-002). */
+  raise: (c: LevelChoice) => void;
   end: () => void;
   closeEnding: () => void;
   /** The story is told: into the Chronicles, handing on `item` (or nothing). */
@@ -206,6 +210,8 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     accept: () => apply((t, a) => acceptRoll(t, a, Math.random)),
     press: () => apply((t, a) => pressOn(t, a, Math.random)),
     walkOn: () => apply((t, a) => ({ tale: dismiss(t), adventurer: a })),
+    take: (id) => apply((t, a) => takeOffer(t, a, id)),
+    raise: (c) => setStory((cur) => (cur.adventurer ? { ...cur, adventurer: raiseLevel(cur.adventurer, c) } : cur)),
     end,
     closeEnding: () => setStory((cur) => ({ ...cur, ending: null })),
     passOn: (item) => setStory((cur) => retire(cur, item, here.current.at)),

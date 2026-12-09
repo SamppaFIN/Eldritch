@@ -31,6 +31,7 @@ export function TaleWelcome({ adventurer: a, tale, calm, onReady }: { adventurer
         <li><strong>Choose a way through it.</strong> Roll the dice it shows: every 5 or 6 is a success. Your hand — skills, a spell, a Mythos card — adds dice.</li>
         <li><strong>Gather clues.</strong> {taleActNeed(tale)} clues finish the first act. Finish acts before the Shadow turns at {taleShadowThreshold(tale)}.</li>
         <li><strong>Mind your Mind.</strong> You have {maxMind(a)}. At zero it breaks into a Horror card; {HORROR_FLIP} Horror cards turn into madness, and at Insanity {INSANITY_END} your story is told.</li>
+        <li><strong>Grow.</strong> After an act, a beaten monster or a find, choose one of three cards to keep. Every passed test and every walk pays experience; between walks you choose what a level raises. Walk on many days in a row: the seventh brings a relic.</li>
         <li><strong>Stop when you like.</strong> End the walk, and the last card says who held tonight.</li>
       </ol>
       <div className="tale-actions tale-actions--stick">
