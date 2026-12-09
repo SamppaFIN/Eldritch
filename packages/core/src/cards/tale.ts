@@ -19,7 +19,7 @@ import { mythosChance } from './route.js';
 import { seeded, weighted } from './rng.js';
 import { fight } from './combat.js';
 import { spendExtras } from './extras.js';
-import { amuletWard, bagFirst, has } from './itemfx.js';
+import { amuletWard, bagFirst, has, torchFind } from './itemfx.js';
 import { BOSSES, bossFor } from './bosses.js';
 import { PLACE_CARDS, applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf, waysOf } from './ways.js';
@@ -324,6 +324,7 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
       s = { ...s, tale: { ...s.tale, follower: false } };
       events.push('You turn and face the Follower. It goes.');
     }
+    s = torchFind(s, card.kind, events);
     s = actsCheck(s, rng, events);
   } else {
     s = { ...s, tale: { ...s.tale, streak: s.tale.streak + 1 } };

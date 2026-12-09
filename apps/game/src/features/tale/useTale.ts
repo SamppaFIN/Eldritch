@@ -61,6 +61,8 @@ export interface TaleApi {
   /** Places found on the walk (`places.ts`), for the map and the pack. */
   places: readonly TalePlace[];
   create: (name: string, cls: ClassId) => void;
+  /** The adventurer takes the name the walker gives them (issue #11). */
+  rename: (name: string) => void;
   /** Skip the wait: the next card now (or the tale, if none is running). */
   next: () => void;
   choose: (index: number, extras: Extras) => void;
@@ -193,6 +195,10 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
       tapped.current = true;
       const { at: t, point: pt, sky: k } = here.current;
       setStory((cur) => create(cur, name, cls, t, pt, k));
+    },
+    rename: (name) => {
+      const clean = name.trim().slice(0, 40);
+      if (clean) setStory((cur) => (cur.adventurer ? { ...cur, adventurer: { ...cur.adventurer, name: clean } } : cur));
     },
     choose: (index, extras) => apply((t, a) => choose(t, a, index, extras, Math.random)),
     reroll: () => apply((t, a) => rerollWithClue(t, a, Math.random)),

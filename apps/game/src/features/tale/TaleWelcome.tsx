@@ -3,19 +3,25 @@
  * heräämässä ja mitä pitää tehdä"*): once per adventurer, right after the calling is chosen
  * and before the first prelude — who is waking up, and the five things to do on a walk.
  */
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { HORROR_FLIP, INSANITY_END, PACE_M, PACE_M_CALM, classOf, maxMind, taleActNeed, taleShadowThreshold } from '@es3/core';
 import type { Adventurer, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { CALLING } from './TaleOpening.js';
 
-export function TaleWelcome({ adventurer: a, tale, calm, onReady }: { adventurer: Adventurer; tale: TaleState; calm: boolean; onReady: () => void }) {
+export function TaleWelcome({ adventurer: a, tale, calm, onReady }: { adventurer: Adventurer; tale: TaleState; calm: boolean; onReady: (name: string) => void }) {
   const cls = classOf(a.cls);
+  const [name, setName] = useState(a.name);
   const colour = { '--calling': CALLING[a.cls].colour } as CSSProperties;
   return (
     <TaleFrame kind="prelude" id={`welcome:${a.cls}:${a.born ?? ''}`} titleId="tale-welcome-title" head="Awakening" side={<span className="tale-who" style={colour}>{cls.name}</span>}>
       <h2 id="tale-welcome-title" className="tale-title">{cls.name} awakens</h2>
       <p className="tale-text">{cls.lore}</p>
+      <label className="tale-name">
+        <span>Your name in the Chronicles</span>
+        <input id="tale-name" type="text" value={name} maxLength={40} autoComplete="off" onChange={(e) => setName(e.target.value)} />
+      </label>
       <p className="tale-note tale-gift" style={colour}><strong>Your gift · {cls.ability.name}.</strong> {cls.ability.text}</p>
       <p className="tale-note"><strong>Your weakness · {cls.weakness.name}.</strong> {cls.weakness.text}</p>
       <h3 className="tale-hand__head">What to do</h3>
@@ -27,7 +33,7 @@ export function TaleWelcome({ adventurer: a, tale, calm, onReady }: { adventurer
         <li><strong>Stop when you like.</strong> End the walk, and the last card says who held tonight.</li>
       </ol>
       <div className="tale-actions tale-actions--stick">
-        <Liquid onClick={onReady}>I am awake</Liquid>
+        <Liquid onClick={() => onReady(name)}>I am awake</Liquid>
       </div>
     </TaleFrame>
   );

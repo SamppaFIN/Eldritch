@@ -146,3 +146,12 @@ describe('investigator gifts', () => {
     expect(s.tale.clues).toBe(1);
   });
 });
+
+describe('the pocket torch', () => {
+  it('a won scene gives one clue more, once a walk', () => {
+    const t = { ...beginTale({ cls: 'medium', seed: 's4', day: 'd', zone: 'northern', fast: true, now: 0, distanceM: 0 }), current: { cardId: 'philosopher-doubts', phase: 'choose' as const, diff: 1, events: [] } };
+    const s = choose(t, hero({ items: ['pocket-torch'] }), 0, {}, fixed(SIX));
+    expect(s.tale.actsDone).toBe(1); // one clue from the scene + one from the torch finish the first act
+    expect(s.tale.spent).toContain('pocket-torch');
+  });
+});

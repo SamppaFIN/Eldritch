@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.18.1",
+    "date": "2026-12-09",
+    "notes": [
+      "Name your adventurer on the welcome: the name goes into the Chronicles.",
+      "The pocket torch finds a clue more on a won scene, once a walk."
+    ]
+  },
+  {
     "version": "0.18.0",
     "date": "2026-12-09",
     "notes": [

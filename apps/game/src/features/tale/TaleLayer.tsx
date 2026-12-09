@@ -119,7 +119,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}
 
       {welcome && tale && !packOpen ? (
-        <TaleWelcome adventurer={a} tale={tale} calm={calm} onReady={() => { saveNow(`${ns}tale-welcomed`, welcomeKey); setWelcomed(welcomeKey); }} />
+        <TaleWelcome adventurer={a} tale={tale} calm={calm} onReady={(name) => { if (name !== a.name) api.rename(name); saveNow(`${ns}tale-welcomed`, welcomeKey); setWelcomed(welcomeKey); }} />
       ) : null}
 
       {prelude && tale && !packOpen && !welcome ? (

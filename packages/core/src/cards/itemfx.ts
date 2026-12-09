@@ -1,7 +1,7 @@
 /**
  * What some kept cards do besides adding a die (Infinite 2026-12-05, "ESINEET"): the medical
  * bag mends before a break, the amulet turns one failed horror, the dagger finishes a ghoul,
- * the silver cross halves a cultist. Each works once a walk unless said otherwise; a used
+ * the silver cross halves a cultist, the pocket torch finds a clue more. Each works once a walk unless said otherwise; a used
  * one is listed in `TaleState.spent`.
  *
  * Pure.
@@ -30,6 +30,13 @@ export function amuletWard(s: Step, events: string[]): Step | null {
   if (!has(s, 'amulet')) return null;
   events.push('The amulet goes cold first. The dread passes over you.');
   return spend(s, 'amulet');
+}
+
+/** Pocket torch: once a walk, a won scene shows one clue more. */
+export function torchFind(s: Step, kind: string, events: string[]): Step {
+  if (kind !== 'scene' || !has(s, 'pocket-torch')) return s;
+  events.push('The torch finds what the fog hid: +1 clue.');
+  return spend({ ...s, tale: { ...s.tale, clues: s.tale.clues + 1, gathered: (s.tale.gathered ?? 0) + 1 } }, 'pocket-torch');
 }
 
 /** Dagger and silver cross against the monsters they are made for (no limit). */

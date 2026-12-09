@@ -28,6 +28,7 @@ const EXTRA: Readonly<Record<string, string>> = {
   'medical-bag': 'mends 2 Mind before a break, once a walk',
   amulet: 'turns one failed horror a walk',
   dagger: 'finishes a ghoul in one blow',
+  'pocket-torch': 'a won scene gives a clue more, once a walk',
   'silver-cross': 'halves a cultist, and he cannot call for help',
 };
 
