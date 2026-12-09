@@ -677,6 +677,7 @@ avauksessa, Infinite ajaa) `todo`.
 | [BRDC-LORE-001](BRDC-LORE-001.md) | Lore-pankki: kortit, joilla on tarina (#9) | M | — / HAND-001 |
 | [BRDC-ART-009](BRDC-ART-009.md) | Korttiteema ja äänet: oma ilme kaavoista | M–L | — / HAND-001 |
 | [BRDC-S4-001](BRDC-S4-001.md) | ✅ Pelitestin korjaukset: korttipeli kertoo omat sääntönsä (v0.13.4) | M | FAST-001, RULESET-001 |
+| [BRDC-APK-002](BRDC-APK-002.md) | Peli itse Android-sovelluksena: kävely taskussa, tarina kotona | L | APK-001, VIGIL-002 |
 
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`
 

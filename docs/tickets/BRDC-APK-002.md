@@ -1,0 +1,48 @@
+# BRDC-APK-002 — Peli itse Android-sovelluksena: kävely taskussa, tarina kotona
+
+| | |
+|---|---|
+| **Alue** | `apps/game/android/` (Capacitor 6), `features/tale/` (jälkikäteen toisto), `features/vigil/` |
+| **Vaihe** | Season 4 |
+| **Effort** | L |
+| **Riippuvuudet** | BRDC-APK-001 (GPX-playback, valmis), BRDC-VIGIL-002 (lukittu puhelin), BRDC-FAST-001 |
+| **Lähde** | Infinite 2026-12-09 (ääni): *"tähän voitaisiin ehkä APK-sovelluksen, että saadaan jatkuva seuranta ja voidaan sitten pitää kännykkä taskussa ja kävellä reitti ja kotona kelata nämä mitä on tapahtunut"* · *"Voisiko samaa ohjelmatyyppiä käyttää puhelimessa myös?"* |
+| **Status** | `todo` |
+
+## 🔴 RED
+
+Peli on PWA. Työpöydällä ja puhelimessa sen voi asentaa omaksi ikkunakseen (*Install app* /
+*Add to Home Screen*), mutta asennettu PWA on yhä selain: kun puhelimen näyttö lukittuu,
+selain pysäyttää sijainnin seurannan (VIGIL-002:n kenttämittaus). Taskussa kävely ei siis
+tuota kortteja, eikä reittiä jää talteen.
+
+APK-001 ohjaa erilliseen nauhoitus-APK:hon ja toistaa sen GPX:n. Se on kaksi sovellusta ja
+käsityötä tiedostojen kanssa.
+
+## 🟢 GREEN
+
+- [ ] **Sama peli Android-sovelluksena** (Capacitor 6, sama bundle kuin web, `claude.md`:n
+      mukaan allekirjoitettu APK, ei Play Storea).
+- [ ] **Taustaseuranta foreground-palvelulla**: pysyvä ilmoitus *"Eldritch kuuntelee
+      askeliasi"*, sijainti talteen myös näytön ollessa lukittuna; samat anti-cheat-suodattimet
+      (tarkkuus, nopeus, väli) kuin selaimessa.
+- [ ] **Kortit kävellessä**: värinä kun kortti tulee; kortti odottaa, kunnes puhelin otetaan
+      esiin (FAST-001: kortti ei vanhene).
+- [ ] **Tai kotona jälkikäteen**: *"Tänään kävelit 2,1 km — 9 korttia odottaa"*. Kävely
+      toistetaan kartalla (APK-001:n playback) ja kortit pelataan järjestyksessä samoilla
+      paikoilla ja maastoilla kuin kävellessä.
+- [ ] Päivitykset: `version.json` Pagesissa ja sovelluksen käynnistystarkistus
+      (`claude.md` §Distribution), latauslinkki pelistä (APK-001:n avoin kohta).
+- [ ] `pnpm test && pnpm typecheck && pnpm lint:lines` + Android-build toisella koneella
+
+## Huomiot
+
+- PWA:n asennus puhelimeen toimii jo nyt (Chrome: ⋮ → *Install app*), ja se riittää kun
+  puhelin on kädessä. Taskussa kävelyyn tarvitaan tämä APK.
+- iOS: sama Capacitor-projekti, mutta taustasijainti vaatii App Storen; ei tämän tiketin
+  laajuutta.
+
+## Kysymykset Infiniteltä
+
+1. Rakennetaanko APK GitHub Actionsissa (allekirjoitusavain salaisuutena) vai omalla koneella?
+2. Saako kortti tulla myös kävellessä, vai vain kotona jälkikäteen (vai pelaajan valinta)?
