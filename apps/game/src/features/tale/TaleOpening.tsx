@@ -13,6 +13,10 @@ import { TaleFrame } from './parts.js';
 
 /** Each calling's colour and the half-line that says who they are. */
 export const CALLING: Readonly<Record<ClassId, { colour: string; who: string }>> = {
+  doctor: { colour: 'var(--ark-clue)', who: 'the doctor, who tends as she goes' },
+  soldier: { colour: 'var(--ark-blood)', who: 'the soldier, who has run this drill' },
+  occultist: { colour: 'var(--s4-spell)', who: 'the occultist, with three spells' },
+  journalist: { colour: 'var(--ark-ochre)', who: 'the journalist, who takes it twice' },
   librarian: { colour: 'var(--sacred-gold)', who: 'who reads the footnotes' },
   surveyor: { colour: 'var(--mystic-cyan)', who: 'who measures twice' },
   dockworker: { colour: 'var(--s4-copper)', who: 'who lifts what others will not' },
@@ -20,6 +24,12 @@ export const CALLING: Readonly<Record<ClassId, { colour: string; who: string }>>
   watchman: { colour: 'var(--awareness-green)', who: 'who has seen worse' },
   smuggler: { colour: 'var(--s4-madness)', who: 'who knows a way round' },
 };
+
+/** The design plan's four investigators first, then the six callings of Härmälä. */
+const GROUPS: readonly { head: string; ids: readonly ClassId[] }[] = [
+  { head: 'The investigators', ids: ['doctor', 'soldier', 'occultist', 'journalist'] },
+  { head: 'Or take up a calling', ids: ['librarian', 'surveyor', 'dockworker', 'medium', 'watchman', 'smuggler'] },
+];
 
 export interface TaleOpeningProps {
   demo: boolean;
@@ -40,16 +50,21 @@ export function TaleOpening({ demo, onPick, onDemo, onExit, heirloom, from }: Ta
       <h2 id="tale-open-title" className="tale-title">Who walks tonight?</h2>
       <p className="tale-text">The aurora has come down to the streetlights, and the queue in the old terminal is moving again. Somebody has to walk.</p>
       {handed ? <p className="tale-note">You will carry <strong>{handed}</strong>{from ? `, left to you by ${from}` : ''}.</p> : null}
-      <ul className="tale-callings">
-        {CLASSES.map((c) => (
-          <li key={c.id}>
-            <button type="button" className="tale-calling" style={{ '--calling': CALLING[c.id].colour } as CSSProperties} aria-label={`${c.name}, ${CALLING[c.id].who}`} onClick={() => onPick(c.id)}>
-              <span className="tale-calling__name">{c.name.replace(/^The /, '')}</span>
-              <span className="tale-calling__who">{CALLING[c.id].who}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {GROUPS.map((g) => (
+        <section key={g.head} aria-label={g.head}>
+          <h3 className="tale-hand__head">{g.head}</h3>
+          <ul className="tale-callings">
+            {CLASSES.filter((c) => g.ids.includes(c.id)).map((c) => (
+              <li key={c.id}>
+                <button type="button" className="tale-calling" style={{ '--calling': CALLING[c.id].colour } as CSSProperties} aria-label={`${c.name}, ${CALLING[c.id].who}`} onClick={() => onPick(c.id)}>
+                  <span className="tale-calling__name">{c.name.replace(/^The /, '')}</span>
+                  <span className="tale-calling__who">{CALLING[c.id].who}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <p className="tale-foot">
         {demo
           ? 'Tap a name: the story begins, and the demo walks the lake for you, eight times faster.'

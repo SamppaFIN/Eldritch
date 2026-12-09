@@ -12,6 +12,7 @@ import { ATTRIBUTE_NAME, SPECIAL_TEXT, canMythos, isBoss, foeLine, foeOf, riskOf
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
+import { Linked } from './TaleTerms.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
 
@@ -75,13 +76,13 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
     <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={isBoss(card.id) ? 'The last monster' : `${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`} side={`card ${tale.encounters}`}>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
       <p className="tale-text">{card.text}</p>
-      {p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
+      {p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i}><Linked text={e} /></li>)}</ul> : null}
 
       {p.phase === 'choose' ? (
         <>
           {monster ? <p className="tale-foe"><strong>{foeLine(card, p.fight)}</strong>{special ? ` · ${SPECIAL_TEXT[special]}` : ''}</p> : null}
           {p.fight && p.faces ? <Dice faces={p.faces} /> : null}
-          {p.fight && after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
+          {p.fight && after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i}><Linked text={e} /></li>)}</ul> : null}
           {tale.encounters === 1 || tale.streak >= 2 ? (
             <p className="tale-note">
               {[tale.encounters === 1 ? 'A 5 or 6 on a die is a success.' : '', tale.streak >= 2 ? 'Second wind: +1 die after two misses.' : ''].filter(Boolean).join(' ')}
@@ -105,7 +106,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
       {p.phase === 'rolled' && p.faces ? (
         <>
           <Dice faces={p.faces} />
-          <p className="tale-text">{shortByOne ? 'One success short. Spend a clue to roll one die again?' : 'Not enough. Cross-reference it?'}</p>
+          <p className="tale-text">{shortByOne ? 'One success short. Spend a clue to roll one die again?' : `Not enough. ${classOf(tale.cls).ability.name}: roll the failed dice again?`}</p>
           <div className="tale-actions">
             {p.canAbility ? <Liquid onClick={api.ability}>Cross-Reference</Liquid> : null}
             {shortByOne ? <Liquid onClick={api.reroll}>Reroll · {tale.clues} clue{tale.clues === 1 ? '' : 's'}</Liquid> : null}
@@ -120,7 +121,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           <p className={p.pass ? 'tale-outcome tale-outcome--pass' : 'tale-outcome tale-outcome--fail'}>{p.message}</p>
           {gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
           {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
-          {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
+          {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i}><Linked text={e} /></li>)}</ul> : null}
           {card.footnote ? <p className="tale-foot">¹ {card.footnote}</p> : null}
           {card.truth ? (
             <details className="tale-truth">

@@ -17,10 +17,19 @@ export function cardEffect(id: string): string {
   if (!k) return '';
   if (k.kind === 'skill') return '+1 die, then spent';
   if (k.kind === 'spell') return `+2 dice once a walk${k.vs ? `, +3 against ${VS[k.vs] ?? k.vs}` : ''}`;
-  if (k.attr) return `+1 die to ${ATTRIBUTE_NAME[k.attr]}`;
-  if (k.vs) return `+1 die against ${VS[k.vs] ?? k.vs}`;
-  return '';
+  const extra = EXTRA[id] ? `; ${EXTRA[id]}` : '';
+  if (k.attr) return `+1 die to ${ATTRIBUTE_NAME[k.attr]}${extra}`;
+  if (k.vs) return `+1 die against ${VS[k.vs] ?? k.vs}${extra}`;
+  return extra.slice(2);
 }
+
+/** What a kept card does besides its die (`itemfx.ts`). */
+const EXTRA: Readonly<Record<string, string>> = {
+  'medical-bag': 'mends 2 Mind before a break, once a walk',
+  amulet: 'turns one failed horror a walk',
+  dagger: 'finishes a ghoul in one blow',
+  'silver-cross': 'halves a cultist, and he cannot call for help',
+};
 
 /** A kept card's name with what it does: "Ice Pick (+1 die against monsters)". */
 export function gainedWithEffect(id: string): string {

@@ -58,7 +58,7 @@ export function createAdventurer(name: string, cls: ClassId, day: string, heirlo
     acts: 0,
     mythos: 0,
     skills: start?.kind === 'skill' ? [start.id] : [],
-    spells: start?.kind === 'spell' ? [start.id] : [],
+    spells: [...(start?.kind === 'spell' ? [start.id] : []), ...(def.alsoStart ?? [])].slice(0, SPELL_CAP + (def.alsoStart?.length ? 1 : 0)),
     xp: 0,
     levels: 0,
     steps: 0,

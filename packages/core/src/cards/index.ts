@@ -20,3 +20,4 @@ export { fight, foeLine } from './combat.js';
 export * from './terms.js';
 export * from './bosses.js';
 export * from './places.js';
+export * from './itemfx.js';

@@ -14,9 +14,11 @@ import { rollTest, type Roll } from '../rules/investigator.js';
 import { STRIKE_PER_SUCCESS } from '../rules/reckoning.js';
 import { reward } from './adventurer.js';
 import { KEEP_CARDS } from './content/keep.js';
-import { actsCheck, hurt, optionDice, shadowCheck, spendExtras, taleCard, type Extras, type Step } from './tale.js';
+import { actsCheck, hurt, optionDice, shadowCheck, taleCard, type Extras, type Step } from './tale.js';
+import { spendExtras } from './extras.js';
 import { ROUNDS, SPOILS, foeOf, wayNeed, waysOf } from './ways.js';
 import { mythosCost } from './pace.js';
+import { foeAgainst } from './itemfx.js';
 import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './types.js';
 
 type Fight = NonNullable<PendingEncounter['fight']>;
@@ -106,7 +108,9 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     f = { ...f, braced: roll.pass };
   } else {
     const armed = s.adventurer.items.some((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === 'monster');
-    const hits = foe.special === 'mist' ? 0 : foe.special === 'shifts' && !armed ? Math.floor(roll.successes / 2) : roll.successes;
+    const made = foeAgainst(s, card.id);
+    if (made.sureKill) events.push(made.sureKill);
+    const hits = made.sureKill ? f.toughness - f.wounds : foe.special === 'mist' ? 0 : foe.special === 'shifts' && !armed ? Math.floor(roll.successes / 2) : roll.successes;
     if (foe.special === 'shifts' && !armed && roll.successes) events.push('It changes shape under your blows: half of them miss.');
     if (foe.special === 'mist') events.push('Your blow passes straight through. It is fog.');
     else events.push(hits ? `${hits} hit${hits === 1 ? '' : 's'}.` : 'You miss.');
@@ -130,12 +134,15 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
       }
     }
     if (f.wounds >= f.toughness) return won(s, card, index, roll, f, rng, events);
-    if (foe.special === 'calls-help' && !f.called) {
+    if (foe.special === 'calls-help' && !f.called && !foeAgainst(s, card.id).halved) {
       f = { ...f, toughness: f.toughness + 1, called: true };
       events.push('It shouts for help. Another one arrives: one more hit to beat them.');
     }
   }
-  if (!blocked && foe.might) s = hurt(s, foe.might, rng, events, 'its blow');
+  const halved = foeAgainst(s, card.id).halved;
+  if (halved && !blocked) events.push(halved);
+  const might = halved ? Math.floor(foe.might / 2) : foe.might;
+  if (!blocked && might) s = hurt(s, might, rng, events, 'its blow');
   if (foe.special === 'deep') s = hurt(s, 1, rng, events, 'the cold water');
   if (f.round >= ROUNDS) {
     if (foe.special === 'mist') return done(s, card, index, roll, rng, false, 'The fog lifts. It was fog all along.', events);

@@ -56,6 +56,8 @@ export const ITEMS: readonly KeepCard[] = [
     text: 'Somebody has marked every frozen window in town in red ink. Somebody else has marked them again, in blue.' },
   { id: 'dagger', kind: 'item', vs: 'monster', title: 'A Small Dagger',
     text: 'A weak weapon. Ghouls disagree; they will not come near it, and they will not say why.' },
+  { id: 'press-camera', kind: 'item', attr: 'attention', title: 'Marcus Hale’s Camera',
+    text: 'A press camera with one plate left. Through the viewfinder the street is the same, except for the things that are not.' },
   { id: 'silver-cross', kind: 'item', vs: 'monster', title: 'A Silver Cross',
     text: 'Cultists lose half their nerve when they see it, and the other half when you hold it up.' },
 ];

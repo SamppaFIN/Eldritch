@@ -92,7 +92,7 @@ describe('adventurer', () => {
       expect(buildProblem(c.attrs), c.id).toBeNull();
       const a = createAdventurer('', c.id, 'd');
       expect(a.name).toBe(c.name);
-      expect([...a.items, ...a.skills, ...a.spells]).toEqual([c.start]);
+      expect([...a.items, ...a.skills, ...a.spells]).toEqual([c.start, ...(c.alsoStart ?? [])]);
       expect(a.mind).toBe(maxMind(a));
     }
     const medium = createAdventurer('  Elias  ', 'medium', 'd');
@@ -185,7 +185,7 @@ describe('content', () => {
     expect(keep('item')).toBeGreaterThanOrEqual(16);
     expect(keep('skill')).toBe(10);
     expect(keep('spell')).toBe(17); // + the design plan's five
-    expect([MADNESS.length, PRELUDES.length, EPILOGUES.length, CLASSES.length, ANCHOR_CARDS.length]).toEqual([9, 8, 4, 6, 19]);
+    expect([MADNESS.length, PRELUDES.length, EPILOGUES.length, CLASSES.length, ANCHOR_CARDS.length]).toEqual([9, 8, 4, 10, 19]);
     for (const z of ['arctic', 'northern', 'temperate', 'tropical', 'southern'] as const) {
       expect(PRELUDES.some((p) => p.zone === z), z).toBe(true);
       expect(ENCOUNTERS.some((c) => c.kind === 'scene' && (c.zone === z || c.zone === 'any')), z).toBe(true);
@@ -194,5 +194,14 @@ describe('content', () => {
   it('no name from the board games (BRDC-S4-000 §6)', () => {
     const all = JSON.stringify([ENCOUNTERS, ANCHOR_CARDS, PRELUDES, KEEP_CARDS, MADNESS, EPILOGUES]);
     expect(all).not.toMatch(/Arkham|Fantasy Flight|Asmodee|Eldritch Horror/i);
+  });
+});
+
+describe('the design plan\'s four investigators ("PELAAJAT")', () => {
+  it('Voss starts with three spells, Marsh with the bag, Rourke with the belt, Hale with the camera', () => {
+    expect(createAdventurer('', 'occultist', 'd').spells).toHaveLength(3);
+    expect(createAdventurer('', 'doctor', 'd').items).toEqual(['medical-bag']);
+    expect(createAdventurer('', 'soldier', 'd').items).toEqual(['soldiers-belt']);
+    expect(createAdventurer('', 'journalist', 'd').items).toEqual(['press-camera']);
   });
 });

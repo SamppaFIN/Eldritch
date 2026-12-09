@@ -57,3 +57,25 @@ export function TermSheet() {
     </div>
   );
 }
+
+/** The words that open a glossary page when they appear in running text. */
+const WORDS: ReadonlyArray<[RegExp, TermId]> = [
+  [/^Mind$/, 'mind'], [/^Shadow$/, 'shadow'], [/^Acts?$/, 'act'], [/^clues?$/i, 'clue'], [/^Steps$/, 'steps'],
+  [/^Mythos$/, 'mythos'], [/^Horror$/, 'horror'], [/^Insanity$/, 'insanity'], [/^madness$/i, 'madness'],
+  [/^Snowstorm$/, 'storm'], [/^Aurora$/, 'aurora'], [/^Follow(er|ed)$/, 'follower'], [/^Reckoning$/, 'reckoning'],
+  [/^Courage$/, 'courage'], [/^Attention$/, 'attention'], [/^Composure$/, 'composure'],
+];
+const SPLIT = /\b(Mind|Shadow|Acts?|[Cc]lues?|Steps|Mythos|Horror|Insanity|[Mm]adness|Snowstorm|Aurora|Follower|Followed|Reckoning|Courage|Attention|Composure)\b/;
+
+/** Running text with the glossary's words as links (issue #18): each opens its page. */
+export function Linked({ text }: { text: string }) {
+  const parts = text.split(SPLIT);
+  return (
+    <>
+      {parts.map((p, i) => {
+        const id = i % 2 ? WORDS.find(([re]) => re.test(p))?.[1] : undefined;
+        return id ? <Term key={i} id={id}>{p}</Term> : p;
+      })}
+    </>
+  );
+}

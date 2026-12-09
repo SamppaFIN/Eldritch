@@ -7,8 +7,8 @@
  */
 import { rollTest, type Roll } from '../rules/investigator.js';
 import { SEAL_DAMAGE, STRIKE_PER_SUCCESS } from '../rules/reckoning.js';
-import { baseDice, healMind, loseMind, reward } from './adventurer.js';
-import { hasAbility, hasWeakness, type ClassId } from './classes.js';
+import { baseDice, healMind, loseMind, maxMind, reward } from './adventurer.js';
+import { classOf, hasAbility, hasWeakness, type ClassId } from './classes.js';
 import { anchorCard } from './content/anchors.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { CARD_TERRAIN, TERRAIN_WEIGHT } from './content/terrain.js';
@@ -18,6 +18,8 @@ import { gainedWithEffect } from './hints.js';
 import { mythosChance } from './route.js';
 import { seeded, weighted } from './rng.js';
 import { fight } from './combat.js';
+import { spendExtras } from './extras.js';
+import { amuletWard, bagFirst, has } from './itemfx.js';
 import { BOSSES, bossFor } from './bosses.js';
 import { PLACE_CARDS, applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf, waysOf } from './ways.js';
@@ -94,13 +96,15 @@ export function hurt(s: Step, n: number, rng: () => number, events: string[], wh
   // The fraction is carried from blow to blow, never rolled: four blows of 1 cost 3 Mind.
   const owed = (s.tale.carry ?? 0) + n * SOLO_LOSS;
   const lost = Math.max(0, Math.round(owed));
-  let tale = { ...s.tale, carry: owed - lost };
+  let tale: TaleState = { ...s.tale, carry: owed - lost };
   if (lost === 0) {
     events.push(`No Mind lost to ${why}: alone, you steady yourself.`);
     return { ...s, tale };
   }
   const allow = s.tale.horrorThisTale < HORROR_PER_TALE;
-  const c = loseMind(s.adventurer, lost, rng, allow);
+  const bagged = bagFirst({ tale, adventurer: s.adventurer }, lost, events);
+  tale = bagged.tale;
+  const c = loseMind(bagged.adventurer, lost, rng, allow);
   events.push(`−${lost} Mind (${why})`);
   if (c.broke) {
     tale = { ...tale, horrorThisTale: tale.horrorThisTale + 1 };
@@ -183,6 +187,10 @@ export function drawEncounter(
     a = { ...a, mythos: (a.mythos ?? 0) + 1 };
     events.push('This road remembers you: a Mythos card, free.');
   }
+  if (hasAbility(t.cls, 'house-call') && t.encounters % 3 === 2 && a.mind < maxMind(a)) {
+    a = healMind(a, 1);
+    events.push('House call: you tend yourself. Mind +1.');
+  }
   let s: Step = {
     adventurer: a,
     tale: {
@@ -242,30 +250,6 @@ export function optionDice(t: TaleState, a: Adventurer, card: EncounterCard, ind
   return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against);
 }
 
-/** Skills, a spell and a Mythos card added to a roll: the dice they give, and what they cost. */
-export function spendExtras(s0: Step, card: EncounterCard, extras: Extras, rng: () => number, events: string[]): { s: Step; bonus: number } {
-  let s = s0;
-  let bonus = 0;
-  const { tale: t } = s0;
-  if (extras.skill && s.adventurer.skills.length) {
-    bonus += 1;
-    s = { ...s, adventurer: { ...s.adventurer, skills: s.adventurer.skills.slice(1) } };
-  }
-  if (extras.spell && s.adventurer.spells.length && !t.spellUsed) {
-    bonus += spellDice(t, s.adventurer, card);
-    s = { ...s, tale: { ...s.tale, spellUsed: true } };
-    if (!hasAbility(t.cls, 'second-sitting') && rng() < SPELL_PRICE) s = hurt(s, 1, rng, events, 'the spell’s price');
-  }
-  if (extras.mythos && canMythos(t, s.adventurer)) {
-    const held = s.adventurer.mythos ?? 0;
-    const paid = held > 0 ? { mythos: held - 1 } : { steps: s.adventurer.steps - mythosCost(t.fast) };
-    bonus += 2;
-    events.push(held > 0 ? 'Mythos played, free: Shadow +1.' : `Mythos played: −${mythosCost(t.fast)} steps, Shadow +1.`);
-    s = { tale: { ...s.tale, shadow: s.tale.shadow + 1 }, adventurer: { ...s.adventurer, ...paid } };
-  }
-  return { s, bonus };
-}
-
 export function choose(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
   const p = t.current;
   const card = p ? taleCard(p.cardId) : undefined;
@@ -276,7 +260,8 @@ export function choose(t: TaleState, a: Adventurer, index: number, extras: Extra
   const s = spent.s;
   const dice = optionDice(t, a, card, index) + spent.bonus;
   const roll = rollTest(dice, optionNeed(p.diff, index), 'normal', rng);
-  const canAbility = !s.tale.abilityUsed && hasAbility(t.cls, 'cross-reference') && card.options[index]!.attr === 'attention';
+  const attrHere = card.options[index]!.attr;
+  const canAbility = !s.tale.abilityUsed && ((hasAbility(t.cls, 'cross-reference') && attrHere === 'attention') || (hasAbility(t.cls, 'second-take') && attrHere === 'composure'));
   if (!roll.pass && ((roll.successes === roll.need - 1 && s.tale.clues > 0) || canAbility)) {
     const rolled = { ...p, phase: 'rolled' as const, optionIndex: index, faces: roll.faces, need: roll.need, successes: roll.successes, canAbility, events };
     return { ...s, tale: { ...s.tale, current: rolled } };
@@ -313,7 +298,7 @@ export function crossReference(t: TaleState, a: Adventurer, rng: () => number): 
   const faces = p.faces.map((f) => (f >= 5 ? f : 1 + Math.floor(rng() * 6)));
   const successes = faces.filter((f) => f >= 5).length;
   const roll: Roll = { faces, successes, need: p.need, pass: successes >= p.need, luck: 'normal' };
-  const events = [...p.events, 'Cross-referenced: every failed die rolled again.'];
+  const events = [...p.events, `${classOf(t.cls).ability.name}: every failed die rolled again.`];
   return settle({ tale: { ...t, abilityUsed: true }, adventurer: a }, card, p.optionIndex ?? 0, roll, rng, events, false);
 }
 
@@ -350,6 +335,8 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
     } else if (card.kind === 'scene' && rng() < 0.5) {
       s = { ...s, tale: { ...s.tale, wounds: { ...s.tale.wounds, [attr]: 1 }, shadow: s.tale.shadow + 1 } };
       events.push(`A wound: −1 die to ${attr} for this walk.`, 'Shadow +1.');
+    } else if (card.kind === 'horror' && has(s, 'amulet')) {
+      s = amuletWard(s, events)!;
     } else {
       events.push('Shadow +1.');
       s = hurt({ ...s, tale: { ...s.tale, shadow: s.tale.shadow + 1 } }, card.kind === 'scene' ? 1 : 2, rng, events, `the ${card.kind === 'gate' ? 'window' : card.kind}`);

@@ -18,6 +18,8 @@ import { HelpIndex } from './HelpIndex.js';
 import { refTitle, wikiEntry } from './wikiPages.js';
 import type { WikiContext, WikiPage, WikiRef } from './wikiPages.js';
 import './help-panel.css';
+import { Linked } from '../tale/TaleTerms.js';
+import { useTaleOn } from '../tale/useTaleOn.js';
 
 /** What the panel is showing: the front page, or one page. `null` is closed. */
 export type HelpView = WikiRef | 'index';
@@ -35,6 +37,7 @@ export interface HelpPanelProps {
 }
 
 export function HelpPanel({ topic, onNavigate, seen, ctx, onShowCell, onClose }: HelpPanelProps) {
+  const cards = useTaleOn(); // the tale's Guide links its words to the glossary (issue #18)
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Focus goes back to whatever opened the Guide when it closes (§14, BRDC-WIKI-001). Keyed
@@ -103,7 +106,7 @@ export function HelpPanel({ topic, onNavigate, seen, ctx, onShowCell, onClose }:
           ) : null}
           {entry.body.map((para, i) => (
             <p key={i} className="help-panel__para">
-              {para}
+              {cards ? <Linked text={para} /> : para}
             </p>
           ))}
           {onShowCell && sites.length > 0 ? (

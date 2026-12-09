@@ -183,6 +183,8 @@ export interface TaleState {
   abilityUsed: boolean;
   /** The Night Watchman's first blow has been turned. */
   wardUsed: boolean;
+  /** Kept cards whose once-a-walk effect is used (`itemfx.ts`). */
+  spent?: string[];
   seed: string;
   zone: ToneZone;
   fast: boolean;

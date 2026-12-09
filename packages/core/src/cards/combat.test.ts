@@ -113,3 +113,36 @@ describe('the last monsters (design plan: "LOPPUHIRVIÖT")', () => {
     expect(rite.adventurer.mythos).toBe(0);
   });
 });
+
+describe('what the kit does (design plan: "ESINEET")', () => {
+  it('the dagger finishes a ghoul in one blow; the silver cross keeps a cultist quiet', () => {
+    const g = choose(fightAt('hungry-ghoul'), hero({ items: ['dagger'] }), 0, {}, fixed(SIX, ONE, ONE));
+    expect(g.tale.current!.phase).toBe('result');
+    expect(g.tale.current!.pass).toBe(true);
+    const c = choose(fightAt('cultist-seven'), hero({ items: ['silver-cross'] }), 0, {}, fixed(SIX, ONE, ONE, ONE, ONE));
+    expect(c.tale.current!.fight!.toughness).toBe(2);
+    expect(c.adventurer.mind).toBe(7);
+  });
+
+  it('the medical bag mends before a break, once a walk', () => {
+    const t = fightAt('sleepless-guard');
+    const s = choose(t, hero({ mind: 1, items: ['medical-bag'] }), 0, {}, fixed(ONE));
+    expect(s.adventurer.mind).toBeGreaterThan(0);
+    expect(s.tale.spent).toContain('medical-bag');
+  });
+});
+
+describe('investigator gifts', () => {
+  it('house call: the doctor mends 1 Mind every third card', () => {
+    const t = { ...beginTale({ cls: 'doctor', seed: 's4', day: 'd', zone: 'northern', fast: true, now: 0, distanceM: 0 }), encounters: 2 };
+    const a = { ...createAdventurer('', 'doctor', 'd'), mind: 3, tales: 1 };
+    expect(drawEncounter(t, a, 'k', 0, 0, 0, fixed(0.5)).adventurer.mind).toBe(4);
+  });
+
+  it('second take: a Mythos card also gives the journalist a clue', () => {
+    const t = { ...beginTale({ cls: 'journalist', seed: 's4', day: 'd', zone: 'northern', fast: true, now: 0, distanceM: 0 }), current: { cardId: 'hungry-ghoul', phase: 'choose' as const, diff: 1, events: [] } };
+    const a = { ...createAdventurer('', 'journalist', 'd'), mythos: 1, tales: 1 };
+    const s = choose(t, a, 1, { mythos: true }, fixed(ONE));
+    expect(s.tale.clues).toBe(1);
+  });
+});
