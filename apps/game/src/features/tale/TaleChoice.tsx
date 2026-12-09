@@ -5,20 +5,21 @@
  */
 import { KEEP_CARDS, cardEffect, kindOf } from '@es3/core';
 import type { TaleOffer } from '@es3/core';
-import { useFirstTime } from './useFirstTime.js';
+import { FirstTip } from './FirstTip.js';
 import { Icon } from './icons.js';
 
+const ORDER: readonly string[] = ['item', 'skill', 'spell', 'mind'];
 const KIND_NAME: Readonly<Record<string, string>> = { item: 'Item', skill: 'Skill', spell: 'Spell', mind: 'Rest' };
 
 const nameOf = (id: string): string => (id === 'mind' ? '+1 Mind' : KEEP_CARDS.find((c) => c.id === id)?.title ?? id);
 const whatOf = (id: string): string => (id === 'mind' ? 'a breath, a point of Mind back' : cardEffect(id) ?? '');
 
 export function TaleChoice({ offer, onTake }: { offer: TaleOffer; onTake: (id: string) => void }) {
-  const all = [offer.gained, ...offer.others];
-  const first = useFirstTime('choice');
+  // A fixed order, by kind, so a tap never moves the cards under the thumb (finding 1).
+  const all = [offer.gained, ...offer.others].sort((x, y) => ORDER.indexOf(kindOf(x)) - ORDER.indexOf(kindOf(y)) || x.localeCompare(y));
   return (
     <section className="tale-choice" aria-label="Choose your reward">
-      {first ? <p className="tale-new"><strong>New:</strong> a reward is a choice. The lit card is already in your pack; tap another to swap. The choice stays open until you walk on.</p> : null}
+      <FirstTip id="choice" short="tap to swap; the lit one is yours.">A reward is a choice of three. The lit card is already in your pack; tap another to take it instead. The choice stays open until you walk on.</FirstTip>
       <p className="tale-choice__head">Choose one to keep</p>
       <div className="tale-choice__row">
         {all.map((id) => {

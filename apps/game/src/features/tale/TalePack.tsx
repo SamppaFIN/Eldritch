@@ -112,7 +112,7 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
         </ul>
       ) : null}
       <ul className="pack-relics pack-relics--waiting">
-        <li><Icon name="relic" size={26} /><span><strong>Seventh walking day</strong>{a.streak ? `${Math.max(0, 7 - (((a.streak.count - 1) % 7) + 1))} more days in a row bring the next.` : 'Walk seven days in a row.'}</span></li>
+        <li><Icon name="relic" size={26} /><span><strong>Seventh walking day</strong>{a.streak ? (() => { const n = Math.max(0, 7 - (((a.streak.count - 1) % 7) + 1)); return n === 0 ? 'Today brought one.' : `${n} more day${n === 1 ? '' : 's'} in a row bring${n === 1 ? 's' : ''} the next.`; })() : 'Walk seven days in a row.'}</span></li>
         <li><Icon name="relic" size={26} /><span><strong>The tale’s last monster</strong>Beat it after two acts and it leaves one behind.</span></li>
       </ul>
 

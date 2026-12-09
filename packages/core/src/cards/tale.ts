@@ -11,6 +11,7 @@ import { baseDice, healMind, loseMind, maxMind } from './adventurer.js';
 import { grant } from './offer.js';
 import { XP_ACT, XP_TEST, earn } from './growth.js';
 import { hasRelic } from './relics.js';
+import { chapterOf } from './story.js';
 import { talentClues, talentDice } from './talents.js';
 import { classOf, hasAbility, hasWeakness } from './classes.js';
 import { anchorCard } from './content/anchors.js';
@@ -109,7 +110,8 @@ export function actsCheck(s: Step, rng: () => number, events: string[]): Step {
     const r = grant(paid.tale, paid.adventurer, rng);
     tale = r.tale;
     adventurer = healMind(r.adventurer, 1);
-    events.push(`Act ${tale.actsDone} complete: ${gainedName(r.gained)}.`);
+    // The act moves the chapter's story (BRDC-LORE-004); the reward is the choice under it.
+    events.push(`Act ${tale.actsDone} complete: ${chapterOf(adventurer).chapter.acts[Math.min(tale.actsDone, 2) - 1]}`);
     if (adventurer.mind > r.adventurer.mind) events.push('Mind +1 (the act).');
     if (tale.reckoning) {
       tale = { ...tale, dealt: (tale.dealt ?? 0) + SEAL_DAMAGE };

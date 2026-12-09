@@ -26,7 +26,7 @@ export function TaleSince({ adventurer: a, tale }: { adventurer: Adventurer; tal
         </p>
       ) : null}
       {lines.map((l) => <p key={l} className="tale-since__line">{l}</p>)}
-      {relics.length ? <p className="tale-since__line">Relics: {relics.map((r) => `${r.title} (${r.rule.replace(/\.$/, '').toLowerCase()})`).join(' · ')}</p> : null}
+      {relics.length && !(tale.news ?? []).some((l) => l.startsWith('A relic')) ? <p className="tale-since__line">Relics: {relics.map((r) => `${r.title} (${r.rule.replace(/\.$/, '').toLowerCase()})`).join(' · ')}</p> : null}
     </section>
   );
 }

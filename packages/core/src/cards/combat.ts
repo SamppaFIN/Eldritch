@@ -109,7 +109,7 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
 
   if (way.id === 'flee') {
     if (roll.pass) return done(s, card, index, roll, rng, false, 'You get away. Nothing follows. Nothing is gained, either.', events);
-    events.push('You run, and it is faster.');
+    // One line and one price for a failed escape (play-test 2026-12-09 v0.21.1, finding 3).
     return lost(s, card, index, roll, rng, events, card.fail);
   }
   if (way.id === 'defend') {

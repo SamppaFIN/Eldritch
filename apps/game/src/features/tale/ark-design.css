@@ -154,3 +154,29 @@
 /* The walk bar sits on the screen's foot, the tabs as its bottom nav (boards 1–8). */
 :root[data-tale] .walk-bar { left: 0; right: 0; bottom: 0; border-width: 1px 0 0; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 :root[data-tale] .walk-bar__tabs { margin: 0 calc(-1 * var(--space-3)); padding: 2px var(--space-2) 2px; background: var(--ark-paper); }
+
+/* --- Play-test v0.21.1, phase 1 ------------------------------------------------- */
+/* overflow: clip keeps the rounded corners without making the face a scroll box, so the
+   sticky Walk on stays in view under a reward (finding 1). */
+.tale-face { overflow: clip; }
+/* Three rewards, low: icon beside the kind, the name, one line of what it does. */
+.tale-choice__card { padding: 8px 6px; gap: 2px; min-height: 0; }
+.tale-choice__icon { width: 36px; height: 36px; }
+.tale-choice__icon svg { width: 20px; height: 20px; }
+.tale-choice__card strong { font-size: 1.05rem; }
+.tale-choice__what { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.8rem; }
+.tale-choice__head { font-size: 1.25rem; }
+/* First-time notes fold to one line (finding 6). */
+details.tale-new { font-size: 0.92rem; }
+details.tale-new summary { cursor: pointer; list-style: none; }
+details.tale-new summary::-webkit-details-marker { display: none; }
+.tale-new__more { color: var(--ark-clue); text-decoration: underline dotted; }
+details.tale-new[open] .tale-new__more { display: none; }
+/* Colours that say the right thing (finding 8). */
+.tale-dice__sum[data-none] { color: var(--ark-blood); }
+.tale-events li[data-tone='bad']::marker { color: var(--ark-blood); }
+.tale-option:disabled { opacity: 0.62; }
+/* Chips at the touch size (finding 9). */
+.tale-hand__spend button, button.tale-chip { min-height: var(--touch-min); }
+.tale-first { margin: 0; font-size: 0.85rem; letter-spacing: 0.02em; color: var(--ark-gold); }
+.tale-act { font-family: var(--font-serif); font-weight: 700; font-size: 1.02rem; line-height: 1.35; }

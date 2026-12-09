@@ -4,7 +4,7 @@
  */
 import { ATTRIBUTE_NAME, canLevel, levelChoices, maxMind, nextTalent } from '@es3/core';
 import type { Adventurer, LevelChoice } from '@es3/core';
-import { useFirstTime } from './useFirstTime.js';
+import { FirstTip } from './FirstTip.js';
 import { Icon } from './icons.js';
 
 const WHAT: Readonly<Record<LevelChoice, string>> = {
@@ -23,12 +23,11 @@ function label(a: Adventurer, c: LevelChoice): string {
 
 export function TaleLevel({ adventurer: a, onRaise }: { adventurer: Adventurer; onRaise: (c: LevelChoice) => void }) {
   const ready = canLevel(a);
-  const first = useFirstTime('level', ready);
   if (!ready) return null;
   return (
     <section className="tale-level" aria-label="Level up">
       <p className="tale-level__head">Level {a.levels + 1} — choose what grows</p>
-      {first ? <p className="tale-new"><strong>New:</strong> experience is spent between walks, and you decide on what. It keeps if you choose later, in Character.</p> : null}
+      <FirstTip id="level" short="you choose what grows.">Experience is spent between walks, and you decide on what. It keeps if you choose later, in Character.</FirstTip>
       <div className="tale-level__row">
         {levelChoices(a).map((c) => (
           <button key={c} type="button" className="tale-level__pick" data-attr={c} onClick={() => onRaise(c)}>

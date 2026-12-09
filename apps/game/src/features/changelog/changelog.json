@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.22.0",
+    "date": "2026-12-09",
+    "notes": [
+      "The reward screen fits: three low cards in a fixed order, and Walk on stays in view under them.",
+      "Fights tell the truth: Attack's word is the chance to beat it this round, with the hits you can expect; the picture says Beaten, Left behind or Still standing; a failed escape is one line and one price.",
+      "Every act moves the chapter's story with a line of its own. The first card says which chapter this is and when the day's first clue came free.",
+      "First-time notes fold to one line. Zero successes and bad news show in coral. Hand chips are full touch size."
+    ]
+  },
+  {
     "version": "0.21.1",
     "date": "2026-12-09",
     "notes": [
