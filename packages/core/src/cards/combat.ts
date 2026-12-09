@@ -117,8 +117,11 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     const armed = s.adventurer.items.some((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === 'monster');
     const made = foeAgainst(s, card.id);
     if (made.sureKill) events.push(made.sureKill);
-    const hits = made.sureKill ? f.toughness - f.wounds : foe.special === 'mist' ? 0 : foe.special === 'shifts' && !armed ? Math.floor(roll.successes / 2) : roll.successes;
-    if (foe.special === 'shifts' && !armed && roll.successes) events.push('It changes shape under your blows: half of them miss.');
+    // The stopped pocket watch holds the Envoy to one shape (design plan, "Taskukello").
+    const held = s.adventurer.items.includes('stopped-watch');
+    const hits = made.sureKill ? f.toughness - f.wounds : foe.special === 'mist' ? 0 : foe.special === 'shifts' && !armed && !held ? Math.floor(roll.successes / 2) : roll.successes;
+    if (foe.special === 'shifts' && held && roll.successes) events.push('The stopped watch ticks once. He cannot change shape.');
+    if (foe.special === 'shifts' && !armed && !held && roll.successes) events.push('It changes shape under your blows: half of them miss.');
     if (foe.special === 'mist') events.push('Your blow passes straight through. It is fog.');
     else events.push(hits ? `${hits} hit${hits === 1 ? '' : 's'}.` : 'You miss.');
     f = { ...f, wounds: f.wounds + hits, braced: false };

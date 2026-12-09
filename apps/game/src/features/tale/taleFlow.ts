@@ -60,7 +60,7 @@ const weather = (sky: Sky, at: number): Pick<Where, 'storm'> => (sky.winter && w
 function placesAfter(step: Step, saved: SavedTale, cell: string, day: string, dealt: { h3: string } | undefined): Pick<SavedTale, 'tale' | 'places'> {
   const places = saved.places ?? [];
   if (dealt) return { tale: step.tale, places: visitPlace(places, dealt.h3, day) };
-  const d = discoverPlace(places, cell, day, Math.random);
+  const d = discoverPlace(places, cell, day, Math.random, step.adventurer.items.includes('portal-map'));
   const cur = step.tale.current;
   if (!d.found || !cur) return { tale: step.tale, places };
   const events = [...cur.events, `Marked on your map: ${PLACE_NAME[d.found.kind]}. Come back another day.`];

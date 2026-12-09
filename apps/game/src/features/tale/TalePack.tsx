@@ -8,10 +8,10 @@
  */
 import type { CSSProperties } from 'react';
 import {
-  ATTRIBUTES, ATTRIBUTE_NAME, HORROR_FLIP, PLACE_NAME, INSANITY_END, KEEP_CARDS, MADNESS, WEATHER_NAME, auroraOn, cardEffect, classOf, maxMind, mythosCost,
+  ATTRIBUTES, ATTRIBUTE_NAME, HORROR_FLIP, PLACE_NAME, nearestPlace, INSANITY_END, KEEP_CARDS, MADNESS, WEATHER_NAME, auroraOn, cardEffect, classOf, maxMind, mythosCost,
   winterWeather, xpForNext,
 } from '@es3/core';
-import type { Adventurer, Chronicle, KeepCard, TalePlace } from '@es3/core';
+import type { Adventurer, Chronicle, KeepCard, LatLng, TalePlace } from '@es3/core';
 import { localDay } from './taleStore.js';
 import type { Settings } from '../hud/settings.js';
 import { Liquid, TaleFrame } from './parts.js';
@@ -30,16 +30,19 @@ export interface TalePackProps {
   chronicles: readonly Chronicle[];
   /** Places found on the walk (`places.ts`). */
   places?: readonly TalePlace[];
+  /** Where you stand, for the compass. */
+  point?: LatLng | null;
   settings: Settings;
   onSettings: (s: Settings) => void;
   onClose: () => void;
 }
 
-export function TalePack({ adventurer: a, sky, at, chronicles, places = [], settings, onSettings, onClose }: TalePackProps) {
+export function TalePack({ adventurer: a, sky, at, chronicles, places = [], point = null, settings, onSettings, onClose }: TalePackProps) {
   const cls = classOf(a.cls);
   const weather = sky.winter ? winterWeather(sky.seed, at) : null;
   const aurora = sky.winter ? auroraOn(sky.seed, at) : null;
   const madness = a.madness.map((id) => MADNESS.find((m) => m.id === id)).filter((m) => m !== undefined);
+  const compass = point && a.items.includes('home-compass') ? nearestPlace(places, 'mythos', point) : null;
   const toggle = (k: 'sound' | 'vibration' | 'calmPace') => onSettings({ ...settings, [k]: !settings[k] });
 
   return (
@@ -88,6 +91,7 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], sett
       {places.length ? (
         <>
           <h3 className="pack-head">Places on your map</h3>
+          {compass ? <p className="tale-note"><strong>The compass</strong> points {compass.way}: a Mythos point {Math.round(compass.m / 10) * 10} m away.</p> : null}
           <ul className="pack-list">
             {places.map((p) => <li key={p.h3}><strong>{PLACE_NAME[p.kind]}</strong> · found {p.day}{p.visited === localDay(at) ? ' · visited today' : ' · walk back to it'}</li>)}
           </ul>

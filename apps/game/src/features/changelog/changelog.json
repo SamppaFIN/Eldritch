@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.18.3",
+    "date": "2026-12-09",
+    "notes": [
+      "The map of the windows marks portals: half the places you find with it are windows.",
+      "The compass that points home also points to your nearest Mythos point — the pack says how far and which way.",
+      "The stopped pocket watch holds the Envoy of the Shadow King to one shape: every hit lands."
+    ]
+  },
+  {
     "version": "0.18.2",
     "date": "2026-12-09",
     "notes": [

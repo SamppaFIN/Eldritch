@@ -175,3 +175,10 @@ describe('Professor Voss', () => {
     expect(two.tale.spellUsed).toBe(true);
   });
 });
+
+describe('the stopped pocket watch', () => {
+  it('holds the Envoy to one shape: every hit lands', () => {
+    const s = choose(fightAt('boss-envoy'), hero({ items: ['stopped-watch'], attrs: { courage: 3, attention: 2, composure: 2 } }), 0, {}, fixed(SIX));
+    expect(s.tale.bossBeaten).toBe('The Envoy of the Shadow King'); // 5 dice (the watch is a Courage item too), 5 hits, none lost to his shapes
+  });
+});

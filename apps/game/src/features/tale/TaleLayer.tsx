@@ -118,7 +118,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
       />
 
       {packOpen ? (
-        <TalePack places={api.places} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={() => setPackOpen(false)} />
+        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={() => setPackOpen(false)} />
       ) : null}
 
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}

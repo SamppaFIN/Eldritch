@@ -11,6 +11,8 @@
  */
 import { gridDisk } from 'h3-js';
 import { healMind } from './adventurer.js';
+import { cellCentre } from '../geo/cells.js';
+import type { LatLng } from '../types/index.js';
 import { card } from './content/build.js';
 import type { Adventurer, EncounterCard, TaleState } from './types.js';
 
@@ -67,10 +69,12 @@ export const PLACE_CARDS: readonly EncounterCard[] = [
 export const placeCard = (kind: TalePlaceKind): EncounterCard => PLACE_CARDS.find((c) => c.id === `place-${kind}`)!;
 
 /** A card drawn here may mark a place — never on top of another, never two in one draw. */
-export function discoverPlace(places: readonly TalePlace[], cell: string, day: string, r: () => number): { places: TalePlace[]; found?: TalePlace } {
+export function discoverPlace(places: readonly TalePlace[], cell: string, day: string, r: () => number, portals = false): { places: TalePlace[]; found?: TalePlace } {
   const near = new Set(gridDisk(cell, 1));
   if (places.some((p) => near.has(p.h3)) || r() >= PLACE_CHANCE) return { places: [...places] };
-  const found: TalePlace = { h3: cell, kind: KINDS[Math.floor(r() * KINDS.length) % KINDS.length]!, day, visited: day };
+  // The map of the windows finds the portals: half of what it marks is one (design plan, "Kartta").
+  const kind = portals && r() < 0.5 ? 'portal' : KINDS[Math.floor(r() * KINDS.length) % KINDS.length]!;
+  const found: TalePlace = { h3: cell, kind, day, visited: day };
   return { places: [...places, found].slice(-MAX_PLACES), found };
 }
 
@@ -78,6 +82,26 @@ export function discoverPlace(places: readonly TalePlace[], cell: string, day: s
 export function placeNear(places: readonly TalePlace[], cell: string, day: string): TalePlace | undefined {
   const near = new Set(gridDisk(cell, 1));
   return places.find((p) => near.has(p.h3) && p.visited !== day);
+}
+
+/**
+ * The compass points to the nearest place of a kind (design plan, "Kompassi osoittaa lähimmän
+ * mytospisteen"): how far, and which way of the eight.
+ */
+export function nearestPlace(places: readonly TalePlace[], kind: TalePlaceKind, from: LatLng): { m: number; way: string } | null {
+  const WAYS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+  let best: { m: number; way: string } | null = null;
+  for (const p of places) {
+    if (p.kind !== kind) continue;
+    const c = cellCentre(p.h3);
+    const dy = (c.lat - from.lat) * 111_320;
+    const dx = (c.lng - from.lng) * 111_320 * Math.cos((from.lat * Math.PI) / 180);
+    const m = Math.hypot(dx, dy);
+    if (best && best.m <= m) continue;
+    const deg = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+    best = { m, way: WAYS[Math.round(deg / 45) % 8]! };
+  }
+  return best;
 }
 
 export const visitPlace = (places: readonly TalePlace[], h3: string, day: string): TalePlace[] =>
