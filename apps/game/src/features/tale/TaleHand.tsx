@@ -67,6 +67,12 @@ export function TaleHand({ tale, adventurer: a, card, extras, spellDice, canMyth
             <span>{extras.spell ? '✓ cast · ' : ''}+{spellDice} {spellDice === 1 ? 'die' : 'dice'}, once a walk{priced ? ' · may cost 1 Mind' : ''}</span>
           </button>
         ) : null}
+        {tale.cls === 'soldier' && card.kind === 'monster' && a.items.length ? (
+          <button type="button" aria-pressed={!!extras.sacrifice} onClick={() => onToggle('sacrifice')}>
+            <strong>Give up {title(a.items[a.items.length - 1]!)}</strong>
+            <span>{extras.sacrifice ? '✓ ready · ' : ''}its next blow misses · the item is gone</span>
+          </button>
+        ) : null}
         {canMythos ? (
           <button type="button" aria-pressed={!!extras.mythos} onClick={() => onToggle('mythos')}>
             <strong>Mythos card</strong>

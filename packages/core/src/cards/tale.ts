@@ -226,6 +226,8 @@ export interface Extras {
   skill?: boolean;
   spell?: boolean;
   mythos?: boolean;
+  /** The soldier gives up a carried item, and the next blow misses (design plan, Rourke). */
+  sacrifice?: boolean;
 }
 
 /** A held spell made for this kind of card adds one die more. */

@@ -155,3 +155,23 @@ describe('the pocket torch', () => {
     expect(s.tale.spent).toContain('pocket-torch');
   });
 });
+
+describe('Rourke and the old book', () => {
+  it('the soldier gives up an item and the blow misses', () => {
+    const t = { ...fightAt('sleepless-guard'), cls: 'soldier' as const };
+    const s = choose(t, hero({ items: ['dagger', 'amulet'] }), 0, { sacrifice: true }, fixed(ONE));
+    expect(s.adventurer.items).toEqual(['dagger']);
+    expect(s.adventurer.mind).toBe(7);
+  });
+});
+
+describe('Professor Voss', () => {
+  it('casts two spells a walk', () => {
+    const t = { ...fightAt('hungry-ghoul'), cls: 'occultist' as const };
+    const a = { ...createAdventurer('', 'occultist', 'd'), tales: 1 };
+    const one = choose(t, a, 1, { spell: true }, fixed(ONE));
+    expect(one.tale.spellUsed).toBe(false);
+    const two = choose(one.tale, one.adventurer, 1, { spell: true }, fixed(ONE));
+    expect(two.tale.spellUsed).toBe(true);
+  });
+});

@@ -48,7 +48,7 @@ export const CLASSES: readonly ClassDef[] = [
   {
     id: 'occultist', name: 'Professor Ingrid Voss', role: 'mystic',
     attrs: { courage: 1, attention: 2, composure: 3 }, start: 'destroy-monster', alsoStart: ['reveal-area', 'heal-mind'],
-    ability: { id: 'second-sitting', name: 'Three Grimoires', text: 'You begin with three spells, and your spells never take their price.' },
+    ability: { id: 'second-sitting', name: 'Three Grimoires', text: 'You begin with three spells, cast two a walk, and your spells never take their price.' },
     weakness: { id: 'something-answered', name: 'It Read Back', text: 'Something read you while you read it. Horror cards need one success more.' },
     lore: 'Dismissed from the university for a lecture nobody could remember attending. You kept the lecture notes. They have kept you.',
   },

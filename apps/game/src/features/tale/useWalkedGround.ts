@@ -11,7 +11,7 @@ const KEY = 'tale-walked';
 /** Enough ground for months of walking, small enough for localStorage. */
 const CAP = 20_000;
 
-export function useWalkedGround(points: readonly LatLng[], extra: readonly LatLng[] = []): ReadonlySet<string> {
+export function useWalkedGround(points: readonly LatLng[], extra: readonly LatLng[] = [], rings = 1): ReadonlySet<string> {
   const [kept, setKept] = useState<ReadonlySet<string>>(() => new Set(load<string[]>(KEY, [])));
   const done = useRef(0);
   useEffect(() => {
@@ -19,7 +19,7 @@ export function useWalkedGround(points: readonly LatLng[], extra: readonly LatLn
       done.current = Math.min(done.current, points.length);
       return;
     }
-    const fresh = walkedCells(points.slice(Math.max(0, done.current - 1)));
+    const fresh = walkedCells(points.slice(Math.max(0, done.current - 1)), rings);
     done.current = points.length;
     setKept((k) => {
       if (fresh.every((h) => k.has(h))) return k;
@@ -27,9 +27,9 @@ export function useWalkedGround(points: readonly LatLng[], extra: readonly LatLn
       saveNow(KEY, next);
       return new Set(next);
     });
-  }, [points]);
+  }, [points, rings]);
   // The demo walker opens ground on screen, but not in the save.
-  return useMemo(() => (extra.length ? new Set([...kept, ...walkedCells(extra)]) : kept), [kept, extra]);
+  return useMemo(() => (extra.length ? new Set([...kept, ...walkedCells(extra, rings)]) : kept), [kept, extra, rings]);
 }
 
 /** The map's cells, plus every walked cell it does not have yet, as bare ground. */

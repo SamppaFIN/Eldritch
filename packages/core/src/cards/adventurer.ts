@@ -146,7 +146,9 @@ export function reward(a: Adventurer, rng: () => number): Reward {
   }
   if (r < 0.7 && a.items.length < ITEM_CAP) {
     const id = pick('item', a.items);
-    if (id) return { adventurer: { ...a, items: [...a.items, id] }, gained: id };
+    // The old book "gives one random spell" (design plan, ESINEET): it comes with one, if there is room.
+    const book = id === 'old-book' && a.spells.length < SPELL_CAP ? pick('spell', a.spells) : null;
+    if (id) return { adventurer: { ...a, items: [...a.items, id], spells: book ? [...a.spells, book] : a.spells }, gained: id };
   }
   if (r < 0.85 && a.spells.length < SPELL_CAP) {
     const id = pick('spell', a.spells);

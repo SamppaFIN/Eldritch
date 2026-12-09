@@ -75,6 +75,7 @@ export function MapView({ onLeave }: MapViewProps) {
   const [nation] = useNation();
   const taleOn = useTaleOn(); // a cards season, or the `?s4` preview (BRDC-FAST-001, BRDC-RULESET-001)
   const [demoAt, setDemoAt] = useState<LatLng | null>(null); // the demo walker's dot
+  const [sight, setSight] = useState(1); // rings the walk opens (Dr. Marsh: 2)
   const [talePlaces, setTalePlaces] = useState<readonly string[]>(NO_HEXES); // places found on the walk (places.ts)
   const demoTrail = useDemoTrail(demoAt); // …and the line it leaves (play-test 2026-12-05, finding 2)
 
@@ -167,7 +168,7 @@ export function MapView({ onLeave }: MapViewProps) {
 
   // What the map may draw: fog of war, minus wherever a Scrying is looking.
   const shownCells = useShownCells({ cells: territory.cells, owned: territory.owned, active: inspect.spell.active, xp: profile?.xp ?? 0, now: clock.now, repository });
-  const walked = useWalkedGround(taleOn ? trail.points : NO_POINTS, demoTrail); // issue #13: the map opens wherever you walk
+  const walked = useWalkedGround(taleOn ? trail.points : NO_POINTS, demoTrail, sight); // issue #13: the map opens wherever you walk
   const mapCells = useMemo(() => (taleOn ? groundOnly(withWalked(shownCells, walked)) : shownCells), [taleOn, shownCells, walked]);
 
   const pace = useMemo(() => {
@@ -354,7 +355,7 @@ export function MapView({ onLeave }: MapViewProps) {
       {/* Spelled out, not imported: only a literal lets the build drop the panel (BRDC-SIM-002). */}
       {import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? <PlaybackDev playback={playback} walked={trail.points} /> : null}
       {taleOn ? null : <PouchGain collected={latestGain(latestGain(collected, discovery.revealGain), aside.landsGain)} settings={settings} />}
-      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} settings={settings} onSettings={onSettingsChange} repository={repository} onDemoPosition={setDemoAt} onPlaces={setTalePlaces} /> : null}
+      {taleOn ? <TaleLayer distanceM={trail.distanceM} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} settings={settings} onSettings={onSettingsChange} repository={repository} onDemoPosition={setDemoAt} onPlaces={setTalePlaces} onSight={setSight} /> : null}
 
       <SettingsMenu
         settings={settings}

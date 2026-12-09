@@ -183,6 +183,8 @@ export interface TaleState {
   abilityUsed: boolean;
   /** The Night Watchman's first blow has been turned. */
   wardUsed: boolean;
+  /** Spells cast this walk; most can cast one, Professor Voss two. */
+  spellsCast?: number;
   /** Kept cards whose once-a-walk effect is used (`itemfx.ts`). */
   spent?: string[];
   seed: string;

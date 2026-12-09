@@ -19,6 +19,7 @@ import { spendExtras } from './extras.js';
 import { ROUNDS, SPOILS, foeOf, wayNeed, waysOf } from './ways.js';
 import { mythosCost } from './pace.js';
 import { foeAgainst } from './itemfx.js';
+import { hasAbility } from './classes.js';
 import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './types.js';
 
 type Fight = NonNullable<PendingEncounter['fight']>;
@@ -96,6 +97,12 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   const dice = optionDice(t, a, card, index) + spent.bonus + dream + (way.id === 'attack' && f.braced ? 1 : 0);
   const roll = rollTest(dice, wayNeed(way.id, p.diff), 'normal', rng);
   let blocked = false;
+  if (extras.sacrifice && hasAbility(t.cls, 'crowbar') && t.cls === 'soldier' && s.adventurer.items.length) {
+    const gone = s.adventurer.items[s.adventurer.items.length - 1]!;
+    s = { ...s, adventurer: { ...s.adventurer, items: s.adventurer.items.slice(0, -1) } };
+    events.push(`You throw ${KEEP_CARDS.find((k) => k.id === gone)?.title ?? gone} in its way. Its blow misses.`);
+    blocked = true;
+  }
 
   if (way.id === 'flee') {
     if (roll.pass) return done(s, card, index, roll, rng, false, 'You get away. Nothing follows. Nothing is gained, either.', events);

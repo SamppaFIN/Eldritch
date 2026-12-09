@@ -20,7 +20,9 @@ export function spendExtras(s0: Step, card: EncounterCard, extras: Extras, rng: 
   }
   if (extras.spell && s.adventurer.spells.length && !t.spellUsed) {
     bonus += spellDice(t, s.adventurer, card);
-    s = { ...s, tale: { ...s.tale, spellUsed: true } };
+    // Professor Voss casts two spells a walk (design plan: "vaihtaa kahta loitsua").
+    const casts = (s.tale.spellsCast ?? 0) + 1;
+    s = { ...s, tale: { ...s.tale, spellsCast: casts, spellUsed: casts >= (t.cls === 'occultist' ? 2 : 1) } };
     if (!hasAbility(t.cls, 'second-sitting') && rng() < SPELL_PRICE) s = hurt(s, 1, rng, events, 'the spell’s price');
   }
   if (extras.mythos && canMythos(t, s.adventurer)) {
