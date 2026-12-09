@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.21.0",
+    "date": "2026-12-09",
+    "notes": [
+      "New look from the Claude Design board: flat night-violet cards with rounded corners, every monster and each last monster with its own picture under the aurora, other cards with their kind's.",
+      "Ways are big buttons with the odds word on the right and the best one in gold; attributes have their own colours (Courage coral, Attention cyan, Composure violet); bone dice with pips.",
+      "Character: a portrait, level and experience, attribute tiles, Mind, Horror and Insanity as pips, gift and weakness side by side, and the talents as a track. The pack is a grid of small cards with relics below. The night ends with a ledger of what the walk paid."
+    ]
+  },
+  {
     "version": "0.20.0",
     "date": "2026-12-09",
     "notes": [

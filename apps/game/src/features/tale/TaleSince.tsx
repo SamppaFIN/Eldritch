@@ -2,7 +2,9 @@
  * What happened since the last walk, on the prelude (BRDC-ONBOARD-008, issue #26): last
  * night's ledger, the streak, the day's first clue, a relic, a level waiting.
  */
-import { canLevel, chapterOf, gainedWithEffect, relicOf, streakDots } from '@es3/core';
+import type { CSSProperties } from 'react';
+import { KEEP_CARDS, canLevel, chapterOf, gainedWithEffect, relicOf, streakDots, xpForNext } from '@es3/core';
+import { artUrl } from './cardArt.js';
 import type { Adventurer, TaleState } from '@es3/core';
 
 export function TaleSince({ adventurer: a, tale }: { adventurer: Adventurer; tale: TaleState }) {
@@ -34,9 +36,31 @@ export function TaleChapter({ adventurer: a }: { adventurer: Adventurer }) {
   const c = chapterOf(a);
   return (
     <section className="tale-chapter" aria-label={`Chapter ${c.n} of ${c.of}`}>
-      <p className="tale-chapter__n">Chapter {c.n} of {c.of}{c.cycle > 1 ? ` · round ${c.cycle}` : ''}</p>
+      <img className="tale-chapter__art" src={artUrl('chapter')} alt="" width={358} height={168} decoding="async" />
+      <p className="tale-chapter__n">
+        Chapter {c.n} of {c.of}{c.cycle > 1 ? ` · round ${c.cycle}` : ''}
+        <span className="tale-chapter__dots" aria-hidden="true">{Array.from({ length: c.of }, (_, i) => <i key={i} data-on={i < c.n || undefined} />)}</span>
+      </p>
       <h3 className="tale-chapter__title">{c.chapter.title}</h3>
       <p className="tale-text">{c.chapter.text}{c.since ? ` ${c.since}` : ''}</p>
+    </section>
+  );
+}
+
+/** The night's ledger (Claude Design board 5): what the walk paid, and the level bar. */
+export function NightLedger({ adventurer: a }: { adventurer: Adventurer }) {
+  const n = a.lastNight;
+  if (!n) return null;
+  const need = xpForNext(a);
+  const title = (id: string) => KEEP_CARDS.find((k) => k.id === id)?.title ?? id;
+  return (
+    <section className="night-ledger" aria-label="What you got today">
+      <p className="night-ledger__head">What you got today</p>
+      <p><span>Experience</span><strong>+{n.xp} XP</strong></p>
+      <p><span>Acts finished</span><strong>{n.acts}</strong></p>
+      {n.kept.length ? <p><span>Kept from three</span><strong className="night-ledger__gold">{n.kept.map(title).join(', ')}</strong></p> : null}
+      <p className="night-ledger__level"><span>Level {a.levels}</span><strong className="night-ledger__gold">{a.xp} / {need} XP{a.xp >= need ? ' · a level waits' : ''}</strong></p>
+      <div className="pack-xp" aria-hidden="true" style={{ '--share': `${Math.min(100, Math.round((a.xp / need) * 100))}%` } as CSSProperties} />
     </section>
   );
 }

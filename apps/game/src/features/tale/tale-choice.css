@@ -72,3 +72,17 @@
 .tale-chapter { display: flex; flex-direction: column; gap: 2px; padding-bottom: var(--space-2); border-bottom: 1px solid color-mix(in oklch, var(--ark-brass) 35%, transparent); }
 .tale-chapter__n { margin: 0; font-size: var(--text-sm); letter-spacing: 0.06em; color: var(--ark-ochre); }
 .tale-chapter__title { margin: 0; font-family: var(--font-gothic); font-weight: 400; font-size: calc(var(--text-body) * 1.35); color: var(--ark-bone); }
+
+/* Chapter art and progress (board 1), the night's ledger (board 5). */
+.tale-chapter__art { display: block; width: calc(100% + 2 * var(--space-4)); max-width: none; height: auto; aspect-ratio: 358 / 168; max-height: 22vh; object-fit: cover; margin: 0 calc(-1 * var(--space-4)) var(--space-1); }
+.tale-chapter__n { display: flex; align-items: center; justify-content: space-between; gap: 8px; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.75rem; font-weight: 600; }
+.tale-chapter__dots { display: inline-flex; gap: 4px; }
+.tale-chapter__dots i { width: 16px; height: 4px; border-radius: 2px; background: var(--ark-line); }
+.tale-chapter__dots i[data-on] { background: var(--ark-gold); }
+.tale-chapter__title { font-size: 2rem; }
+.night-ledger { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--ark-line); border-radius: 16px; background: var(--ark-raise); }
+.night-ledger p { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 1rem; color: var(--ark-ink); }
+.night-ledger strong { text-align: right; }
+.night-ledger .night-ledger__head { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ark-ink-dim); margin-bottom: 4px; }
+.night-ledger__gold { color: var(--ark-gold); }
+.night-ledger__level { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid var(--ark-line); }

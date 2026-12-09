@@ -20,7 +20,7 @@ import { CALLING, TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleWelcome } from './TaleWelcome.js';
 import { TaleLevel } from './TaleLevel.js';
-import { TaleChapter, TaleSince } from './TaleSince.js';
+import { NightLedger, TaleChapter, TaleSince } from './TaleSince.js';
 import './tale-choice.css';
 import { TermSheet } from './TaleTerms.js';
 import { useBackClose } from '../../lib/useBackClose.js';
@@ -29,6 +29,7 @@ import { useDemoWalk, type DemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
 import './tale.css';
 import './arkham.css';
+import './ark-design.css';
 
 export interface TaleLayerProps {
   distanceM: number;
@@ -165,7 +166,8 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
           <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
-          {ending.events.length ? <ul className="tale-events">{ending.events.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
+          <NightLedger adventurer={a} />
+          {ending.events.some((e) => !e.startsWith('Tonight:')) ? <ul className="tale-events">{ending.events.filter((e) => !e.startsWith('Tonight:')).map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           <TaleLevel adventurer={a} onRaise={api.raise} />
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
           {tomorrow && !ending.storyOver ? <p className="tale-truth"><strong>Tomorrow’s paper.</strong> {tomorrow}</p> : null}

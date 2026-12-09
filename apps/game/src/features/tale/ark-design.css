@@ -1,0 +1,152 @@
+/* The tale as drawn on the Claude Design board "Eldritch – käyttöliittymädesign 2026"
+   (UI v0.20, Infinite 2026-12-09: "uudet kortit.. tee tän pohjalta uusi grafiikka").
+   A flat night-violet card with rounded corners, the card's own picture under the aurora
+   at its top, the kind as a chip over it, ways as big rounded buttons with the way forward
+   in gold, bone dice with pips, a row of hand chips. Loaded last: it re-dresses the parts
+   of tale.css and arkham.css. Tokens only. */
+
+/* --- The card ---------------------------------------------------------------- */
+.tale-sheet { filter: drop-shadow(0 12px 24px var(--ark-night)); }
+.tale-face {
+  padding: var(--space-3) var(--space-4) var(--space-3);
+  border: 1px solid var(--ark-line);
+  border-radius: 20px;
+  background: var(--ark-paper);
+  box-shadow: none;
+  -webkit-mask: none;
+  mask: none;
+  overflow: hidden;
+}
+.tale-sheet[data-art] .tale-face { padding-top: 0; }
+.tale-art { position: relative; margin: 0 calc(-1 * var(--space-4)); background: var(--ark-art); }
+.tale-art img { display: block; width: 100%; height: auto; aspect-ratio: 267 / 120; max-height: 24vh; object-fit: cover; object-position: 50% 70%; }
+.tale-art::after { content: ''; position: absolute; inset: auto 0 0; height: 28%; background: linear-gradient(transparent, var(--ark-paper)); pointer-events: none; }
+.tale-art__note {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 1;
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: color-mix(in oklch, var(--ark-night) 85%, transparent);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ark-blood);
+}
+/* The head: chips over the picture, or a quiet line where there is none. */
+.tale-head { border-bottom: 0; padding-bottom: 0; align-items: center; }
+.tale-sheet[data-art] .tale-head { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1; }
+.tale-kind { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ark-ink); }
+.tale-chip-kind, .tale-chip-round { padding: 4px 9px; border-radius: 9px; line-height: 1.2; }
+.tale-chip-kind { background: color-mix(in oklch, var(--accent) 42%, var(--ark-night)); color: var(--ark-bone); }
+.tale-sheet[data-kind='monster'] .tale-chip-kind { background: var(--ark-blood-deep); }
+.tale-chip-round { background: color-mix(in oklch, var(--ark-night) 85%, transparent); }
+.tale-side { padding: 3px 9px; border-radius: 9px; background: color-mix(in oklch, var(--ark-night) 70%, transparent); font-size: 0.9rem; color: var(--ark-ink-dim); }
+
+.tale-title { margin-top: var(--space-2); font-size: 2rem; line-height: 1; text-shadow: none; color: var(--ark-ink); }
+.tale-text { font-size: 1.06rem; line-height: 1.34; color: var(--ark-ink); }
+.tale-foe { border: 1px solid var(--ark-line); border-left: 3px solid var(--ark-blood); border-radius: 10px; background: var(--ark-night); }
+.tale-foe strong { color: var(--ark-blood); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* --- Ways: big rounded buttons, the way forward in gold ----------------------- */
+.tale-options { gap: 7px; }
+.tale-options__head, .tale-hand__head { margin: 0; padding: 0 4px; font-family: var(--font-serif); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ark-ink-dim); }
+.tale-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 6px 12px 6px 16px;
+  border: 1px solid var(--ark-line);
+  border-radius: 16px;
+  background: var(--ark-raise);
+  color: var(--ark-ink);
+  text-align: left;
+}
+.tale-option:hover { border-color: var(--ark-gold); }
+.tale-option__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tale-option__label { font-size: 1.15rem; line-height: 1.1; font-weight: 700; }
+.tale-option__odds { font-family: var(--font-serif); font-size: 0.95rem; line-height: 1.2; font-weight: 400; white-space: normal; color: var(--ark-ink-dim); }
+.tale-option__attr { font-style: normal; font-weight: 700; }
+.tale-option[data-attr='courage'] .tale-option__attr { color: var(--ark-blood); }
+.tale-option[data-attr='attention'] .tale-option__attr { color: var(--ark-cyan); }
+.tale-option[data-attr='composure'] .tale-option__attr { color: var(--s4-spell); }
+.tale-option__risk { flex: none; padding: 4px 10px; border-radius: 10px; background: var(--ark-night); font-size: 0.9rem; font-weight: 600; white-space: nowrap; color: var(--ark-gold); }
+.tale-option[data-risk='likely'] .tale-option__risk { color: var(--ark-clue); }
+.tale-option[data-risk='long shot'] .tale-option__risk, .tale-option[data-risk='needs help'] .tale-option__risk { color: var(--ark-blood); }
+.tale-option[data-primary] { background: var(--ark-gold); border-color: var(--ark-gold); color: var(--ark-gold-ink); }
+.tale-option[data-primary] .tale-option__odds, .tale-option[data-primary] .tale-option__attr { color: var(--ark-gold-dim); }
+.tale-option[data-primary] .tale-option__risk { background: var(--ark-gold-ink); }
+.tale-option:disabled { opacity: 0.5; }
+
+/* --- Bone dice with pips ------------------------------------------------------ */
+.tale-dice { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.tale-die {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--ark-bone-dim);
+  box-shadow: none;
+  rotate: var(--tilt, 0deg);
+}
+.tale-die svg { display: block; width: 100%; height: 100%; fill: var(--ark-bone-ink); }
+.tale-die--hit { background: var(--ark-bone); box-shadow: 0 0 0 3px var(--ark-gold); }
+.tale-die--hit svg { fill: var(--ark-blood-deep); }
+.tale-dice__sum { margin-left: auto; font-weight: 700; color: var(--ark-clue); }
+
+/* --- Hand chips --------------------------------------------------------------- */
+.tale-hand__spend button { min-height: 36px; padding: 6px 11px; border: 1px solid var(--ark-line); border-radius: 12px; font-size: 0.9rem; color: var(--ark-ink); }
+.tale-hand__spend button strong { color: var(--ark-gold); }
+.tale-hand__spend button[aria-pressed='true'] { border: 1px solid var(--ark-gold); background: color-mix(in oklch, var(--ark-gold) 18%, transparent); color: var(--ark-gold); }
+
+/* --- Outcome, acts, buttons --------------------------------------------------- */
+.tale-outcome--pass { color: var(--ark-clue); }
+.tale-outcome--fail { color: var(--ark-blood); }
+.tale-act { font-size: 1.2rem; color: var(--ark-gold); text-shadow: none; padding: 10px 14px; border: 1px solid var(--ark-gold); border-radius: 12px; background: color-mix(in oklch, var(--ark-gold) 10%, var(--ark-night)); }
+.tale-actions--stick { background: linear-gradient(180deg, transparent, var(--ark-paper) 35%); }
+:root[data-tale] .liquid { min-height: 52px; border-radius: 28px; background: var(--ark-gold); box-shadow: none; }
+:root[data-tale] .liquid::before, :root[data-tale] .liquid::after { display: none; }
+:root[data-tale] .liquid__label { color: var(--ark-gold-ink); font-weight: 700; }
+:root[data-tale] .liquid[data-metal='steel'] { background: transparent; border: 1px solid var(--ark-line); }
+:root[data-tale] .liquid[data-metal='steel'] .liquid__label { color: var(--ark-ink); }
+
+/* Daylight keeps its stronger ink. */
+:root[data-tale][data-daylight] .tale-face { background: var(--ark-night); }
+
+/* --- The tabs on the walk bar: icon over word (board 1–8's bottom nav) -------- */
+:root[data-tale] .walk-bar__tabs { gap: 0; margin: 0 calc(-1 * var(--space-3)); padding-top: 4px; border-top: 1px solid var(--ark-line); }
+:root[data-tale] .walk-bar__tabs button { flex-direction: column; gap: 3px; min-height: 56px; border: 0; background: transparent; font-family: var(--font-serif); font-size: 0.8rem; letter-spacing: 0.06em; color: var(--ark-ink-dim); }
+:root[data-tale] .walk-bar__tabs button:hover { color: var(--ark-ink); }
+:root[data-tale] .walk-bar__tabs small { position: absolute; transform: translate(14px, -14px); min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--ark-raise); font-family: var(--font-serif); font-size: 0.7rem; color: var(--ark-gold); }
+:root[data-tale] .walk-bar__tabs button { position: relative; }
+:root[data-tale] .walk-bar { border: 1px solid var(--ark-line); border-radius: 20px; background: var(--ark-paper); box-shadow: 0 10px 26px var(--ark-night); }
+
+/* --- HUD tiles: a small capital label, the value, a bar ----------------------- */
+:root[data-tale] .tale-tile { border: 1px solid var(--ark-line); border-radius: 14px; background: var(--ark-paper); text-align: center; }
+:root[data-tale] .tale-tile dt { font-style: normal; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ark-ink-dim); }
+:root[data-tale] .tale-chip { border: 1px solid var(--ark-line); border-radius: 12px; background: var(--ark-paper); }
+
+/* --- One of three: tall cards with an icon in a ring ------------------------- */
+.tale-choice__head, .tale-level__head { font-size: 1.6rem; color: var(--ark-ink); }
+.tale-choice__card { align-items: center; text-align: center; gap: 4px; padding: 12px 8px; border: 1px solid var(--ark-line); border-top: 1px solid var(--ark-line); border-radius: 16px; background: var(--ark-raise); }
+.tale-choice__icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--ark-night); color: var(--kind); box-shadow: 0 0 0 2px color-mix(in oklch, var(--kind) 45%, transparent); }
+.tale-choice__kind { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+.tale-choice__card strong { font-family: var(--font-gothic); font-weight: 400; font-size: 1.25rem; line-height: 1.05; color: var(--ark-ink); }
+.tale-choice__what { font-size: 0.85rem; }
+.tale-choice__card[aria-pressed='true'] { border: 2px solid var(--ark-gold); background: color-mix(in oklch, var(--ark-gold) 12%, var(--ark-raise)); }
+.tale-choice__card[data-kind='spell'] { --kind: var(--s4-spell); }
+.tale-choice__card[data-kind='mind'] { --kind: var(--ark-cyan); }
+
+/* --- Level picks: icon, then the change ---------------------------------------- */
+.tale-level { border: 1px solid var(--ark-line); border-radius: 16px; background: var(--ark-night); }
+.tale-level__row { grid-template-columns: minmax(0, 1fr); }
+.tale-level__pick { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 62px; border-radius: 14px; border: 1px solid var(--ark-line); background: var(--ark-raise); }
+.tale-level__icon { grid-row: span 2; color: var(--kind); }
+.tale-level__pick strong { font-size: 1.1rem; }
+
+/* Quieter frames: no figure over a chapter or the adventurer's own card; tabs without counts. */
+.tale-sheet:has(.tale-chapter) .tale-sigil, .tale-sheet:has(.char) .tale-sigil, .tale-sheet:has(.pack-tabs) .tale-sigil { display: none; }
+:root[data-tale] .walk-bar__tabs small { display: none; }
+.night-ledger p span { flex: none; }

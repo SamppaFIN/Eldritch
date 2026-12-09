@@ -29,22 +29,32 @@ export interface TaleFrameProps {
   titleId: string;
   head: ReactNode;
   side?: ReactNode;
+  /** The card's picture (cardArt.ts): drawn at the top with the head's chips over it. */
+  art?: string | undefined;
+  /** A line over the picture's lower right: a monster's might and hits left. */
+  artNote?: ReactNode;
   children: ReactNode;
 }
 
-export function TaleFrame({ kind, id, titleId, head, side, children }: TaleFrameProps) {
+export function TaleFrame({ kind, id, titleId, head, side, art, artNote, children }: TaleFrameProps) {
   return (
-    <section className="tale-sheet" aria-labelledby={titleId} data-kind={kind} style={{ '--accent': SIGIL_ACCENT[kind] } as CSSProperties}>
+    <section className="tale-sheet" aria-labelledby={titleId} data-kind={kind} data-art={art ? '' : undefined} style={{ '--accent': SIGIL_ACCENT[kind] } as CSSProperties}>
       <div className="tale-rim">
         <div className="tale-face">
+          {art ? (
+            <div className="tale-art">
+              <img src={art} alt="" width={267} height={120} decoding="async" />
+              {artNote ? <p className="tale-art__note">{artNote}</p> : null}
+            </div>
+          ) : null}
           <div className="tale-head">
             <p className="tale-kind">{head}</p>
             {side ? <p className="tale-side">{side}</p> : null}
           </div>
-          <svg className="tale-sigil" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          {art ? null : <svg className="tale-sigil" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
             <circle cx="100" cy="100" r="92" className="tale-sigil__ring" />
             <path d={sigil(kind, id)} pathLength={1} className="tale-sigil__path" />
-          </svg>
+          </svg>}
           {children}
         </div>
       </div>

@@ -13,6 +13,7 @@ import type { Adventurer, TaleState } from '@es3/core';
 import { Liquid } from './parts.js';
 import type { DemoWalk } from './useDemoWalk.js';
 import type { PackView } from './TalePack.js';
+import { Icon } from './icons.js';
 
 const km = (m: number) => (m / 1000).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.ceil((ms % 60_000) / 1000) % 60).padStart(2, '0')}`;
@@ -88,9 +89,9 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
       ) : null}
 
       <nav className="walk-bar__tabs" aria-label="Your card">
-        <button type="button" aria-label="Character" onClick={() => onPack('character')}>Character<small>Lv {a.levels}</small></button>
-        <button type="button" aria-label="Pack" onClick={() => onPack('pack')}>Pack<small>{a.items.length + a.spells.length + a.skills.length}</small></button>
-        <button type="button" aria-label="Places" onClick={() => onPack('places')}>Places<small>{placeCount}</small></button>
+        <button type="button" aria-label="Character" onClick={() => onPack('character')}><Icon name="character" />Character<small>Lv {a.levels}</small></button>
+        <button type="button" aria-label="Pack" onClick={() => onPack('pack')}><Icon name="pack" />Pack<small>{a.items.length + a.spells.length + a.skills.length}</small></button>
+        <button type="button" aria-label="Places" onClick={() => onPack('places')}><Icon name="places" />Places<small>{placeCount}</small></button>
       </nav>
       <div className="walk-bar__do">
         {a.ended || (tale && !canSkip) ? null : walk?.done && !tale ? (

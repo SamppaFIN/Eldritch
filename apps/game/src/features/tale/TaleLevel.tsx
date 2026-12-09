@@ -5,6 +5,7 @@
 import { ATTRIBUTE_NAME, canLevel, levelChoices, maxMind, nextTalent } from '@es3/core';
 import type { Adventurer, LevelChoice } from '@es3/core';
 import { useFirstTime } from './useFirstTime.js';
+import { Icon } from './icons.js';
 
 const WHAT: Readonly<Record<LevelChoice, string>> = {
   courage: 'fight and face things: monsters, doors, the dark',
@@ -31,6 +32,7 @@ export function TaleLevel({ adventurer: a, onRaise }: { adventurer: Adventurer; 
       <div className="tale-level__row">
         {levelChoices(a).map((c) => (
           <button key={c} type="button" className="tale-level__pick" data-attr={c} onClick={() => onRaise(c)}>
+            <span className="tale-level__icon"><Icon name={c === 'mind' ? 'composure' : c} /></span>
             <strong>{label(a, c)}</strong>
             <span>{c === 'talent' ? `${nextTalent(a)?.rule}. ${nextTalent(a)?.text}` : WHAT[c]}</span>
           </button>

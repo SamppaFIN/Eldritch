@@ -6,6 +6,7 @@
 import { KEEP_CARDS, cardEffect, kindOf } from '@es3/core';
 import type { TaleOffer } from '@es3/core';
 import { useFirstTime } from './useFirstTime.js';
+import { Icon } from './icons.js';
 
 const KIND_NAME: Readonly<Record<string, string>> = { item: 'Item', skill: 'Skill', spell: 'Spell', mind: 'Rest' };
 
@@ -33,6 +34,7 @@ export function TaleChoice({ offer, onTake }: { offer: TaleOffer; onTake: (id: s
               aria-label={`${kept ? 'Kept' : 'Take'}: ${nameOf(id)}, ${KIND_NAME[kind]}. ${whatOf(id)}`}
               onClick={() => (kept ? undefined : onTake(id))}
             >
+              <span className="tale-choice__icon"><Icon name={kind} size={30} /></span>
               <span className="tale-choice__kind">{kept ? '✓ ' : ''}{KIND_NAME[kind]}</span>
               <strong>{nameOf(id)}</strong>
               <span className="tale-choice__what">{whatOf(id)}</span>

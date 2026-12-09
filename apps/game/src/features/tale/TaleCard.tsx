@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, SPECIAL_TEXT, canMythos, isBoss, foeLine, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, ROUNDS, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
@@ -18,6 +18,7 @@ import './tale-choice.css';
 import { Linked } from './TaleTerms.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
+import { artFor } from './cardArt.js';
 
 /** What each way of a fight does, beside its dice. */
 const WAY_NOTE: Readonly<Record<string, string>> = { attack: 'each 5–6 hits', defend: 'no blow, +1 die next', flee: 'away, no clue' };
@@ -30,16 +31,27 @@ export const gainedLabel = (id: string | undefined): string | null => (!id ? nul
 const odds = (dice: number, need: number, clues: number): string =>
   `${dice} ${dice === 1 ? 'die' : 'dice'} · need ${need} · ${clues ? `+${clues} clue${clues === 1 ? '' : 's'}` : 'no clue'}`;
 
+/** Pips on a bone die (Claude Design board 3), as a 3×3 grid of places. */
+const PIPS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
+  1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]], 4: [[1, 1], [3, 1], [1, 3], [3, 3]],
+  5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]], 6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]],
+};
+
 function Dice({ faces }: { faces: readonly number[] }) {
   const hits = faces.filter((f) => f >= 5).length;
   return (
     <p className="tale-dice" aria-label={`Dice: ${faces.join(', ')}. ${hits} success${hits === 1 ? '' : 'es'}; five and six succeed.`}>
       {faces.map((f, i) => (
-        <span key={i} className={f >= 5 ? 'tale-die tale-die--hit' : 'tale-die'} style={{ animationDelay: `${i * 0.09}s`, '--spin': `${((f * 137 + i * 211) % 600) - 300}deg` } as CSSProperties} aria-hidden="true">{f}</span>
+        <span key={i} className={f >= 5 ? 'tale-die tale-die--hit' : 'tale-die'} style={{ animationDelay: `${i * 0.09}s`, '--spin': `${((f * 137 + i * 211) % 600) - 300}deg`, '--tilt': `${((f * 7 + i * 5) % 13) - 6}deg` } as CSSProperties} aria-hidden="true">
+          <svg viewBox="0 0 40 40" focusable="false">{(PIPS[f] ?? []).map(([x, y], k) => <circle key={k} cx={4 + x * 8} cy={4 + y * 8} r="3" />)}</svg>
+        </span>
       ))}
+      <span className="tale-dice__sum">{hits} {hits === 1 ? 'success' : 'successes'}</span>
     </p>
   );
 }
+
+const RANK: Readonly<Record<string, number>> = { likely: 0, even: 1, 'long shot': 2, 'needs help': 3 };
 
 export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventurer: Adventurer; api: TaleApi }) {
   const p = tale.current;
@@ -74,9 +86,20 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const special = monster ? foeOf(card).special : undefined;
   // Never a card with every way shut: then all of them stay open, long shots or not.
   const stuck = ways.every((w) => w.risk === 'needs help');
+  // The way forward in gold (board 3): the best odds, the first of equals.
+  const primary = ways.reduce((best, w) => (RANK[w.risk]! < RANK[ways[best]!.risk]! ? w.i : best), 0);
+  const foe = monster ? foeOf(card) : null;
+  const left = foe ? (p.fight?.toughness ?? foe.toughness) - (p.fight?.wounds ?? 0) : 0;
+  const head = (
+    <>
+      <span className="tale-chip-kind">{isBoss(card.id) ? 'Last monster' : `${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`}</span>
+      {p.fight ? <span className="tale-chip-round">Round {p.fight.round} of {ROUNDS}</span> : null}
+    </>
+  );
 
   return (
-    <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={isBoss(card.id) ? 'The last monster' : `${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`} side={`card ${tale.encounters}`}>
+    <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={head} side={`card ${tale.encounters}`} art={artFor(card.id, card.kind)}
+      artNote={foe ? `Might ${foe.might} · ${left} hit${left === 1 ? '' : 's'} left` : undefined}>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
       <p className="tale-text">{card.text}</p>
       {p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i}><Linked text={e} /></li>)}</ul> : null}
@@ -84,7 +107,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
       {p.phase === 'choose' ? (
         <>
           {monster ? <FirstTip id="fight">A monster is fought in rounds. Attack hits on each 5–6 until it falls; hold your ground to take no blow and gain a die; or flee. A miss lets it strike.</FirstTip> : null}
-          {monster ? <p className="tale-foe"><strong>{foeLine(card, p.fight)}</strong>{special ? ` · ${SPECIAL_TEXT[special]}` : ''}</p> : null}
+          {special ? <p className="tale-foe"><strong>Special.</strong> {SPECIAL_TEXT[special]}</p> : null}
           {p.fight && p.faces ? <Dice faces={p.faces} /> : null}
           {p.fight && after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i}><Linked text={e} /></li>)}</ul> : null}
           {tale.encounters === 1 || tale.streak >= 2 ? (
@@ -92,13 +115,18 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
               {[tale.encounters === 1 ? 'A 5 or 6 on a die is a success.' : '', tale.streak >= 2 ? 'Second wind: +1 die after two misses.' : ''].filter(Boolean).join(' ')}
             </p>
           ) : null}
-          <div className="tale-options">
+          <div className="tale-options" role="group" aria-label="Choose a way">
+            <p className="tale-options__head" aria-hidden="true">Choose a way</p>
             {ways.map(({ o, i, dice, need, risk, way }) => {
+              const sub = way ? `${dice} ${dice === 1 ? 'die' : 'dice'} · ${WAY_NOTE[way]}` : odds(dice, need, clueReward(card, need));
+              const more = !way && i > 0 && clueReward(card, need) > clueReward(card, optionNeed(p.diff, 0)) ? ' · pays more' : '';
               return (
-                <button key={o.label} type="button" className="tale-option" data-risk={risk} disabled={risk === 'needs help' && !stuck} onClick={() => api.choose(i, extras)}>
-                  <span className="tale-option__label">{o.label}</span>
-                  <span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}{way ? '' : i > 0 && clueReward(card, need) > clueReward(card, optionNeed(p.diff, 0)) ? ' · pays more' : ''}</span>
-                  <span className="tale-option__odds">{way ? `${dice} ${dice === 1 ? 'die' : 'dice'} · ${WAY_NOTE[way]}` : odds(dice, need, clueReward(card, need))} · <strong>{risk}</strong></span>
+                <button key={o.label} type="button" className="tale-option" data-risk={risk} data-attr={o.attr} data-primary={i === primary || undefined} disabled={risk === 'needs help' && !stuck} onClick={() => api.choose(i, extras)}>
+                  <span className="tale-option__main">
+                    <span className="tale-option__label">{o.label}</span>
+                    <span className="tale-option__odds"><span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}</span> · {sub}{more}</span>
+                  </span>
+                  <strong className="tale-option__risk">{risk}</strong>
                 </button>
               );
             })}

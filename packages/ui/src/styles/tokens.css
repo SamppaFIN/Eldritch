@@ -137,23 +137,35 @@
   --liquid-tint-steel: oklch(0.8 0.02 265 / 0.08);
   /* Card accents beyond the core palette: horror, spell, madness and the Dockworker's copper. */
   --s4-horror: oklch(0.66 0.17 318);
-  --s4-spell: oklch(0.78 0.12 300);
+  --s4-spell: oklch(0.776 0.113 298);
   --s4-madness: oklch(0.74 0.17 350);
   --s4-copper: oklch(0.76 0.15 55);
 
   /* --- Arkham: the tale's own look (Infinite 2026-12-05, "ARKHAM HORROR GPS-PELI") ----
      1920s Arkham: gothic, faded paper, fog. A dark violet ground, gold-brown ink, blood and
      ochre for danger, a faded green for clues. A gothic title over a clear serif. */
-  --ark-night: oklch(0.16 0.045 305);
-  --ark-paper: oklch(0.215 0.038 318);
+  /* Retuned to the Claude Design board "Eldritch – käyttöliittymädesign 2026" (UI v0.20):
+     a flat night-violet card on a darker night, gold for the way forward, coral for danger,
+     green for clues, cyan for the safe way, violet for spells. */
+  --ark-night: oklch(0.17 0.038 300);
+  --ark-paper: oklch(0.214 0.042 303);
+  --ark-raise: oklch(0.247 0.052 303);
+  --ark-line: oklch(0.32 0.063 304);
+  --ark-art: oklch(0.184 0.046 298);
   --ark-paper-warm: oklch(0.25 0.04 40);
-  --ark-ink: oklch(0.84 0.085 80);
-  --ark-ink-dim: oklch(0.72 0.055 72);
-  --ark-brass: oklch(0.7 0.11 72);
-  --ark-blood: oklch(0.6 0.17 28);
-  --ark-ochre: oklch(0.72 0.14 62);
-  --ark-clue: oklch(0.76 0.08 150);
-  --ark-bone: oklch(0.9 0.035 85);
+  --ark-ink: oklch(0.88 0.069 86);
+  --ark-ink-dim: oklch(0.723 0.058 80);
+  --ark-brass: oklch(0.741 0.112 78);
+  --ark-gold: oklch(0.741 0.112 78);
+  --ark-gold-ink: oklch(0.183 0.027 70);
+  --ark-gold-dim: oklch(0.301 0.053 77);
+  --ark-blood: oklch(0.737 0.131 35);
+  --ark-blood-deep: oklch(0.437 0.127 32);
+  --ark-ochre: oklch(0.741 0.112 78);
+  --ark-clue: oklch(0.801 0.091 151);
+  --ark-cyan: oklch(0.845 0.107 180);
+  --ark-bone: oklch(0.921 0.034 86);
+  --ark-bone-dim: oklch(0.823 0.034 85);
   --ark-bone-ink: oklch(0.25 0.04 40);
   --ark-fog: oklch(0.78 0.03 300 / 0.13);
   --font-gothic: 'Pirata One', 'UnifrakturMaguntia', 'Iowan Old Style', Georgia, serif;

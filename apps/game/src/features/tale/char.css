@@ -1,0 +1,74 @@
+/* The Character view and the Pack grid, as on the Claude Design boards 6 and 7 (UI v0.20). */
+.char { display: flex; flex-direction: column; gap: var(--space-2); }
+.char-head { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
+.char-portrait { width: 96px; height: 116px; }
+.char-portrait__frame { fill: var(--ark-paper); stroke: var(--ark-gold); stroke-width: 1.5; }
+.char-portrait__aurora { fill: none; stroke: var(--ark-cyan); stroke-width: 10; opacity: 0.14; }
+.char-portrait__coat { fill: color-mix(in oklch, var(--calling) 45%, var(--ark-night)); }
+.char-portrait__collar { fill: none; stroke: var(--ark-night); stroke-width: 2; }
+.char-portrait__face { fill: color-mix(in oklch, var(--ark-bone) 70%, var(--ark-paper-warm)); }
+.char-portrait__hat { fill: color-mix(in oklch, var(--calling) 30%, var(--ark-night)); }
+.char-portrait__mouth { fill: none; stroke: var(--ark-bone-ink); stroke-width: 1.8; stroke-linecap: round; }
+.char-head__main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.char-calling { align-self: flex-start; margin: 0; padding: 3px 9px; border-radius: 9px; background: var(--ark-gold-dim); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ark-gold); }
+.char-name { margin: 0; font-family: var(--font-gothic); font-size: 1.5rem; line-height: 1.05; color: var(--ark-ink); }
+.char-level { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 0.95rem; color: var(--ark-ink-dim); }
+.char-level strong { color: var(--ark-ink); }
+.char-next { margin: 0; font-size: 0.85rem; color: var(--ark-ink-dim); }
+.char-lore { margin: 0; font-style: italic; font-size: 0.98rem; color: var(--ark-ink-dim); }
+.char-attrs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.char-attrs > div { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border: 1px solid var(--ark-line); border-radius: 14px; background: var(--ark-raise); }
+.char-attrs dt { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ark-ink-dim); }
+.char-attrs dd { margin: 0; font-family: var(--font-gothic); font-size: 2.2rem; line-height: 1; color: var(--ark-ink); }
+.char-attrs dd.char-attrs__does { font-family: var(--font-serif); font-size: 0.85rem; color: var(--ark-ink-dim); }
+.char-attrs [data-attr='courage'] dd:first-of-type { color: var(--ark-blood); }
+.char-attrs [data-attr='attention'] dd:first-of-type { color: var(--ark-cyan); }
+.char-attrs [data-attr='composure'] dd:first-of-type { color: var(--s4-spell); }
+.char-gauges { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px 12px; border: 1px solid var(--ark-line); border-radius: 14px; background: var(--ark-raise); }
+.char-gauges > div { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; gap: 8px; }
+.char-gauges dt { font-size: 0.98rem; color: var(--ark-ink); }
+.char-gauges dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; font-size: 0.82rem; color: var(--ark-ink-dim); }
+.char-pips { display: inline-flex; gap: 4px; }
+.char-pips i { width: 16px; height: 8px; border-radius: 4px; background: var(--ark-line); }
+.char-pips[data-tone='mind'] i[data-on] { background: var(--ark-bone-dim); }
+.char-pips[data-tone='horror'] i[data-on] { background: var(--s4-spell); }
+.char-pips[data-tone='insanity'] i[data-on] { background: var(--ark-blood); }
+.char-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.char-box { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--ark-line); border-radius: 14px; background: var(--ark-raise); font-size: 0.9rem; color: var(--ark-ink-dim); }
+.char-box strong { font-size: 1.02rem; color: var(--ark-ink); }
+.char-box--gift { border-color: var(--ark-gold); }
+.char-box__label, .char-label { margin: 0; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ark-ink-dim); }
+.char-box--gift .char-box__label { color: var(--ark-gold); }
+.char-track { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.char-track::before { content: ''; position: absolute; top: 15px; left: 16%; right: 16%; height: 2px; background: var(--ark-line); }
+.char-track li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font-size: 0.82rem; color: var(--ark-ink-dim); }
+.char-track__node { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ark-line); background: var(--ark-paper); color: var(--ark-night); font-weight: 700; }
+.char-track [data-state='learned'] .char-track__node { border-color: var(--ark-clue); background: var(--ark-clue); }
+.char-track [data-state='next'] .char-track__node { border-color: var(--ark-gold); }
+.char-track__level { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.char-track strong { color: var(--ark-ink); font-size: 0.95rem; }
+.char-track [data-state='later'] strong { color: var(--ark-ink-dim); }
+.char-streak { margin: 0; font-size: 0.9rem; color: var(--ark-ink-dim); }
+.char-streak span { letter-spacing: 0.12em; color: var(--ark-cyan); }
+.char-relic { margin: 0; padding: 10px 12px; border: 1px solid var(--ark-gold); border-radius: 14px; background: color-mix(in oklch, var(--ark-gold) 10%, var(--ark-night)); font-size: 0.92rem; }
+.char-relic .char-box__label { color: var(--ark-gold); }
+
+/* --- The pack as a deck of small cards (board 7) ------------------------------ */
+.pack-cap { margin: 0; font-size: 0.92rem; color: var(--ark-ink-dim); }
+.pack-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pack-card { --kind: var(--ark-gold); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; padding: 10px 6px; border: 1px solid var(--ark-line); border-top: 3px solid var(--kind); border-radius: 14px; background: var(--ark-raise); font-size: 0.82rem; line-height: 1.25; color: var(--ark-ink-dim); overflow-wrap: anywhere; }
+.pack-card svg { color: var(--kind); }
+.pack-card[data-kind='skill'] { --kind: var(--ark-clue); }
+.pack-card[data-kind='spell'] { --kind: var(--s4-spell); }
+.pack-card[data-kind='mythos'] { --kind: var(--ark-cyan); }
+.pack-card__kind { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--kind); }
+.pack-card strong { font-size: 0.98rem; color: var(--ark-ink); }
+.pack-head span { float: right; font-size: 0.85rem; font-family: var(--font-serif); color: var(--ark-ink-dim); text-transform: none; letter-spacing: 0; }
+.pack-relics { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pack-relics li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--ark-gold); border-radius: 14px; background: color-mix(in oklch, var(--ark-gold) 10%, var(--ark-night)); color: var(--ark-ink); font-size: 0.92rem; }
+.pack-relics li svg { color: var(--ark-gold); }
+.pack-relics strong { display: block; font-family: var(--font-gothic); font-weight: 400; font-size: 1.2rem; color: var(--ark-gold); }
+.pack-relics em { display: block; color: var(--ark-ink-dim); }
+.pack-relics--waiting li { border-style: dashed; border-color: var(--ark-line); background: transparent; color: var(--ark-ink-dim); }
+.pack-relics--waiting li svg { color: var(--ark-ink-dim); }
+.pack-relics--waiting strong { font-family: var(--font-serif); font-weight: 700; font-size: 1rem; color: var(--ark-ink); }

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 168">
+<rect width="358" height="168" fill="#150d24"/>
+<path d="M0 46 C60 18 110 60 170 34 S290 20 358 44" fill="none" stroke="#74e3cf" stroke-width="14" opacity=".16"/>
+<path d="M0 62 C70 40 120 78 190 52 S300 44 358 66" fill="none" stroke="#93cfa0" stroke-width="9" opacity=".2"/>
+<path d="M0 30 C80 10 140 40 210 20 S310 8 358 26" fill="none" stroke="#bfa6f5" stroke-width="6" opacity=".22"/>
+<g fill="#ecd5a4" opacity=".7"><circle cx="40" cy="20" r="1"/><circle cx="120" cy="12" r="1.2"/><circle cx="262" cy="16" r="1"/><circle cx="318" cy="38" r="1.2"/><circle cx="196" cy="8" r="1"/></g>
+<path d="M0 168 V120 h28 l14-16 l14 16 l14-16 l14 16 l14-16 l14 16 h10 V84 h12 V120 h214 V168 Z" fill="#0c0714"/>
+<rect x="60" y="134" width="16" height="34" fill="#d2a253" opacity=".85"/>
+<g fill="#0c0714" stroke="#3a2a4d" stroke-width="1"><path d="M96 168 v-20 a6 6 0 0 1 12 0 v20z"/><path d="M118 168 v-23 a6 6 0 0 1 12 0 v23z"/><path d="M140 168 v-19 a6 6 0 0 1 12 0 v19z"/><path d="M162 168 v-24 a6 6 0 0 1 12 0 v24z"/><path d="M184 168 v-20 a6 6 0 0 1 12 0 v20z"/></g>
+<g transform="rotate(-8 268 104)"><path d="M206 70 h124 v20 a8 8 0 0 0 0 16 v20 h-124 v-20 a8 8 0 0 0 0-16 z" fill="#efe4cc"/><path d="M232 74 v48" stroke="#2a1c14" stroke-width="1.2" stroke-dasharray="3 4"/><text x="282" y="94" text-anchor="middle" font-family="Crimson Pro, Georgia, serif" font-size="11" letter-spacing="2.5" fill="#2a1c14">NUMBER</text><text x="282" y="119" text-anchor="middle" font-family="Georgia, serif" font-size="27" fill="#8a2f1f">1883</text></g>
+</svg>

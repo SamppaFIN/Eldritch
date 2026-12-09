@@ -11,15 +11,27 @@
  */
 import type { CSSProperties } from 'react';
 import {
-  ATTRIBUTES, ATTRIBUTE_NAME, comingTalent, relicOf, streakDots, talentOf, HORROR_FLIP, PLACE_NAME, nearestPlace, INSANITY_END, KEEP_CARDS, MADNESS, WEATHER_NAME, auroraOn, cardEffect, classOf, maxMind, mythosCost,
-  winterWeather, xpForNext,
+  ITEM_CAP, SKILL_CAP, SPELL_CAP, relicOf, PLACE_NAME, nearestPlace, KEEP_CARDS, MADNESS, WEATHER_NAME, auroraOn, cardEffect, classOf, mythosCost,
+  winterWeather,
 } from '@es3/core';
 import type { Adventurer, Chronicle, LevelChoice, KeepCard, LatLng, TalePlace } from '@es3/core';
 import { localDay } from './taleStore.js';
 import type { Settings } from '../hud/settings.js';
 import { Liquid, TaleFrame } from './parts.js';
-import { Term } from './TaleTerms.js';
-import { TaleLevel } from './TaleLevel.js';
+import { TaleCharacter } from './TaleCharacter.js';
+import { Icon } from './icons.js';
+import './char.css';
+
+function PackCard({ kind, title, text }: { kind: string; title: string; text: string }) {
+  return (
+    <li className="pack-card" data-kind={kind}>
+      <Icon name={kind} size={26} />
+      <span className="pack-card__kind">{kind}</span>
+      <strong>{title}</strong>
+      <span>{text}</span>
+    </li>
+  );
+}
 import { CALLING } from './TaleOpening.js';
 import type { Sky } from './taleFlow.js';
 import './pack.css';
@@ -57,7 +69,6 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
   const madness = a.madness.map((id) => MADNESS.find((m) => m.id === id)).filter((m) => m !== undefined);
   const compass = point && a.items.includes('home-compass') ? nearestPlace(places, 'mythos', point) : null;
   const toggle = (k: 'sound' | 'vibration' | 'calmPace') => onSettings({ ...settings, [k]: !settings[k] });
-  const need = xpForNext(a);
 
   return (
     <TaleFrame kind="landmark" id={`pack:${a.name}:${a.cls}`} titleId="tale-pack-title" head={VIEWS.find((v) => v.id === view)!.name} side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
@@ -70,27 +81,7 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
 
       {view === 'character' ? (
       <>
-      <dl className="pack-stats">
-        {ATTRIBUTES.map((k) => (
-          <div key={k}><dt><Term id={k}>{ATTRIBUTE_NAME[k]}</Term></dt><dd>{a.attrs[k]}</dd></div>
-        ))}
-        <div><dt><Term id="mind">Mind</Term></dt><dd>{a.mind}/{maxMind(a)}</dd></div>
-        <div><dt><Term id="horror">Horror</Term></dt><dd>{a.horror}/{HORROR_FLIP}</dd></div>
-        <div><dt><Term id="insanity">Insanity</Term></dt><dd>{a.insanity}/{INSANITY_END}</dd></div>
-      </dl>
-      <p className="tale-note pack-level"><strong>Level {a.levels}</strong> · {a.xp}/{need} XP · {a.xp >= need ? 'a level waits' : `${need - a.xp} to the next level`}</p>
-      <div className="pack-xp" role="progressbar" aria-label="Experience to the next level" aria-valuemin={0} aria-valuemax={need} aria-valuenow={a.xp} style={{ '--share': `${Math.min(100, Math.round((a.xp / need) * 100))}%` } as CSSProperties} />
-      <p className="tale-foot">Tales told {a.tales} · acts {a.acts ?? 0}. A passed test pays 1 XP, an act 3, the last monster 5; every walk at least 2.</p>
-      {a.talents?.length ? (
-        <ul className="pack-list">
-          {a.talents.map((id) => talentOf(id)).filter((t) => t !== undefined).map((t) => <li key={t.id}><strong>{t.name}</strong> · {t.rule}</li>)}
-        </ul>
-      ) : null}
-      {comingTalent(a) ? <p className="tale-foot">Next talent at level {comingTalent(a)!.level}: <strong>{comingTalent(a)!.talent.name}</strong> — {comingTalent(a)!.talent.rule.toLowerCase()}.</p> : null}
-      {a.streak ? <p className="tale-note"><span aria-hidden="true">{streakDots(a.streak.count)}</span> {a.streak.count} walking day{a.streak.count === 1 ? '' : 's'} in a row (one day off is forgiven; the seventh brings a relic).</p> : null}
-      {onRaise ? <TaleLevel adventurer={a} onRaise={onRaise} /> : null}
-      <p className="tale-note tale-gift" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}><strong>{cls.ability.name}.</strong> {cls.ability.text}</p>
-      <p className="tale-foot"><strong>{cls.weakness.name}.</strong> {cls.weakness.text}</p>
+      <TaleCharacter adventurer={a} onRaise={onRaise} />
       {chronicles.length ? (
         <>
           <h3 className="pack-head">The Chronicles</h3>
@@ -107,21 +98,22 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
 
       {view === 'pack' ? (
       <>
-      <h3 className="pack-head">Carried</h3>
+      <p className="pack-cap">{a.items.length} of {ITEM_CAP} items · {a.spells.length} of {SPELL_CAP} spells · {a.skills.length} of {SKILL_CAP} skills. Every reward is one of three; a full pack lets go of the oldest.</p>
+      <ul className="pack-grid" aria-label="Carried">
+        {a.items.map((id) => <PackCard key={id} kind="item" title={card(id)?.title ?? id} text={`${what(card(id))}${a.heirloom === id ? ' · heirloom' : ''}`} />)}
+        {a.spells.map((id) => <PackCard key={id} kind="spell" title={card(id)?.title ?? id} text={`+2 dice once a walk${card(id)?.vs ? `, +3 against ${card(id)!.vs}s` : ''}`} />)}
+        {a.skills.map((id, i) => <PackCard key={`${id}-${i}`} kind="skill" title={card(id)?.title ?? id} text="+1 die, then spent" />)}
+        <PackCard kind="mythos" title="Mythos" text={`${a.mythos ? `${a.mythos} held free · ` : ''}${a.steps.toLocaleString('en-GB')} steps; one costs ${mythosCost(true)}. +2 dice, the Shadow +1.`} />
+      </ul>
+      <p className="pack-head">Relics · change a rule <span>take no pack slot</span></p>
       {a.relics?.length ? (
-        <ul className="pack-list">
-          {a.relics.map((id) => relicOf(id)).filter((r) => r !== undefined).map((r) => <li key={r.id}><strong>{r.title}</strong> · relic: {r.rule} <em>{r.text}</em></li>)}
+        <ul className="pack-relics">
+          {a.relics.map((id) => relicOf(id)).filter((r) => r !== undefined).map((r) => <li key={r.id}><Icon name="relic" size={26} /><span><strong>{r.title}</strong>{r.rule} <em>{r.text}</em></span></li>)}
         </ul>
       ) : null}
-      <ul className="pack-list">
-        {a.items.map((id) => (
-          <li key={id}><strong>{card(id)?.title ?? id}</strong> · {what(card(id))}{a.heirloom === id ? ' · heirloom' : ''}</li>
-        ))}
-        {a.spells.map((id) => (
-          <li key={id}><strong>{card(id)?.title ?? id}</strong> · spell, +2 dice once a walk{card(id)?.vs ? `, +3 against ${card(id)!.vs}s` : ''}</li>
-        ))}
-        {a.skills.length ? <li><strong>Skills ×{a.skills.length}</strong> · +1 die each, then spent ({a.skills.map((id) => card(id)?.title ?? id).join(', ')})</li> : null}
-        <li><strong>Mythos</strong> · {a.mythos ? `${a.mythos} held free · ` : ''}{a.steps.toLocaleString('en-GB')} steps, one costs {mythosCost(true)}</li>
+      <ul className="pack-relics pack-relics--waiting">
+        <li><Icon name="relic" size={26} /><span><strong>Seventh walking day</strong>{a.streak ? `${Math.max(0, 7 - (((a.streak.count - 1) % 7) + 1))} more days in a row bring the next.` : 'Walk seven days in a row.'}</span></li>
+        <li><Icon name="relic" size={26} /><span><strong>The tale’s last monster</strong>Beat it after two acts and it leaves one behind.</span></li>
       </ul>
 
       {madness.length ? (
