@@ -150,3 +150,7 @@
 .tale-sheet:has(.tale-chapter) .tale-sigil, .tale-sheet:has(.char) .tale-sigil, .tale-sheet:has(.pack-tabs) .tale-sigil { display: none; }
 :root[data-tale] .walk-bar__tabs small { display: none; }
 .night-ledger p span { flex: none; }
+
+/* The walk bar sits on the screen's foot, the tabs as its bottom nav (boards 1–8). */
+:root[data-tale] .walk-bar { left: 0; right: 0; bottom: 0; border-width: 1px 0 0; border-radius: 20px 20px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+:root[data-tale] .walk-bar__tabs { margin: 0 calc(-1 * var(--space-3)); padding: 2px var(--space-2) 2px; background: var(--ark-paper); }

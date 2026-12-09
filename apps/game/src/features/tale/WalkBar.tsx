@@ -88,11 +88,6 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
         <div className="walk-bar__meter" style={{ '--share': `${Math.round(until.share * 100)}%` } as CSSProperties} role="progressbar" aria-label="Next card" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(until.share * 100)} />
       ) : null}
 
-      <nav className="walk-bar__tabs" aria-label="Your card">
-        <button type="button" aria-label="Character" onClick={() => onPack('character')}><Icon name="character" />Character<small>Lv {a.levels}</small></button>
-        <button type="button" aria-label="Pack" onClick={() => onPack('pack')}><Icon name="pack" />Pack<small>{a.items.length + a.spells.length + a.skills.length}</small></button>
-        <button type="button" aria-label="Places" onClick={() => onPack('places')}><Icon name="places" />Places<small>{placeCount}</small></button>
-      </nav>
       <div className="walk-bar__do">
         {a.ended || (tale && !canSkip) ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
@@ -111,6 +106,11 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
           <Liquid small metal="steel" onClick={onEnd}>End the walk</Liquid>
         ) : null}
       </div>
+      <nav className="walk-bar__tabs" aria-label="Your card">
+        <button type="button" aria-label="Character" onClick={() => onPack('character')}><Icon name="character" />Character<small>Lv {a.levels}</small></button>
+        <button type="button" aria-label="Pack" onClick={() => onPack('pack')}><Icon name="pack" />Pack<small>{a.items.length + a.spells.length + a.skills.length}</small></button>
+        <button type="button" aria-label="Places" onClick={() => onPack('places')}><Icon name="places" />Places<small>{placeCount}</small></button>
+      </nav>
     </div>
   );
 }

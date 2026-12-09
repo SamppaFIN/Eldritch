@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 267 120"><rect width="267" height="120" fill="#150d24"/><g fill="#ecd5a4" opacity=".7"><circle cx="30" cy="14" r="1"/><circle cx="96" cy="8" r="1.2"/><circle cx="170" cy="18" r="1"/><circle cx="236" cy="9" r="1.2"/></g><path d="M0 34 C50 12 100 46 150 24 S230 12 267 30" fill="none" stroke="#93cfa0" stroke-width="11" opacity=".15"/><path d="M0 54 C60 34 110 64 170 44 S240 38 267 54" fill="none" stroke="#bfa6f5" stroke-width="7" opacity=".2"/>
+<path d="M0 108 H267 V120 H0Z" fill="#0c0714"/>
+<path d="M200 108 V48 M200 48 h-14" stroke="#0c0714" stroke-width="4" fill="none"/><circle cx="186" cy="52" r="4" fill="#ecd5a4"/>
+<path d="M150 108 L186 56 L222 108Z" fill="#d2a253" opacity=".08"/>
+<g fill="#0c0714"><path transform="translate(40 108) scale(.7)" d="M-13 0C-13-30-9-44 0-50C9-44 13-30 13 0Z"/><path transform="translate(64 108) scale(.75)" d="M-13 0C-13-30-9-44 0-50C9-44 13-30 13 0Z"/><path transform="translate(88 108) scale(.8)" d="M-13 0C-13-30-9-44 0-50C9-44 13-30 13 0Z"/><path transform="translate(112 108) scale(.85)" d="M-13 0C-13-30-9-44 0-50C9-44 13-30 13 0Z"/></g>
+<rect x="232" y="60" width="26" height="48" fill="#0c0714"/><rect x="238" y="70" width="6" height="8" fill="#d2a253" opacity=".6"/>
+</svg>
