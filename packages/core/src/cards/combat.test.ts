@@ -70,7 +70,8 @@ describe('monster fights (design plan 2026-12-05: "HIRVIÖTAISTELU")', () => {
     const g = choose(fightAt('hungry-ghoul'), hero({ items: ['ice-pick'] }), 0, {}, fixed(SIX));
     expect(g.adventurer.items).toEqual([]);
     const f = choose(fightAt('fog-gas'), hero(), 0, {}, fixed(SIX));
-    expect(f.tale.current!.fight!.wounds).toBe(0);
+    expect(f.tale.current!.phase).toBe('result'); // one round and a joke
+    expect(f.tale.clues).toBe(0);
     expect(f.adventurer.mind).toBe(7);
   });
 
@@ -85,12 +86,12 @@ describe('monster fights (design plan 2026-12-05: "HIRVIÖTAISTELU")', () => {
 });
 
 describe('the last monsters (design plan: "LOPPUHIRVIÖT")', () => {
-  it('come once the third act is done, by the water the Lord of the Deep', () => {
+  it('come once the second act is done, by the water the Lord of the Deep', () => {
     const t = { ...fightAt('x'), current: null };
-    expect(bossFor({ ...t, actsDone: 2 }, undefined)).toBeUndefined();
-    expect(bossFor({ ...t, actsDone: 3 }, 'lake')!.id).toBe('boss-deep');
-    expect(['boss-envoy', 'boss-dream']).toContain(bossFor({ ...t, actsDone: 3 }, 'forest')!.id);
-    expect(bossFor({ ...t, actsDone: 3, seen: ['boss-deep'] }, 'lake')).toBeUndefined();
+    expect(bossFor({ ...t, actsDone: 1 }, undefined)).toBeUndefined();
+    expect(bossFor({ ...t, actsDone: 2 }, 'lake')!.id).toBe('boss-deep');
+    expect(['boss-envoy', 'boss-dream']).toContain(bossFor({ ...t, actsDone: 2 }, 'forest')!.id);
+    expect(bossFor({ ...t, actsDone: 2, seen: ['boss-deep'] }, 'lake')).toBeUndefined();
   });
 
   it('the Dream-Weaver is fought with Composure', () => {
@@ -180,5 +181,20 @@ describe('the stopped pocket watch', () => {
   it('holds the Envoy to one shape: every hit lands', () => {
     const s = choose(fightAt('boss-envoy'), hero({ items: ['stopped-watch'], attrs: { courage: 3, attention: 2, composure: 2 } }), 0, {}, fixed(SIX));
     expect(s.tale.bossBeaten).toBe('The Envoy of the Shadow King'); // 5 dice (the watch is a Courage item too), 5 hits, none lost to his shapes
+  });
+});
+
+describe('play-test 2026-12-09 fixes', () => {
+  it("Grug's bridge keeps its own words: Courage attacks, Composure guards, Attention gets away", () => {
+    const w = waysOf(taleCard('anchor-troll')!);
+    expect(w.map((x) => x.label)).toEqual(['Argue the other side', 'Agree to disagree', 'Read the argument']);
+    expect(w.map((x) => x.attr)).toEqual(['courage', 'composure', 'attention']);
+  });
+
+  it('a landmark find gives what it promises', () => {
+    const t = beginTale({ cls: 'medium', seed: 's4', day: 'd', zone: 'northern', fast: true, now: 0, distanceM: 0 });
+    const s = drawEncounter(t, hero(), 'k', 0, 0, 0, fixed(0.5), { anchor: { site: 'staff', day: 'd' } });
+    expect(s.tale.current!.gained).toBe('counting-staff');
+    expect(s.adventurer.items).toContain('counting-staff');
   });
 });

@@ -6,7 +6,7 @@
  *
  * Pure.
  */
-import { maxMind } from './adventurer.js';
+import { ITEM_CAP, healMind, maxMind } from './adventurer.js';
 import type { Adventurer, TaleState } from './types.js';
 
 interface Step { tale: TaleState; adventurer: Adventurer }
@@ -44,4 +44,11 @@ export function foeAgainst(s: Step, cardId: string): { sureKill?: string; halved
   if (cardId === 'hungry-ghoul' && s.adventurer.items.includes('dagger')) return { sureKill: 'The dagger: ghouls do not argue with it.' };
   if (cardId === 'cultist-seven' && s.adventurer.items.includes('silver-cross')) return { halved: 'The silver cross: he loses half his nerve, and his voice.' };
   return {};
+}
+
+/** A find that names what it is (a landmark's staff, stone, trinket) gives exactly that, or a rest when the pack is full. */
+export function promised(a: Adventurer, id: string, events: string[]): { adventurer: Adventurer; gained: string } {
+  if (!a.items.includes(id) && a.items.length < ITEM_CAP) return { adventurer: { ...a, items: [...a.items, id] }, gained: id };
+  events.push(a.items.includes(id) ? 'You have one already. You leave it for the next walker.' : 'Your pack is full: you leave it where it lies, and rest a moment.');
+  return { adventurer: healMind(a, 1), gained: 'mind' };
 }

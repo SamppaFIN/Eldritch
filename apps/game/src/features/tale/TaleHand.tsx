@@ -15,7 +15,7 @@ const title = (id: string): string => KEEP_CARDS.find((k) => k.id === id)?.title
 function giftHere(t: TaleState, card: EncounterCard, extras: Extras): { on: boolean; why: string } {
   const id = classOf(t.cls).ability.id;
   switch (id) {
-    case 'crowbar': return card.kind === 'monster' ? { on: true, why: '+1 die, counted below' } : { on: false, why: 'monsters only' };
+    case 'crowbar': return card.kind === 'monster' ? { on: true, why: '+1 die, counted in the ways' } : { on: false, why: 'monsters only' };
     case 'second-sitting': return { on: !!extras.spell, why: extras.spell ? 'your spell costs nothing' : 'when you cast a spell' };
     case 'seen-worse': return t.wardUsed ? { on: false, why: 'used this walk' } : { on: true, why: 'the next blow misses' };
     case 'cross-reference': return t.abilityUsed ? { on: false, why: 'used this walk' } : { on: card.options.some((o) => o.attr === 'attention'), why: 'offered if an Attention roll fails' };
@@ -40,46 +40,33 @@ export interface TaleHandProps {
 export function TaleHand({ tale, adventurer: a, card, extras, spellDice, canMythos, onToggle }: TaleHandProps) {
   const cls = classOf(tale.cls);
   const gift = giftHere(tale, card, extras);
-  const items = a.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind);
   const spell = a.spells.find((id) => spellSuits(a, card) && KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind) ?? a.spells[0];
   const free = (a.mythos ?? 0) > 0;
   const priced = cls.ability.id !== 'second-sitting';
 
+  const chips = [
+    a.skills.length ? { k: 'skill' as const, on: !!extras.skill, name: title(a.skills[0]!), what: '+1 die', aria: `${title(a.skills[0]!)}: +1 die, then spent` } : null,
+    spell && !tale.spellUsed ? { k: 'spell' as const, on: !!extras.spell, name: title(spell), what: `+${spellDice}${priced ? ' · −1 Mind?' : ''}`, aria: `${title(spell)}: +${spellDice} dice once a walk${priced ? ', may cost 1 Mind' : ''}` } : null,
+    tale.cls === 'soldier' && card.kind === 'monster' && a.items.length ? { k: 'sacrifice' as const, on: !!extras.sacrifice, name: `Give up ${title(a.items[a.items.length - 1]!)}`, what: 'blow misses', aria: `Give up ${title(a.items[a.items.length - 1]!)}: its next blow misses` } : null,
+    canMythos ? { k: 'mythos' as const, on: !!extras.mythos, name: 'Mythos', what: `+2 · ${free ? 'free' : mythosCost(tale.fast)} · Shadow +1`, aria: `Mythos card: +2 dice, ${free ? 'free' : `${mythosCost(tale.fast)} steps`}, Shadow +1` } : null,
+  ].filter((c) => c !== null);
+  if (!chips.length && !gift.on) return null;
+
+  // One short row under the ways (play-test 2026-12-09, finding 1): the gift only when it works
+  // here, items not at all (their dice are already in the ways), and what you can add as chips.
   return (
     <section className="tale-hand" aria-label="Your hand">
-      <h3 className="tale-hand__head">Your hand</h3>
-      <p className={gift.on ? 'tale-hand__gift tale-hand__gift--on' : 'tale-hand__gift'}>
-        <strong>{cls.ability.name}</strong> · {gift.on ? 'on' : 'off'} — {gift.why}
-      </p>
-      {items.map((id) => (
-        <p key={id} className="tale-hand__gift tale-hand__gift--on"><strong>{title(id)}</strong> · on — +1 die, counted below</p>
-      ))}
-      <div className="tale-hand__spend">
-        {a.skills.length ? (
-          <button type="button" aria-pressed={!!extras.skill} onClick={() => onToggle('skill')}>
-            <strong>{title(a.skills[0]!)}</strong>
-            <span>{extras.skill ? '✓ added · ' : ''}+1 die, then spent · {a.skills.length} skill{a.skills.length === 1 ? '' : 's'}</span>
-          </button>
-        ) : null}
-        {spell && !tale.spellUsed ? (
-          <button type="button" aria-pressed={!!extras.spell} onClick={() => onToggle('spell')}>
-            <strong>{title(spell)}</strong>
-            <span>{extras.spell ? '✓ cast · ' : ''}+{spellDice} {spellDice === 1 ? 'die' : 'dice'}, once a walk{priced ? ' · may cost 1 Mind' : ''}</span>
-          </button>
-        ) : null}
-        {tale.cls === 'soldier' && card.kind === 'monster' && a.items.length ? (
-          <button type="button" aria-pressed={!!extras.sacrifice} onClick={() => onToggle('sacrifice')}>
-            <strong>Give up {title(a.items[a.items.length - 1]!)}</strong>
-            <span>{extras.sacrifice ? '✓ ready · ' : ''}its next blow misses · the item is gone</span>
-          </button>
-        ) : null}
-        {canMythos ? (
-          <button type="button" aria-pressed={!!extras.mythos} onClick={() => onToggle('mythos')}>
-            <strong>Mythos card</strong>
-            <span>{extras.mythos ? '✓ played · ' : ''}+2 dice · {free ? 'free' : `${mythosCost(tale.fast)} steps`} · Shadow +1</span>
-          </button>
-        ) : null}
-      </div>
+      {gift.on ? <p className="tale-hand__gift tale-hand__gift--on"><strong>{cls.ability.name}</strong> — {gift.why}</p> : null}
+      {chips.length ? (
+        <div className="tale-hand__spend">
+          <span className="tale-hand__head">Add</span>
+          {chips.map((c) => (
+            <button key={c.k} type="button" aria-pressed={c.on} aria-label={c.aria} onClick={() => onToggle(c.k)}>
+              {c.on ? '✓ ' : ''}<strong>{c.name}</strong> {c.what}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

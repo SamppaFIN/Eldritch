@@ -154,8 +154,9 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   const might = halved ? Math.floor(foe.might / 2) : foe.might;
   if (!blocked && might) s = hurt(s, might, rng, events, 'its blow');
   if (foe.special === 'deep') s = hurt(s, 1, rng, events, 'the cold water');
+  // Fog is one round and a joke, not three rounds of nothing (play-test 2026-12-09, finding 4).
+  if (foe.special === 'mist') return done(s, card, index, roll, rng, true, 'The fog lifts. It was fog all along. Nobody saw. Probably.', events);
   if (f.round >= ROUNDS) {
-    if (foe.special === 'mist') return done(s, card, index, roll, rng, false, 'The fog lifts. It was fog all along.', events);
     events.push('It slips back into the dark.');
     return lost(s, card, index, roll, rng, events, card.fail, false);
   }

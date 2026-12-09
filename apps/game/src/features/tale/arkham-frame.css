@@ -1,0 +1,16 @@
+/* The whole frame in Arkham while the tale is on (play-test 2026-12-09, finding 5): the title,
+   the Hearth, the menu and the Guide take the cards' paper and inks instead of Season 3's cyan
+   glass. Set on <html> as data-arkham by App when a cards season is on; tokens only. */
+:root[data-arkham] {
+  --font-display: var(--font-gothic);
+  --font-body: var(--font-serif);
+  --font-numeric: var(--font-serif);
+  --mystic-cyan: var(--ark-ochre);
+  --awareness-green: var(--ark-clue);
+  --glass-bg: color-mix(in oklch, var(--ark-paper) 92%, transparent);
+  --glass-border: color-mix(in oklch, var(--ark-brass) 45%, transparent);
+}
+:root[data-arkham] body { font-size: 1.05rem; }
+/* The Guide's ✕: a round button at the head's right, level with the title (play-test 2026-12-09). */
+:root[data-arkham] .help-panel__head { align-items: center; }
+:root[data-arkham] .help-panel__close { margin-inline-start: auto; inline-size: var(--touch-min); block-size: var(--touch-min); border-radius: 50%; padding: 0; }

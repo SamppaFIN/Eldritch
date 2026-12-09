@@ -56,6 +56,13 @@ export const ITEMS: readonly KeepCard[] = [
     text: 'Somebody has marked every frozen window in town in red ink. Somebody else has marked them again, in blue.' },
   { id: 'dagger', kind: 'item', vs: 'monster', title: 'A Small Dagger',
     text: 'A weak weapon. Ghouls disagree; they will not come near it, and they will not say why.' },
+  // What the landmark finds promise (anchors.ts): the card that says it is yours, is.
+  { id: 'grug-trinket', kind: 'item', vs: 'monster', title: 'Grug’s Shiny Trinket',
+    text: 'A thing from the troll’s hoard, shiny for no reason. Monsters stop to look at it, and that is enough.' },
+  { id: 'counting-staff', kind: 'item', attr: 'composure', title: 'The Counting Staff',
+    text: 'Carved with numbers counting down, stopping just above yours. Leaning on it, you stop counting too.' },
+  { id: 'wisdom-stone', kind: 'item', attr: 'attention', title: 'The Wisdom Stone',
+    text: 'THE QUEUE IS NOT THE POINT, it says, and under it: then what is. You notice more, wondering.' },
   { id: 'press-camera', kind: 'item', attr: 'attention', title: 'Marcus Hale’s Camera',
     text: 'A press camera with one plate left. Through the viewfinder the street is the same, except for the things that are not.' },
   { id: 'silver-cross', kind: 'item', vs: 'monster', title: 'A Silver Cross',

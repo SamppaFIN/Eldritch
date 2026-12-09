@@ -5,6 +5,8 @@ import { GlassPanel } from '@es3/ui';
 import { TitleScreen } from './TitleScreen.js';
 import { Hearth } from '../features/hearth/Hearth.js';
 import './mapview.css';
+import { useTaleOn } from '../features/tale/useTaleOn.js';
+import '../features/tale/arkham-frame.css';
 
 /**
  * MapLibre is ~1.2 MB. The title screen must not pay for it: LCP budget is 2.5 s and
@@ -59,6 +61,13 @@ function nextView(): View {
  */
 export function App() {
   const [view, setView] = useState<View>('title');
+  // A cards season dresses the whole frame in Arkham, not only the cards (arkham-frame.css).
+  const arkham = useTaleOn();
+  useEffect(() => {
+    const root = document.documentElement;
+    if (arkham) root.setAttribute('data-arkham', '');
+    else root.removeAttribute('data-arkham');
+  }, [arkham]);
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
     const { value, outcome } = loadWith<Session | null>('session', null);

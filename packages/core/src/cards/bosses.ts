@@ -1,5 +1,5 @@
 /**
- * The three last monsters (Infinite 2026-12-05, "LOPPUHIRVIÖT"): one comes once the third
+ * The three last monsters (Infinite 2026-12-05, "LOPPUHIRVIÖT"): one comes once the second
  * act is done — "ilmestyy vasta, kun tarpeeksi mytosta on kerätty". By the water it is the
  * Lord of the Deep; elsewhere the Envoy or the Dream-Weaver, by the tale's seed. Beat it and
  * the tale is won outright.
@@ -7,7 +7,6 @@
  * Pure.
  */
 import { card } from './content/build.js';
-import { ACT_NEEDS } from './tale.js';
 import type { EncounterCard, TaleState } from './types.js';
 import type { TerrainKind } from '../types/domain.js';
 
@@ -32,11 +31,14 @@ export const BOSSES: readonly EncounterCard[] = [
     { foe: { might: 2, toughness: 5, tier: 3, special: 'dream' } }),
 ];
 
+/** Acts before the last monster comes: two, so a 25-minute walk can meet it (play-test 2026-12-09). */
+export const BOSS_ACTS = 2;
+
 export const isBoss = (id: string): boolean => BOSSES.some((b) => b.id === id);
 
 /** The last monster, when its time has come and it has not been met this tale; else nothing. */
 export function bossFor(t: Pick<TaleState, 'actsDone' | 'seen' | 'seed'>, terrain: TerrainKind | undefined): EncounterCard | undefined {
-  if (t.actsDone < ACT_NEEDS.length || t.seen.some(isBoss)) return undefined;
+  if (t.actsDone < BOSS_ACTS || t.seen.some(isBoss)) return undefined;
   if (terrain === 'lake' || terrain === 'coast' || terrain === 'marsh') return BOSSES[1];
   let h = 0;
   for (const ch of t.seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

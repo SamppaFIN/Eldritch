@@ -234,3 +234,14 @@ button.tale-chip { text-decoration: none; display: inline-flex; align-items: cen
 .tale-name { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-sm); color: var(--ark-ink-dim); }
 .tale-name input { min-height: var(--touch-min); padding: 0 var(--space-3); border: 1px solid color-mix(in oklch, var(--ark-brass) 55%, transparent); border-radius: var(--radius-sm); background: color-mix(in oklch, var(--ark-night) 60%, transparent); color: var(--ark-ink); font: inherit; font-size: var(--text-body); }
 .tale-name input:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 1px; }
+
+/* --- Your hand, compact (play-test 2026-12-09, finding 1): one wrapping row of chips under the ways. */
+.tale-hand { padding: var(--space-1) 0 0; border: 0; background: none; gap: 4px; }
+.tale-hand__spend { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 0; }
+.tale-hand__spend .tale-hand__head { font-size: var(--text-sm); margin-right: 2px; }
+.tale-hand__spend button { flex-direction: row; display: inline-flex; gap: 4px; min-height: 40px; padding: 4px 10px; font-size: 0.95rem; border-radius: 999px; }
+.tale-hand__gift { font-size: 0.95rem; }
+/* The result line: bold serif, not fraktur, and a red that reads in sunlight (finding 6). */
+.tale-outcome { font-family: var(--font-serif); font-weight: 700; font-size: calc(var(--text-body) * 1.08); }
+.tale-outcome--fail { color: oklch(0.74 0.15 30); }
+.tale-option[data-risk='long shot'] .tale-option__odds strong, .tale-option[data-risk='needs help'] .tale-option__odds strong { color: oklch(0.74 0.15 30); }

@@ -88,18 +88,18 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
               {[tale.encounters === 1 ? 'A 5 or 6 on a die is a success.' : '', tale.streak >= 2 ? 'Second wind: +1 die after two misses.' : ''].filter(Boolean).join(' ')}
             </p>
           ) : null}
-          <TaleHand tale={tale} adventurer={adventurer} card={card} extras={extras} spellDice={spellDice} canMythos={canMythos(tale, adventurer)} onToggle={toggle} />
           <div className="tale-options">
             {ways.map(({ o, i, dice, need, risk, way }) => {
               return (
                 <button key={o.label} type="button" className="tale-option" data-risk={risk} disabled={risk === 'needs help' && !stuck} onClick={() => api.choose(i, extras)}>
                   <span className="tale-option__label">{o.label}</span>
-                  <span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}{way ? '' : i > 0 ? ' · pays more' : ''}</span>
+                  <span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}{way ? '' : i > 0 && clueReward(card, need) > clueReward(card, optionNeed(p.diff, 0)) ? ' · pays more' : ''}</span>
                   <span className="tale-option__odds">{way ? `${dice} ${dice === 1 ? 'die' : 'dice'} · ${WAY_NOTE[way]}` : odds(dice, need, clueReward(card, need))} · <strong>{risk}</strong></span>
                 </button>
               );
             })}
           </div>
+          <TaleHand tale={tale} adventurer={adventurer} card={card} extras={extras} spellDice={spellDice} canMythos={canMythos(tale, adventurer)} onToggle={toggle} />
         </>
       ) : null}
 
@@ -108,7 +108,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           <Dice faces={p.faces} />
           <p className="tale-text">{shortByOne ? 'One success short. Spend a clue to roll one die again?' : `Not enough. ${classOf(tale.cls).ability.name}: roll the failed dice again?`}</p>
           <div className="tale-actions">
-            {p.canAbility ? <Liquid onClick={api.ability}>Cross-Reference</Liquid> : null}
+            {p.canAbility ? <Liquid onClick={api.ability}>{classOf(tale.cls).ability.name}</Liquid> : null}
             {shortByOne ? <Liquid onClick={api.reroll}>Reroll · {tale.clues} clue{tale.clues === 1 ? '' : 's'}</Liquid> : null}
             <Liquid metal="steel" onClick={api.accept}>Keep it</Liquid>
           </div>

@@ -41,6 +41,8 @@ export interface EncounterCard {
   truth?: string;
   /** A find that mends instead of rewarding: Mind back, or one horror card returned (BRDC-ANCHOR-001). */
   boon?: { mind?: number; horror?: number; mythos?: number; clue?: number; buy?: number };
+  /** The kept card a find gives — what its text promises (play-test 2026-12-09, finding 3). */
+  gives?: string;
   /** A monster's fighting numbers (`ways.ts`); a monster without them uses `DEFAULT_FOE`. */
   foe?: Foe;
 }

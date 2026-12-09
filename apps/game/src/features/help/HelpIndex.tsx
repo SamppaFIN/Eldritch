@@ -48,7 +48,7 @@ export function HelpIndex({ seen, onNavigate }: HelpIndexProps) {
       (r) =>
         (!cards || tale.has(r.ref)) &&
         (r.title.toLowerCase().includes(q) ||
-          r.blurb.toLowerCase().includes(q)),
+          (r.text ?? r.blurb).toLowerCase().includes(q)),
     );
     return (
       <nav className="help-panel__groups" aria-label="Search results">

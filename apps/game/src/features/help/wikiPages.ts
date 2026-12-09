@@ -227,11 +227,13 @@ export const REFERENCE: readonly { heading: string; refs: readonly WikiRef[] }[]
 ];
 
 /** Flat title + blurb list across hand and derived pages, for the index search. */
-export function searchRows(): { ref: WikiRef; title: string; blurb: string }[] {
+export function searchRows(): { ref: WikiRef; title: string; blurb: string; text?: string }[] {
   const hand = (Object.keys(HELP) as HelpTopic[]).map((t) => ({
     ref: t as WikiRef,
     title: HELP[t].title,
+    // The whole page is searched, not only its first line (play-test 2026-12-09: "monster" found nothing).
     blurb: HELP[t].body[0] ?? '',
+    text: HELP[t].body.join(' '),
   }));
   const derived = REFERENCE.flatMap((g) =>
     g.refs.map((ref) => ({

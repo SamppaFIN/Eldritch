@@ -26,11 +26,15 @@ export const foeOf = (card: Pick<EncounterCard, 'foe'>): Foe => card.foe ?? DEFA
 
 /** The card's own first line is how you attack; holding and fleeing are the same for every monster. */
 export function waysOf(card: Pick<EncounterCard, 'options' | 'foe'>): readonly Way[] {
+  // A monster written with its own ways keeps their words (Grug's bridge, play-test 2026-12-09,
+  // finding 4): its Courage line is the attack, its Composure line the guard, its Attention line the way out.
+  const own = (attr: string) => card.options.find((o) => o.attr === attr)?.label;
+  const many = card.options.length > 1;
   return [
     // The Dream-Weaver is not physical: you fight it with your nerve (bosses.ts).
-    { id: 'attack', attr: card.foe?.special === 'dream' ? 'composure' : 'courage', label: card.options[0]?.label ?? 'Attack' },
-    { id: 'defend', attr: 'composure', label: 'Hold your ground' },
-    { id: 'flee', attr: 'attention', label: 'Flee' },
+    { id: 'attack', attr: card.foe?.special === 'dream' ? 'composure' : 'courage', label: (many && own('courage')) || card.options[0]?.label || 'Attack' },
+    { id: 'defend', attr: 'composure', label: (many && own('composure')) || 'Hold your ground' },
+    { id: 'flee', attr: 'attention', label: (many && own('attention')) || 'Flee' },
   ];
 }
 

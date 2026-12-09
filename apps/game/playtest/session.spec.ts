@@ -53,13 +53,17 @@ async function playCard(page: Page, j: Journal, n: number): Promise<Played> {
   const sheet = page.locator('.tale-sheet').last();
   const seen = await j.look(`card-${n}`);
   const played: Played = { title: seen.title ?? '', kind: seen.kind ?? '', choice: '', outcome: '', extras: [], deeper: false };
-  const options = sheet.locator('.tale-option');
+  const options = sheet.locator('.tale-option:not([disabled])');
+  const walkOn0 = page.getByRole('button', { name: 'Walk on' });
+  // A monster is a fight of up to three rounds: choose again until the card ends (v0.15.0).
+  for (let round = 0; round < 4 && !(await visible(walkOn0)); round += 1) {
   const count = await options.count();
-  if (count) {
-    for (const extra of await sheet.locator('.tale-extras button').all()) {
+  if (!count) break;
+  {
+    for (const extra of await sheet.locator('.tale-hand__spend button').all()) {
       const name = (await extra.innerText()).trim();
       // Careful spends a skill when it has one; bold trusts its own dice; random dabbles.
-      const want = STYLE === 'careful' ? name.startsWith('Skill') : STYLE === 'random' && Math.random() < 0.3;
+      const want = STYLE === 'careful' ? !/Mythos|Give up/.test(name) && played.extras.length === 0 : STYLE === 'random' && Math.random() < 0.3;
       if (want) {
         await j.tap(extra, `add: ${name}`);
         played.extras.push(name);
@@ -73,10 +77,11 @@ async function playCard(page: Page, j: Journal, n: number): Promise<Played> {
     const keep = page.getByRole('button', { name: 'Keep it' });
     if (await appears(keep, 1_500)) {
       await j.look(`card-${n}-roll`);
-      const help = page.getByRole('button', { name: /^Reroll|^Cross-Reference/ }).first();
+      const help = page.locator('.tale-sheet .tale-actions button').filter({ hasNotText: 'Keep it' }).first();
       if (STYLE !== 'bold' && (await visible(help))) await j.tap(help, 'help with the roll');
       if (await visible(keep)) await j.tap(keep, 'keep the roll');
     }
+  }
   }
   const walkOn = page.getByRole('button', { name: 'Walk on' });
   await expect(walkOn).toBeVisible({ timeout: 10_000 });
@@ -182,7 +187,7 @@ test('tarina-paattyy: a story at its end, and the next walker', async ({ page })
     const told = {
       name: 'Mara', cls: 'dockworker', attrs: { courage: 4, attention: 2, composure: 1 }, mind: 2, horror: 2, insanity: 5,
       madness: ['saved-chair'], items: ['crowbar', 'ice-pick'], skills: [], spells: [], xp: 4, levels: 2, steps: 900,
-      restDay: '2026-12-04', tales: 14, ended: true, anchors: {}, born: '2026-12-01', acts: 11,
+      restDay: '2026-12-04', tales: 14, ended: true, anchors: {}, born: '2026-12-01', acts: 11, gen: 2,
     };
     window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true }));
     window.localStorage.setItem('es3:tale-adventurer', JSON.stringify({ v: 1, d: told }));

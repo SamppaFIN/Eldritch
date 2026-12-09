@@ -19,12 +19,13 @@ import { mythosChance } from './route.js';
 import { seeded, weighted } from './rng.js';
 import { fight } from './combat.js';
 import { spendExtras } from './extras.js';
-import { amuletWard, bagFirst, has, torchFind } from './itemfx.js';
+import { amuletWard, bagFirst, has, promised, torchFind } from './itemfx.js';
 import { BOSSES, bossFor } from './bosses.js';
 import { PLACE_CARDS, applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf, waysOf } from './ways.js';
 import type { TerrainKind } from '../types/domain.js';
 import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState, ToneZone } from './types.js';
+import { ATTRIBUTE_NAME } from './types.js';
 
 export const MIX: Readonly<Record<TaleEncounterKind, number>> = { scene: 55, monster: 18, horror: 12, find: 10, gate: 5 };
 export const ACT_NEEDS: readonly number[] = [2, 3, 4];
@@ -157,8 +158,11 @@ export interface Where {
   place?: TalePlaceKind;
 }
 
-function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefined): EncounterCard {
-  const kind = weighted(MIX, r());
+function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefined, first = false): EncounterCard {
+  // A new adventurer's first card is a scene that pays, and finds never come twice in a row (play-test 2026-12-09, finding 2).
+  const last = t.seen.length ? ENCOUNTERS.find((c) => c.id === t.seen[t.seen.length - 1]) : undefined;
+  const drawn = weighted(MIX, r());
+  const kind = first || (drawn === 'find' && last?.kind === 'find') ? 'scene' : drawn;
   const ofKind = ENCOUNTERS.filter((c) => c.kind === kind && (c.zone === t.zone || c.zone === 'any'));
   // Monsters come in tiers: small ones first, bigger ones once acts are done ("kerroksittain").
   const tiered = kind === 'monster' ? ofKind.filter((c) => foeOf(c).tier <= 1 + t.actsDone) : ofKind;
@@ -172,10 +176,11 @@ function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefine
 export function drawEncounter(
   t: TaleState, a0: Adventurer, key: string, now: number, distanceM: number, doom: number, rng: () => number, where: Where = {},
 ): Step {
-  const r = seeded(`${t.seed}:${key}:${t.encounters}`);
+  // The calling and the tale number in the seed: the demo deals each investigator their own evening (finding 2).
+  const r = seeded(`${t.seed}:${t.cls}:${a0.tales}:${key}:${t.encounters}`);
   const { anchor, terrain } = where;
   const fixed = anchor ? anchorCard(anchor.site) : where.place ? placeCard(where.place) : undefined;
-  const card = fixed ?? bossFor(t, terrain) ?? fromDeck(t, r, terrain);
+  const card = fixed ?? bossFor(t, terrain) ?? fromDeck(t, r, terrain, a0.tales === 0 && t.encounters === 0);
   let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
   const ramp = (hardShare(doom) - hardShare(0)) / (1 - hardShare(0));
   const ramped = card.diff === 1 && card.kind !== 'find' && r() < ramp ? 2 : card.diff;
@@ -215,7 +220,7 @@ export function drawEncounter(
     return { adventurer: paid?.adventurer ?? b.adventurer, tale: { ...b.tale, current: { cardId: card.id, phase: 'result', diff, pass, message: pass ? card.pass : card.fail, events, ...(paid ? { gained: paid.gained } : {}) } } };
   }
   if (card.kind === 'find') {
-    const got = reward(s.adventurer, rng);
+    const got = card.gives ? promised(s.adventurer, card.gives, events) : reward(s.adventurer, rng);
     s = { adventurer: got.adventurer, tale: s.tale };
     return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, gained: got.gained, events } } };
   }
@@ -337,7 +342,7 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
       s = hurt({ ...s, tale: { ...s.tale, follower: true } }, 1, rng, events, 'the monster');
     } else if (card.kind === 'scene' && rng() < 0.5) {
       s = { ...s, tale: { ...s.tale, wounds: { ...s.tale.wounds, [attr]: 1 }, shadow: s.tale.shadow + 1 } };
-      events.push(`A wound: −1 die to ${attr} for this walk.`, 'Shadow +1.');
+      events.push(`A wound: −1 die to ${ATTRIBUTE_NAME[attr]} for this walk.`, 'Shadow +1.');
     } else if (card.kind === 'horror' && has(s, 'amulet')) {
       s = amuletWard(s, events)!;
     } else {

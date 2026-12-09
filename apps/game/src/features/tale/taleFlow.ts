@@ -60,6 +60,8 @@ const weather = (sky: Sky, at: number): Pick<Where, 'storm'> => (sky.winter && w
 function placesAfter(step: Step, saved: SavedTale, cell: string, day: string, dealt: { h3: string } | undefined): Pick<SavedTale, 'tale' | 'places'> {
   const places = saved.places ?? [];
   if (dealt) return { tale: step.tale, places: visitPlace(places, dealt.h3, day) };
+  // Not before the walker knows what a card is (play-test 2026-12-09, finding 9).
+  if (step.tale.encounters <= 2) return { tale: step.tale, places };
   const d = discoverPlace(places, cell, day, Math.random, step.adventurer.items.includes('portal-map'));
   const cur = step.tale.current;
   if (!d.found || !cur) return { tale: step.tale, places };

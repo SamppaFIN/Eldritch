@@ -7,6 +7,7 @@ export interface Extra {
   truth?: string;
   boon?: NonNullable<EncounterCard['boon']>;
   foe?: Foe;
+  gives?: string;
 }
 
 export function card(

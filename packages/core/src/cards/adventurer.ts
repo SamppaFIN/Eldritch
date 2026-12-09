@@ -130,7 +130,8 @@ export interface Reward {
 }
 
 /** A find, a finished act, a won tale: 40 % skill, 30 % item, 15 % spell, 15 % mind. */
-const STARTS: ReadonlySet<string> = new Set(CLASSES.map((c) => c.start));
+// A calling's starting card, and what a landmark promises, are never a random find.
+const STARTS: ReadonlySet<string> = new Set([...CLASSES.map((c) => c.start), 'grug-trinket', 'counting-staff', 'wisdom-stone']);
 
 export function reward(a: Adventurer, rng: () => number): Reward {
   const r = rng();
