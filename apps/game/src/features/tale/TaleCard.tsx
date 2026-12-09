@@ -109,7 +109,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
       {tale.encounters === 1 && p.phase === 'choose' ? (
         // The prelude, folded into the first card's top line, in case it went unread (findings 7, 10).
-        <p className="tale-note tale-first">{[`Chapter ${chapterOf(adventurer).n} of ${chapterOf(adventurer).of} · ${chapterOf(adventurer).chapter.title}`, tale.firstToday ? '+1 clue: first walk today' : '', ...(tale.news ?? [])].filter(Boolean).join(' · ')}</p>
+        <p className="tale-note tale-first">{[`Chapter ${chapterOf(adventurer).n} of ${chapterOf(adventurer).of} · ${chapterOf(adventurer).chapter.title}`, tale.firstToday ? '+1 die: first walk today' : '', ...(tale.news ?? [])].filter(Boolean).join(' · ')}</p>
       ) : null}
       <p className="tale-text">{card.text}</p>
       {p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}

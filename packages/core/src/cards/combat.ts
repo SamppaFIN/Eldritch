@@ -15,7 +15,7 @@ import { STRIKE_PER_SUCCESS } from '../rules/reckoning.js';
 import { grant } from './offer.js';
 import { XP_BOSS, XP_TEST, earn } from './growth.js';
 import { giveRelic, hasRelic } from './relics.js';
-import { talentClues } from './talents.js';
+import { once } from './talents.js';
 import { KEEP_CARDS } from './content/keep.js';
 import { actsCheck, hurt, optionDice, shadowCheck, taleCard, type Extras, type Step } from './tale.js';
 import { spendExtras } from './extras.js';
@@ -41,7 +41,7 @@ function done(s: Step, card: EncounterCard, index: number, roll: Roll, rng: () =
 
 function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight, rng: () => number, events: string[]): Step {
   const foe = foeOf(card);
-  const clues = foe.toughness + (hasRelic(s0.adventurer, 'grugs-ledger') ? 1 : 0) + talentClues(s0.adventurer, 'monster');
+  const clues = foe.toughness + (hasRelic(s0.adventurer, 'grugs-ledger') ? 1 : 0);
   let s: Step = earn({ ...s0, tale: { ...s0.tale, clues: s0.tale.clues + clues, gathered: (s0.tale.gathered ?? 0) + clues } }, foe.tier === 3 ? XP_BOSS : XP_TEST);
   events.push(`It is beaten. +${clues} clue${clues === 1 ? '' : 's'}`);
   if (foe.special === 'eats-item' && s.adventurer.items.length) {
@@ -108,7 +108,9 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   }
 
   if (way.id === 'flee') {
-    if (roll.pass) return done(s, card, index, roll, rng, false, 'You get away. Nothing follows. Nothing is gained, either.', events);
+    const slip = roll.pass ? { s, fired: false } : once(s, 'slip', events);
+    s = slip.s;
+    if (roll.pass || slip.fired) return done(s, card, index, roll, rng, false, 'You get away. Nothing follows. Nothing is gained, either.', events);
     // One line and one price for a failed escape (play-test 2026-12-09 v0.21.1, finding 3).
     return lost(s, card, index, roll, rng, events, card.fail);
   }
@@ -127,7 +129,9 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     if (foe.special === 'shifts' && !armed && !held && roll.successes) events.push('It changes shape under your blows: half of them miss.');
     if (foe.special === 'mist') events.push('Your blow passes straight through. It is fog.');
     else events.push(hits ? `${hits} hit${hits === 1 ? '' : 's'}.` : 'You miss.');
-    f = { ...f, wounds: f.wounds + hits, braced: false };
+    const blow = foe.special === 'mist' ? { s, fired: false } : once(s, 'sure-blow', events);
+    s = blow.s;
+    f = { ...f, wounds: f.wounds + hits + (blow.fired ? 1 : 0), braced: false };
     if (hits && s.tale.reckoning) {
       s = { ...s, tale: { ...s.tale, dealt: (s.tale.dealt ?? 0) + hits * STRIKE_PER_SUCCESS } };
       events.push(`It was one of the Ancient One’s: ${hits * STRIKE_PER_SUCCESS} damage to it.`);

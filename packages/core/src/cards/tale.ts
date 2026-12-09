@@ -12,8 +12,9 @@ import { grant } from './offer.js';
 import { XP_ACT, XP_TEST, earn } from './growth.js';
 import { hasRelic } from './relics.js';
 import { chapterOf } from './story.js';
-import { talentClues, talentDice } from './talents.js';
-import { classOf, hasAbility, hasWeakness } from './classes.js';
+import { DAY_DICE } from './rhythm.js';
+import { once } from './talents.js';
+import { hasAbility, hasWeakness } from './classes.js';
 import { anchorCard } from './content/anchors.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { CARD_TERRAIN, TERRAIN_WEIGHT } from './content/terrain.js';
@@ -57,8 +58,8 @@ export const gainedName = gainedWithEffect;
 export const taleActNeed = (t: Pick<TaleState, 'actsDone' | 'cls' | 'relics'>): number =>
   actNeed(t.actsDone) + (t.actsDone === 0 && hasWeakness(t.cls, 'measured') ? 1 : 0) - (t.actsDone === 0 && hasRelic(t, 'second-ticket') ? 1 : 0);
 /** This tale's Shadow threshold: Management turns the page sooner for the Smuggler. */
-export const taleShadowThreshold = (t: Pick<TaleState, 'agendas' | 'cls' | 'relics'>): number =>
-  shadowThreshold(t.agendas) - (hasWeakness(t.cls, 'wanted') ? 1 : 0) + (hasRelic(t, 'unwound-clock') ? 1 : 0);
+export const taleShadowThreshold = (t: Pick<TaleState, 'agendas' | 'cls' | 'relics' | 'cycle'>): number =>
+  shadowThreshold(t.agendas) - (hasWeakness(t.cls, 'wanted') ? 1 : 0) + (hasRelic(t, 'unwound-clock') ? 1 : 0) - Math.min(2, Math.max(0, (t.cycle ?? 1) - 1));
 
 export interface Step {
   tale: TaleState;
@@ -86,6 +87,13 @@ export function hurt(s: Step, n: number, rng: () => number, events: string[], wh
   tale = bagged.tale;
   const c = loseMind(bagged.adventurer, lost, rng, allow);
   events.push(`−${lost} Mind (${why})`);
+  if (!c.broke && c.adventurer.mind <= 2) {
+    const m = once({ tale, adventurer: c.adventurer }, 'mend', events);
+    if (m.fired) {
+      tale = m.s.tale;
+      c.adventurer = healMind(c.adventurer, 2);
+    }
+  }
   if (c.broke) {
     tale = { ...tale, horrorThisTale: tale.horrorThisTale + 1 };
     events.push('Your mind breaks: a horror card goes face down.');
@@ -240,7 +248,8 @@ export function optionDice(t: TaleState, a: Adventurer, card: EncounterCard, ind
   const attr = (card.kind === 'monster' ? waysOf(card)[index] : card.options[index])!.attr;
   const crowbar = card.kind === 'monster' && hasAbility(t.cls, 'crowbar') ? 1 : 0;
   const against = a.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind).length;
-  return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against + talentDice(a, card.kind, attr));
+  const day = t.firstToday && t.encounters === 1 ? DAY_DICE : 0;
+  return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against + day);
 }
 
 export function choose(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
@@ -250,9 +259,18 @@ export function choose(t: TaleState, a: Adventurer, index: number, extras: Extra
   if (!p || p.phase !== 'choose' || !card || !card.options[index]) return { tale: t, adventurer: a };
   const events = [...p.events];
   const spent = spendExtras({ tale: t, adventurer: a }, card, extras, rng, events);
-  const s = spent.s;
   const dice = optionDice(t, a, card, index) + spent.bonus;
-  const roll = rollTest(dice, optionNeed(p.diff, index), 'normal', rng);
+  let roll = rollTest(dice, optionNeed(p.diff, index), 'normal', rng);
+  let s = spent.s;
+  if (!roll.pass) {
+    const r = once(s, 'retry', events);
+    if (r.fired) {
+      s = r.s;
+      const faces = roll.faces.map((f) => (f >= 5 ? f : 1 + Math.floor(rng() * 6)));
+      const successes = faces.filter((f) => f >= 5).length;
+      roll = { ...roll, faces, successes, pass: successes >= roll.need };
+    }
+  }
   const attrHere = card.options[index]!.attr;
   const canAbility = !s.tale.abilityUsed && ((hasAbility(t.cls, 'cross-reference') && attrHere === 'attention') || (hasAbility(t.cls, 'second-take') && attrHere === 'composure'));
   if (!roll.pass && ((roll.successes === roll.need - 1 && s.tale.clues > 0) || canAbility)) {
@@ -262,45 +280,17 @@ export function choose(t: TaleState, a: Adventurer, index: number, extras: Extra
   return settle(s, card, index, roll, rng, events, false);
 }
 
-/** Short by one: spend a clue and roll the first failed die again. */
-export function rerollWithClue(t: TaleState, a: Adventurer, rng: () => number): Step {
-  const p = t.current;
-  const card = p ? taleCard(p.cardId) : undefined;
-  if (!p || p.phase !== 'rolled' || !card || !p.faces || p.need === undefined || t.clues < 1) return { tale: t, adventurer: a };
-  const i = p.faces.findIndex((f) => f < 5);
-  const faces = p.faces.map((f, j) => (j === i ? 1 + Math.floor(rng() * 6) : f));
-  const successes = faces.filter((f) => f >= 5).length;
-  const roll: Roll = { faces, successes, need: p.need, pass: successes >= p.need, luck: 'normal' };
-  return settle({ tale: { ...t, clues: t.clues - 1 }, adventurer: a }, card, p.optionIndex ?? 0, roll, rng, [...p.events, '−1 clue (the reroll).'], false);
-}
+export { acceptRoll, crossReference, rerollWithClue } from './reroll.js';
 
-/** Short by one, and keep the clue. */
-export function acceptRoll(t: TaleState, a: Adventurer, rng: () => number): Step {
-  const p = t.current;
-  const card = p ? taleCard(p.cardId) : undefined;
-  if (!p || p.phase !== 'rolled' || !card || !p.faces || p.need === undefined) return { tale: t, adventurer: a };
-  const roll: Roll = { faces: p.faces, successes: p.successes ?? 0, need: p.need, pass: false, luck: 'normal' };
-  return settle({ tale: t, adventurer: a }, card, p.optionIndex ?? 0, roll, rng, [...p.events], false);
-}
-
-/** The Librarian's Cross-Reference: once a walk, every failed die of an Attention test again. */
-export function crossReference(t: TaleState, a: Adventurer, rng: () => number): Step {
-  const p = t.current;
-  const card = p ? taleCard(p.cardId) : undefined;
-  if (!p || p.phase !== 'rolled' || !p.canAbility || !card || !p.faces || p.need === undefined) return { tale: t, adventurer: a };
-  const faces = p.faces.map((f) => (f >= 5 ? f : 1 + Math.floor(rng() * 6)));
-  const successes = faces.filter((f) => f >= 5).length;
-  const roll: Roll = { faces, successes, need: p.need, pass: successes >= p.need, luck: 'normal' };
-  const events = [...p.events, `${classOf(t.cls).ability.name}: every failed die rolled again.`];
-  return settle({ tale: { ...t, abilityUsed: true }, adventurer: a }, card, p.optionIndex ?? 0, roll, rng, events, false);
-}
-
-function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: () => number, events: string[], pressed: boolean): Step {
+export function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: () => number, events: string[], pressed: boolean): Step {
   const attr = card.options[index]!.attr;
   let s = s0;
   let gained: string | undefined;
   if (roll.pass) {
-    const clues = pressed ? 1 : (card.kind === 'gate' ? 2 : card.kind === 'horror' ? 0 : roll.need) + talentClues(s.adventurer, card.kind);
+    const base = pressed ? 1 : card.kind === 'gate' ? 2 : card.kind === 'horror' ? 0 : roll.need;
+    const windfall = base > 0 ? once(s, 'windfall', events) : { s, fired: false };
+    s = windfall.s;
+    const clues = windfall.fired ? base * 2 : base;
     s = earn({ ...s, tale: { ...s.tale, clues: s.tale.clues + clues, gathered: (s.tale.gathered ?? 0) + clues, streak: 0 } }, XP_TEST);
     if (clues) events.push(`+${clues} clue${clues > 1 ? 's' : ''}`);
     if (s.tale.reckoning && card.kind === 'monster' && !pressed) {
@@ -321,7 +311,11 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
     s = actsCheck(s, rng, events);
   } else {
     s = { ...s, tale: { ...s.tale, streak: s.tale.streak + 1 } };
-    if (pressed && hasAbility(s.tale.cls, 'deep-pockets')) events.push('Deep pockets: you slip away with nothing lost.');
+    const shadow0 = s.tale.shadow;
+    const calm = card.kind === 'horror' && !pressed ? once(s, 'calm', events) : { s, fired: false };
+    s = calm.s;
+    if (calm.fired) events.push('The horror passes over you.');
+    else if (pressed && hasAbility(s.tale.cls, 'deep-pockets')) events.push('Deep pockets: you slip away with nothing lost.');
     else if (pressed) s = hurt(s, 1, rng, events, 'going too deep');
     else if (card.kind === 'monster') {
       events.push('It follows you now.');
@@ -334,6 +328,10 @@ function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: (
     } else {
       events.push('Shadow +1.');
       s = hurt({ ...s, tale: { ...s.tale, shadow: s.tale.shadow + 1 } }, card.kind === 'scene' ? 1 : 2, rng, events, `the ${card.kind === 'gate' ? 'window' : card.kind}`);
+    }
+    if (s.tale.shadow > shadow0) {
+      const q = once(s, 'quiet', events);
+      if (q.fired) s = { ...q.s, tale: { ...q.s.tale, shadow: shadow0 } };
     }
   }
   s = shadowCheck(s, rng, events);

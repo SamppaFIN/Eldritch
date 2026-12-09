@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.23.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Talents bend a rule once a walk instead of adding a die: roll every failed die again, a failed horror costs nothing, a failure does not feed the Shadow, Mind comes back when it falls low, an escape cannot fail, an attack lands a hit more, a pass pays double clues.",
+      "A level gets its moment: its own card, a rising cue and a buzz. The portrait's frame gilds with every talent.",
+      "The pack is big now (10 items, 6 spells, 8 skills); past that the oldest goes, for rewards and finds alike.",
+      "The day's first walk gives its first card a die more, not a free clue. The seventh chapter wakes the last monster after one act; a second round of the campaign turns the Shadow sooner.",
+      "The demo walks the lake in a fresh order every lap, never two finds in a row. Fewer cards are about numbers; the number belongs to the campaign."
+    ]
+  },
+  {
     "version": "0.22.0",
     "date": "2026-12-09",
     "notes": [

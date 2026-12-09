@@ -4,7 +4,6 @@
  *
  * Pure. Randomness comes in as `rng`.
  */
-import { talentMind } from './talents.js';
 import { KEEP_CARDS, MADNESS } from './content/keep.js';
 import { CLASSES, classOf, hasWeakness, type ClassId } from './classes.js';
 import { ATTRIBUTES, type Adventurer, type Attribute, type KeepCard } from './types.js';
@@ -17,9 +16,10 @@ export const MIND_BASE = 6;
 export const OVERNIGHT_MIND = 3;
 export const HORROR_FLIP = 3;
 export const INSANITY_END = 5;
-export const ITEM_CAP = 2;
-export const SKILL_CAP = 4;
-export const SPELL_CAP = 2;
+/** A big pack (Infinite 2026-12-09, BRDC-S4-005 §1): past it the oldest goes, for rewards and finds alike. */
+export const ITEM_CAP = 10;
+export const SKILL_CAP = 8;
+export const SPELL_CAP = 6;
 /** Every card pays now (BRDC-GROW-002): about a level a walk at first, slower after. */
 export const XP_FIRST = 12;
 export const XP_STEP = 8;
@@ -34,8 +34,8 @@ export function buildProblem(attrs: Record<Attribute, number>): string | null {
   return null;
 }
 
-export const maxMind = (a: Pick<Adventurer, 'attrs' | 'cls' | 'mindUp' | 'talents'>): number =>
-  MIND_BASE + a.attrs.composure + (a.mindUp ?? 0) + talentMind(a) - (hasWeakness(a.cls, 'night-shift') ? 1 : 0);
+export const maxMind = (a: Pick<Adventurer, 'attrs' | 'cls' | 'mindUp'>): number =>
+  MIND_BASE + a.attrs.composure + (a.mindUp ?? 0) - (hasWeakness(a.cls, 'night-shift') ? 1 : 0);
 
 /** A new adventurer; `heirloom` is the item the last one passed down (SEASON4-RULES §4). */
 export function createAdventurer(name: string, cls: ClassId, day: string, heirloom?: string): Adventurer {

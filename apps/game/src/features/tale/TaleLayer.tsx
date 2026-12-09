@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { HORROR_FLIP, INSANITY_END, auroraOn, classOf, load, saveNow, mythosFor, preludeOf, taleActNeed, taleShadowThreshold, winterWeather } from '@es3/core';
-import type { GameRepository, LatLng } from '@es3/core';
+import type { Adventurer, GameRepository, LatLng, LevelChoice } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
 import { TaleHud } from './TaleHud.js';
@@ -20,11 +20,12 @@ import { CALLING, TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleWelcome } from './TaleWelcome.js';
 import { TaleLevel } from './TaleLevel.js';
+import { TaleGrown } from './TaleGrown.js';
 import { NightLedger, TaleChapter, TaleSince } from './TaleSince.js';
 import './tale-choice.css';
 import { TermSheet } from './TaleTerms.js';
 import { useBackClose } from '../../lib/useBackClose.js';
-import { DEMO_NS, clearDemo, demoAsked, previewOn } from './taleStore.js';
+import { DEMO_NS, clearDemo, demoAsked, growthCue, previewOn } from './taleStore.js';
 import { useDemoWalk, type DemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
 import './tale.css';
@@ -78,6 +79,14 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   const { adventurer: a, tale, ending, sky } = api;
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
   const [packView, setPackView] = useState<PackView | null>(null);
+  const [grown, setGrown] = useState<Adventurer | null>(null);
+  // A level chosen gets its moment: a card, a cue (BRDC-GROW-006).
+  const raise = (c: LevelChoice) => {
+    if (!api.adventurer) return;
+    setGrown(api.adventurer);
+    api.raise(c);
+    growthCue(settings.sound, settings.vibration);
+  };
   const packOpen = packView !== null;
   const closePack = () => setPackView(null);
   useBackClose(packOpen, closePack); // issue #15
@@ -123,8 +132,8 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
         canSkip={demo || previewOn()}
       />
 
-      {packOpen ? (
-        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={closePack} view={packView ?? 'pack'} onView={setPackView} onRaise={tale?.current ? undefined : api.raise} />
+      {grown ? <TaleGrown before={grown} after={a} onClose={() => setGrown(null)} /> : packOpen ? (
+        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={closePack} view={packView ?? 'pack'} onView={setPackView} onRaise={tale?.current ? undefined : raise} />
       ) : null}
 
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}
@@ -168,7 +177,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
           <NightLedger adventurer={a} />
           {ending.events.some((e) => !e.startsWith('Tonight:')) ? <ul className="tale-events">{ending.events.filter((e) => !e.startsWith('Tonight:')).map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
-          <TaleLevel adventurer={a} onRaise={api.raise} />
+          <TaleLevel adventurer={a} onRaise={raise} />
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
           {tomorrow && !ending.storyOver ? <p className="tale-truth"><strong>Tomorrow’s paper.</strong> {tomorrow}</p> : null}
           <div className="tale-actions tale-actions--stick">

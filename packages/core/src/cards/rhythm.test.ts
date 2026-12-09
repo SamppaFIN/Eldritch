@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createAdventurer } from './adventurer.js';
 import { RELICS, giveRelic, hasRelic } from './relics.js';
-import { DAY_CLUES, STREAK_WEEK, streakDots, walkDay } from './rhythm.js';
+import { STREAK_WEEK, streakDots, walkDay } from './rhythm.js';
 import { beginTale, taleActNeed, taleShadowThreshold } from './tale.js';
 import type { Adventurer } from './types.js';
 
@@ -25,9 +25,13 @@ describe('the day’s rhythm (BRDC-GROW-004)', () => {
     expect(w.adventurer.relics).toEqual([RELICS[0]!.id]);
     expect(w.events[0]).toMatch(/^A relic: /);
   });
-  it('the first walk starts with a clue', () => {
-    expect(begin({ firstToday: true }).clues).toBe(DAY_CLUES);
-    expect(begin().clues).toBe(0);
+  it('the first walk starts with no free clue: a die on its first card instead (BRDC-S4-005 §4)', () => {
+    expect(begin({ firstToday: true }).clues).toBe(0);
+    expect(begin({ firstToday: true }).firstToday).toBe(true);
+  });
+  it('a later round of the campaign turns the Shadow sooner, at most two steps', () => {
+    expect(taleShadowThreshold(begin({ cycle: 2 }))).toBe(taleShadowThreshold(begin()) - 1);
+    expect(taleShadowThreshold(begin({ cycle: 9 }))).toBe(taleShadowThreshold(begin()) - 2);
   });
   it('draws the streak as a week of dots', () => {
     expect(streakDots(3)).toBe('●●●○○○○');

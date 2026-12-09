@@ -1,3 +1,4 @@
+import { KEEP_CARDS } from './content/keep.js';
 import { describe, expect, it } from 'vitest';
 import { ITEM_CAP, createAdventurer } from './adventurer.js';
 import { alternatives, grant, kindOf, takeOffer } from './offer.js';
@@ -36,7 +37,7 @@ describe('the reward is one of three (BRDC-GROW-001)', () => {
   });
 
   it('a full pack lets go of its oldest of that kind', () => {
-    const full = hero({ items: ['thermos', 'mittens'].slice(0, ITEM_CAP) });
+    const full = hero({ items: KEEP_CARDS.filter((k) => k.kind === 'item').slice(0, ITEM_CAP).map((k) => k.id) });
     const g = grant(tale(), full, () => 0.99);
     expect(g.gained).toBe('mind');
     const item = g.tale.offer!.others.find((id) => kindOf(id) === 'item')!;

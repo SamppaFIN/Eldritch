@@ -14,9 +14,9 @@ import { TaleLevel } from './TaleLevel.js';
 const DOES: Readonly<Record<string, string>> = { courage: 'fight', attention: 'notice', composure: 'hold' };
 
 /** A portrait in the calling's colour: a figure under the aurora, framed in gold. */
-function Portrait({ colour }: { colour: string }) {
+function Portrait({ colour, gilt }: { colour: string; gilt: number }) {
   return (
-    <svg className="char-portrait" viewBox="0 0 96 116" aria-hidden="true" focusable="false" style={{ '--calling': colour } as CSSProperties}>
+    <svg className="char-portrait" viewBox="0 0 96 116" aria-hidden="true" focusable="false" style={{ '--calling': colour, '--gilt': gilt } as CSSProperties}>
       <rect x="1" y="1" width="94" height="114" rx="12" className="char-portrait__frame" />
       <path d="M0 46 C24 30 60 52 96 36" className="char-portrait__aurora" />
       <path d="M14 115 C14 88 28 78 48 78 S82 88 82 115Z" className="char-portrait__coat" />
@@ -45,7 +45,7 @@ export function TaleCharacter({ adventurer: a, onRaise }: { adventurer: Adventur
   return (
     <div className="char">
       <div className="char-head">
-        <Portrait colour={CALLING[a.cls].colour} />
+        <Portrait colour={CALLING[a.cls].colour} gilt={a.talents?.length ?? 0} />
         <div className="char-head__main">
           <p className="char-calling">{cls.role}</p>
           <p className="char-name">{cls.name}</p>

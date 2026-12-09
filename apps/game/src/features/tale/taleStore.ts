@@ -151,3 +151,10 @@ export function cue(sound: boolean, vibration: boolean): void {
     osc.stop(t0 + at + 0.65);
   }
 }
+
+/** A level grown: a rising arpeggio and a long-short-long buzz (BRDC-GROW-006). */
+export function growthCue(sound: boolean, vibration: boolean): void {
+  if (vibration && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate([90, 50, 40, 50, 140]);
+  if (!sound || !audio) return;
+  [[432, 0], [544, 0.12], [648, 0.24], [864, 0.38]].forEach(([f, at]) => note(f!, at!, 0.7, 0.11));
+}

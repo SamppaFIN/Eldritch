@@ -47,7 +47,7 @@ export function raiseLevel(a: Adventurer, choice: LevelChoice): Adventurer {
   const spent = { ...a, xp: a.xp - xpForNext(a), levels: a.levels + 1 };
   if (choice === 'talent') {
     const t = nextTalent(a)!;
-    return { ...spent, talents: [...(a.talents ?? []), t.id], mind: a.mind + ('mind' in t.fx ? 1 : 0) };
+    return { ...spent, talents: [...(a.talents ?? []), t.id] };
   }
   if (choice === 'mind') return { ...spent, mindUp: (a.mindUp ?? 0) + 1, mind: a.mind + 1 };
   // Composure also widens the mind (maxMind): the new point comes in full.

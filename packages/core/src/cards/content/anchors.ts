@@ -50,7 +50,7 @@ export const ANCHOR_CARDS: readonly EncounterCard[] = [
     'A flat stone, warm in the snow, with one line carved on it: THE QUEUE IS NOT THE POINT. Someone has added underneath, smaller: then what is.',
     [], 'You think about it all the way home. That was the point.', '', { gives: 'wisdom-stone' }),
   at('horror', 'deep', 2, 'The Deep Sings Back',
-    'At the deep end of the lake the Drowned Choir is closer than usual. They sing a number, then wait, as if it is your turn.',
+    'At the deep end of the lake the Drowned Choir is closer than usual. They sing a hymn in a key that has not been invented yet, and the ice hums along.',
     [['composure', 'Hum along, off-key'], ['attention', 'Count the beats'], ['courage', 'Sing your own number']],
     'You sing it wrong on purpose. The choir, scandalised, loses the tune.',
     'The note comes up through the ice and into your teeth.',

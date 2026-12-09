@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createAdventurer } from '@es3/core';
 import type { LatLng } from '@es3/core';
-import { DEMO_ORDER, WALK_MS, demoRoute, nextSpeed, pointAlong, routeLength, stepDemo } from './demoWalk.js';
+import { DEMO_ORDER, WALK_MS, demoOrder, demoRoute, nextSpeed, pointAlong, routeLength, stepDemo } from './demoWalk.js';
 import { SIGIL_ACCENT, sigil, type SigilKind } from './sigil.js';
 import { AUTO_BEGIN_M, QUIET_SKY, advance, create, drawNow, freshStory, retire, type Sky, type Story } from './taleFlow.js';
 import { skyOf } from './useTale.js';
@@ -26,6 +26,17 @@ describe('the demo walk', () => {
     expect(demoRoute(sites)).toHaveLength(DEMO_ORDER.length);
     expect(demoRoute(sites)[0]).toEqual(sites.find((s) => s.id === DEMO_ORDER[0])?.at);
     expect(demoRoute([{ id: 'statue', at: A }, { id: 'elsewhere', at: B }])).toEqual([A]);
+  });
+
+  it('shuffles the lap past its introduction, never two finds in a row (BRDC-S4-004)', () => {
+    const finds = new Set(['healing-shrine', 'staff', 'trinket', 'sanity-shrine', 'wisdom']);
+    const orders = ['a', 'b', 'c', 'd'].map(demoOrder);
+    for (const o of orders) {
+      expect(o.slice(0, 2)).toEqual(['statue', 'healing-shrine']);
+      expect([...o].sort()).toEqual([...DEMO_ORDER].sort());
+      for (let i = 3; i < o.length; i++) expect(finds.has(o[i]!) && finds.has(o[i - 1]!)).toBe(false);
+    }
+    expect(new Set(orders.map((o) => o.join())).size).toBeGreaterThan(1);
   });
   it('walks the line, and the ends hold', () => {
     const total = routeLength([A, B]);

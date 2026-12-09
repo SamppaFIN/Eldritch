@@ -62,7 +62,7 @@ export const HORRORS: readonly EncounterCard[] = [
   horror('sky-blinks', 'any', 2, 'The Sky Blinks',
     'For one moment the whole aurora closes, like an eye, and opens again. Everyone on the street saw it. Nobody says anything.',
     'Say nothing', 'You say nothing too. It seems safest.', 'You said something. The sky heard.'),
-  horror('empty-coat', 'any', 1, 'The Empty Coat', 'A coat stands under a streetlight, buttoned up, holding a ticket in an empty sleeve. Its number was called.',
+  horror('empty-coat', 'any', 1, 'The Empty Coat', 'A coat stands under a streetlight, buttoned up, one empty sleeve raised as if hailing a tram that stopped running in 1976.',
     'Walk past, eyes level', 'You walk past. The coat does not turn.', 'The coat turns.'),
   horror('lake-breathes', 'northern', 2, 'The Lake Breathes', 'The ice of Pyhäjärvi rises and falls, slowly, like a chest. The lake is not a lake. It is a lid.',
     'Count your own breaths', 'You count until your breathing stops matching it.', 'Your breathing matches it.'),

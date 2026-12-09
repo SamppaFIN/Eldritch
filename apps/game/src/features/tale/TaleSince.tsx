@@ -12,7 +12,7 @@ export function TaleSince({ adventurer: a, tale }: { adventurer: Adventurer; tal
   const lines = [
     n ? `Last walk (${n.day}): ${n.won ? 'you held' : 'the Shadow won'} · +${n.xp} XP · ${n.acts} act${n.acts === 1 ? '' : 's'}${n.kept.length ? ` · kept ${n.kept.map(gainedWithEffect).join(', ')}` : ''}.` : '',
     canLevel(a) ? 'A level waits: open Character to choose what grows.' : '',
-    tale.firstToday ? 'First walk today: you start with a clue.' : '',
+    tale.firstToday ? 'First walk today: your first card gets a die more.' : '',
     ...(tale.news ?? []),
   ].filter(Boolean);
   const streak = a.streak?.count ?? 0;
@@ -25,7 +25,7 @@ export function TaleSince({ adventurer: a, tale }: { adventurer: Adventurer; tal
           <span aria-hidden="true">{streakDots(streak)}</span> {streak} walking day{streak === 1 ? '' : 's'} in a row · the seventh brings a relic
         </p>
       ) : null}
-      {lines.map((l) => <p key={l} className="tale-since__line">{l}</p>)}
+      {lines.map((l) => (l.startsWith('A relic') ? <p key={l} className="char-relic"><span className="char-box__label">Relic</span> {l.replace(/^A relic: /, '')}</p> : <p key={l} className="tale-since__line">{l}</p>))}
       {relics.length && !(tale.news ?? []).some((l) => l.startsWith('A relic')) ? <p className="tale-since__line">Relics: {relics.map((r) => `${r.title} (${r.rule.replace(/\.$/, '').toLowerCase()})`).join(' · ')}</p> : null}
     </section>
   );

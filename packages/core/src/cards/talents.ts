@@ -1,11 +1,10 @@
-/** Talents in play (BRDC-GROW-003): what the learned ones add, and the next to learn. */
-import { TALENTS, TALENT_LEVELS, type Talent } from './content/talents.js';
-import type { Adventurer, Attribute, TaleEncounterKind } from './types.js';
+/** Talents in play (BRDC-GROW-003, BRDC-S4-005 §3): the next to learn, and each bent rule, once a walk. */
+import { TALENTS, TALENT_LEVELS, type Talent, type TalentFx } from './content/talents.js';
+import type { Adventurer, TaleState } from './types.js';
 
-export { TALENTS, TALENT_LEVELS, type Talent } from './content/talents.js';
+export { TALENTS, TALENT_LEVELS, TALENT_RULE, type Talent, type TalentFx } from './content/talents.js';
 
 export const talentOf = (id: string): Talent | undefined => Object.values(TALENTS).flat().find((x) => x.id === id);
-const learned = (a: Pick<Adventurer, 'talents'>): Talent[] => (a.talents ?? []).map(talentOf).filter((x) => x !== undefined);
 
 /** The calling's next talent, once the level it opens at is the one being chosen. */
 export function nextTalent(a: Pick<Adventurer, 'cls' | 'talents' | 'levels'>): Talent | null {
@@ -21,8 +20,15 @@ export function comingTalent(a: Pick<Adventurer, 'cls' | 'talents'>): { talent: 
   return t ? { talent: t, level: TALENT_LEVELS[n]! } : null;
 }
 
-export const talentDice = (a: Pick<Adventurer, 'talents'>, kind: TaleEncounterKind, attr: Attribute): number =>
-  learned(a).filter((x) => 'dice' in x.fx && (x.fx.dice.vs === kind || x.fx.dice.attr === attr)).length;
-export const talentClues = (a: Pick<Adventurer, 'talents'>, kind: TaleEncounterKind): number =>
-  learned(a).filter((x) => 'clue' in x.fx && x.fx.clue === kind).length;
-export const talentMind = (a: Pick<Adventurer, 'talents'>): number => learned(a).filter((x) => 'mind' in x.fx).length;
+interface Bent { tale: TaleState; adventurer: Adventurer }
+
+/**
+ * Bend a rule once a walk: if the adventurer has a talent for `fx` and has not used it this
+ * tale, mark it used, say so, and return true.
+ */
+export function once<S extends Bent>(s: S, fx: TalentFx, events: string[]): { s: S; fired: boolean } {
+  const t = (s.adventurer.talents ?? []).map(talentOf).find((x) => x?.fx === fx);
+  if (!t || (s.tale.talentsUsed ?? []).includes(fx)) return { s, fired: false };
+  events.push(`${t.name}: ${t.rule.replace(/^Once a walk, /, '').toLowerCase()}.`);
+  return { s: { ...s, tale: { ...s.tale, talentsUsed: [...(s.tale.talentsUsed ?? []), fx] } }, fired: true };
+}

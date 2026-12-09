@@ -48,7 +48,12 @@ export function foeAgainst(s: Step, cardId: string): { sureKill?: string; halved
 
 /** A find that names what it is (a landmark's staff, stone, trinket) gives exactly that, or a rest when the pack is full. */
 export function promised(a: Adventurer, id: string, events: string[]): { adventurer: Adventurer; gained: string } {
-  if (!a.items.includes(id) && a.items.length < ITEM_CAP) return { adventurer: { ...a, items: [...a.items, id] }, gained: id };
-  events.push(a.items.includes(id) ? 'You have one already. You leave it for the next walker.' : 'Your pack is full: you leave it where it lies, and rest a moment.');
-  return { adventurer: healMind(a, 1), gained: 'mind' };
+  if (a.items.includes(id)) {
+    events.push('You have one already. You leave it for the next walker.');
+    return { adventurer: healMind(a, 1), gained: 'mind' };
+  }
+  // One rule for a full pack (BRDC-S4-005 §1): the oldest goes, as with a reward.
+  const room = a.items.length >= ITEM_CAP ? a.items.slice(1) : a.items;
+  if (room.length < a.items.length) events.push('Your pack is full: the oldest thing in it stays behind.');
+  return { adventurer: { ...a, items: [...room, id] }, gained: id };
 }

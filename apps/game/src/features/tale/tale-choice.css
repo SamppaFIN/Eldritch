@@ -86,3 +86,12 @@
 .night-ledger .night-ledger__head { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ark-ink-dim); margin-bottom: 4px; }
 .night-ledger__gold { color: var(--ark-gold); }
 .night-ledger__level { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid var(--ark-line); }
+
+/* The level's moment (BRDC-GROW-006). */
+.tale-grown { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--space-2); padding-block: var(--space-3); }
+.tale-grown__level { display: grid; place-items: center; width: 96px; height: 96px; margin: 0; border-radius: 50%; border: 3px solid var(--ark-gold); box-shadow: 0 0 0 6px color-mix(in oklch, var(--ark-gold) 20%, transparent), 0 0 40px color-mix(in oklch, var(--ark-gold) 45%, transparent); background: color-mix(in oklch, var(--calling) 30%, var(--ark-night)); font-family: var(--font-gothic); font-size: 3.4rem; line-height: 1; color: var(--ark-gold); animation: grown-in 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+@keyframes grown-in { from { transform: scale(0.3) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tale-grown__level { animation: none; } }
+/* The portrait's frame turns gold a line at each talent level. */
+.char-portrait__frame { stroke-width: calc(1.5px + var(--gilt, 0) * 1.2px); }
+.tale-sheet:has(.tale-grown) .tale-sigil { display: none; }

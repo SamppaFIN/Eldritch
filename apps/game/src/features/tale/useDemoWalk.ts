@@ -25,7 +25,8 @@ export interface DemoWalk {
 const fresh = (): DemoState => ({ m: 0, at: Date.now(), speed: DEMO_SPEEDS[0]!, paused: false });
 
 export function useDemoWalk(on: boolean, held: boolean): DemoWalk {
-  const route = useMemo(() => (on ? demoRoute(taleAnchorSites()) : []), [on]);
+  // A fresh order every lap (BRDC-S4-004).
+  const route = useMemo(() => (on ? demoRoute(taleAnchorSites(), String(Math.random())) : []), [on]);
   const totalM = useMemo(() => routeLength(route), [route]);
   const [s, setS] = useState<DemoState>(fresh);
 

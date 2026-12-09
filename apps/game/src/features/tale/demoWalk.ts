@@ -7,7 +7,7 @@
  * twenty seconds or so and every landmark deals its own. Nothing here touches the trail:
  * no fix is written, no ground is claimed, and the demo keeps its own save.
  */
-import { haversine } from '@es3/core';
+import { haversine, seeded } from '@es3/core';
 import type { AnchorSite, LatLng } from '@es3/core';
 
 /** A lap from the statue, past both shrines, the hermit and the troll, to the deep end. */
@@ -16,9 +16,29 @@ export const WALK_MS = 1.4;
 export const DEMO_SPEEDS: readonly number[] = [8, 16, 4];
 export const DEMO_TICK_MS = 250;
 
+const FINDS: ReadonlySet<string> = new Set(['healing-shrine', 'staff', 'trinket', 'sanity-shrine', 'wisdom']);
+
+/**
+ * A lap in a fresh order (BRDC-S4-004, play-test v0.21.1 finding 2): the statue and the
+ * healing shrine open it as an introduction, the rest are shuffled by the seed, and never
+ * two finds in a row.
+ */
+export function demoOrder(seed: string): string[] {
+  if (!seed) return [...DEMO_ORDER];
+  const r = seeded(seed);
+  const rest = DEMO_ORDER.slice(2).map((id) => ({ id, k: r() })).sort((x, y) => x.k - y.k).map((x) => x.id);
+  const out = DEMO_ORDER.slice(0, 2);
+  while (rest.length) {
+    const lastFind = FINDS.has(out[out.length - 1]!);
+    const i = lastFind ? rest.findIndex((id) => !FINDS.has(id)) : 0;
+    out.push(rest.splice(i < 0 ? 0 : i, 1)[0]!);
+  }
+  return out;
+}
+
 /** The landmarks in walking order, wherever this walker's map has put them. */
-export const demoRoute = (sites: readonly AnchorSite[]): LatLng[] =>
-  DEMO_ORDER.map((id) => sites.find((s) => s.id === id)?.at).filter((p): p is LatLng => p !== undefined);
+export const demoRoute = (sites: readonly AnchorSite[], seed = ''): LatLng[] =>
+  demoOrder(seed).map((id) => sites.find((s) => s.id === id)?.at).filter((p): p is LatLng => p !== undefined);
 
 export function routeLength(route: readonly LatLng[]): number {
   let m = 0;

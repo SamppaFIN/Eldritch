@@ -145,7 +145,7 @@ describe('adventurer', () => {
     expect(reward(hero(), fixed(0.5, 0)).gained).toBe('number-1882');
     expect(reward(hero(), fixed(0.8, 0)).gained).toBe('complaint-triplicate');
     expect(reward(hero({ mind: 3 }), fixed(0.95)).gained).toBe('mind');
-    const full = hero({ skills: Array(SKILL_CAP).fill('counting-steps'), items: ['number-1882', 'thermos'], spells: ['snow-word', 'choir-ladder'] });
+    const full = hero({ skills: Array(SKILL_CAP).fill('counting-steps'), items: KEEP_CARDS.filter((k) => k.kind === 'item').slice(0, ITEM_CAP).map((k) => k.id), spells: KEEP_CARDS.filter((k) => k.kind === 'spell').slice(0, SPELL_CAP).map((k) => k.id) });
     expect(full.items.length).toBe(ITEM_CAP);
     expect(full.spells.length).toBe(SPELL_CAP);
     expect(reward(full, fixed(0.1)).gained).toBe('mind');

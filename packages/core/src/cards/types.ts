@@ -241,6 +241,11 @@ export interface TaleState {
   relics?: string[];
   /** The first walk of the day: it began with a clue (`rhythm.ts`). */
   firstToday?: boolean;
+  /** The campaign's chapter, 1–7, and its round: the seventh wakes the last monster after one act, a later round turns the Shadow sooner. */
+  chapter?: number;
+  cycle?: number;
+  /** Talents' bent rules already used this walk (`talents.ts`, once a walk each). */
+  talentsUsed?: string[];
   /** News for the prelude (a relic from the streak). */
   news?: string[];
   /** Solo Mind loss ×0.75 (BRDC-STEPCOIN-001): the fraction carried from blow to blow. */

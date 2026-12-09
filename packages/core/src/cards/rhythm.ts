@@ -9,8 +9,8 @@ import type { Adventurer } from './types.js';
 export const STREAK_WEEK = 7;
 /** Days between two walks that still keep the streak: one day off is forgiven. */
 export const STREAK_GAP = 2;
-/** Clues the first walk of a day starts with. */
-export const DAY_CLUES = 1;
+/** Dice the first card of a day's first walk gets (BRDC-S4-005 §4: a die, not a free clue). */
+export const DAY_DICE = 1;
 
 const DAY_MS = 86_400_000;
 export const walkGap = (from: string, to: string): number => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
