@@ -36,7 +36,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # The runner image carries the Android SDK already (ANDROID_HOME); setup-android's
+      # sdkmanager step fails on the current image, and it is not needed.
 
       - name: Copy the web build into the Android project
         working-directory: apps/game
