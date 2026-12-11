@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.32.2",
+    "date": "2026-12-11",
+    "notes": [
+      "Fixed: reloading the page no longer counts the walk again — steps stayed doubled after a refresh.",
+      "The voice is off again by default. Read aloud on a card reads it, and asks once whether every card should be read from now on."
+    ]
+  },
+  {
     "version": "0.32.1",
     "date": "2026-12-11",
     "notes": [

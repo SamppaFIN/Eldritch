@@ -13,10 +13,10 @@ describe('sound (BRDC-SOUND-001)', () => {
     expect(HZ).toEqual({ ground: 432, mend: 528, sky: 963 });
   });
 
-  it('music starts off; the narrator on, since an opened card is read (Infinite 2026-12-11)', () => {
+  it('music and the voice start off: Read aloud asks before every card is read (Infinite 2026-12-11)', () => {
     expect(DEFAULT_SETTINGS.music).toBe(false);
-    expect(DEFAULT_SETTINGS.narrator).toBe(true);
-    expect(loadSettings().narrator).toBe(true);
+    expect(DEFAULT_SETTINGS.narrator).toBe(false);
+    expect(loadSettings().narrator).toBe(false);
   });
 
   it('reads an opened card as lore: what it was, how it went, the rising dark, the true thing', () => {

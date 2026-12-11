@@ -39,6 +39,8 @@ import { useSoundscape } from '../sound/useSoundscape.js';
 
 export interface TaleLayerProps {
   distanceM: number;
+  /** The trail has restored its run: until then its distance is not the walk's (`useTrail`). */
+  ready?: boolean;
   at: number;
   point: LatLng | null;
   settings: Settings;
@@ -60,6 +62,7 @@ const DAY_MS = 86_400_000;
 interface StageProps {
   ns: string;
   distanceM: number;
+  ready: boolean;
   at: number;
   point: LatLng | null;
   settings: Settings;
@@ -75,12 +78,12 @@ interface StageProps {
   onSight?: ((rings: number) => void) | undefined;
 }
 
-function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight, onJournal }: StageProps) {
+function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight, onJournal }: StageProps) {
   const demo = walk !== null;
   const demoDone = walk?.done ?? false;
   const { sound, vibration, calmPace: calm } = settings;
   const pocket = usePocket();
-  const api = useTale({ distanceM, at, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket });
+  const api = useTale({ distanceM, ready, at, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket });
   useEffect(() => onJournal?.(marksOf(api.journal, Date.now())), [api.journal, onJournal]);
   const placeHexes = useMemo(() => api.places.map((p) => p.h3), [api.places]);
   useEffect(() => onPlaces?.(placeHexes), [placeHexes, onPlaces]);
@@ -125,10 +128,10 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
 
   // The demo's lap is walked: the tale ends and the epilogue is read.
   const { end } = api;
-  const ready = demo && demoDone && !!tale && !tale.current;
+  const lapDone = demo && demoDone && !!tale && !tale.current;
   useEffect(() => {
-    if (ready) end();
-  }, [ready, end]);
+    if (lapDone) end();
+  }, [lapDone, end]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -191,7 +194,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
       ) : null}
 
       {past ? (
-        <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={() => setPastKey(null)} narrate={settings.narrator} adventurer={a} onReplay={api.replay} />
+        <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={() => setPastKey(null)} narrate={settings.narrator} onNarrateAlways={() => onSettings({ ...settings, narrator: true })} adventurer={a} onReplay={api.replay} />
       ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
 
       {ending && !packOpen ? (
@@ -214,7 +217,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   );
 }
 
-export function TaleLayer({ distanceM, at, point, settings, onSettings, repository, onDemoPosition, onPlaces, onSight, onJournal }: TaleLayerProps) {
+export function TaleLayer({ distanceM, ready = true, at, point, settings, onSettings, repository, onDemoPosition, onPlaces, onSight, onJournal }: TaleLayerProps) {
   // `?s4=demo` opens straight into a fresh demo.
   const [demo, setDemo] = useState(() => {
     const asked = demoAsked();
@@ -234,7 +237,7 @@ export function TaleLayer({ distanceM, at, point, settings, onSettings, reposito
     setRun((r) => r + 1);
     setDemo(true);
   };
-  const feed = demo ? { distanceM: walk.distanceM, at: walk.at, point: walk.point } : { distanceM, at, point };
+  const feed = demo ? { distanceM: walk.distanceM, ready: true, at: walk.at, point: walk.point } : { distanceM, ready, at, point };
 
   return (
     <>

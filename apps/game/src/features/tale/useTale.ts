@@ -34,6 +34,12 @@ export { AUTO_BEGIN_M, PREVIEW_SEED } from './taleFlow.js';
 
 export interface UseTaleInput {
   distanceM: number;
+  /**
+   * The trail has restored its run. Before that its distance reads 0 and then jumps back to
+   * the run's own: counted, that jump was walked twice (Infinite 2026-12-11: *"Nyt refresh
+   * tuplaa askelmäärän"*).
+   */
+  ready?: boolean;
   /** The latest accepted fix's time, or the clock. */
   at: number;
   point: LatLng | null;
@@ -107,7 +113,7 @@ export function skyOf(season: Season | null): Sky {
   return { ...QUIET_SKY, seed: PREVIEW_SEED, winter: true, doom: season?.phase === 'open' ? season.doom : 0 };
 }
 
-export function useTale({ distanceM, at, point, sound, vibration, calm = false, ns = '', repository = null, pocket = false }: UseTaleInput): TaleApi {
+export function useTale({ distanceM, ready = true, at, point, sound, vibration, calm = false, ns = '', repository = null, pocket = false }: UseTaleInput): TaleApi {
   const [story, setStory] = useState<Story>(() => {
     const a = loadAdventurer(ns);
     const saved = loadTale(distanceM, at, ns);
@@ -144,8 +150,9 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
 
   const { seed, doom, winter, reckoning } = sky;
   useEffect(() => {
+    if (!ready) return;
     setStory((cur) => advance(cur, { distanceM, at, point, calm, pocket, sky: { seed, doom, winter, reckoning } }));
-  }, [distanceM, at, point, calm, pocket, seed, doom, winter, reckoning]);
+  }, [ready, distanceM, at, point, calm, pocket, seed, doom, winter, reckoning]);
 
   // A card stacked in the pocket: one short buzz, so the walker knows one waits.
   const stacked = story.saved.queue?.length ?? 0;

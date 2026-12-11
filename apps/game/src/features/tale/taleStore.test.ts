@@ -6,6 +6,10 @@ describe('the tale’s own distance and clock', () => {
     expect(walkedDelta(100, 160)).toBe(60);
     expect(walkedDelta(900, 40)).toBe(40);
     expect(walkedDelta(50, 50)).toBe(0);
+    // A reload restores a run's 2 km in one jump, no time between: not walked again.
+    expect(walkedDelta(0, 2000, 0)).toBe(30);
+    expect(walkedDelta(0, 2000, -5000)).toBe(30);
+    expect(walkedDelta(100, 160, 10_000)).toBe(60);
   });
   it('time never runs backwards, even when a route is played back an hour early', () => {
     expect(clockDelta(1_000, 11_000)).toBe(10_000);

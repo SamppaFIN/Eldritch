@@ -30,17 +30,25 @@ export interface TalePastCardProps {
   onClose: () => void;
   /** Read the card's lore aloud as it opens (the narrator switch, BRDC-SOUND-001). */
   narrate?: boolean;
+  /** Turn the narrator on for every card (asked after a Read aloud, Infinite 2026-12-11). */
+  onNarrateAlways?: () => void;
   /** The walker, for the steps a replay costs. */
   adventurer?: Adventurer | null;
   /** Play the card again, whole, for steps (Infinite 2026-12-11); `true` when it went back on the table. */
   onReplay?: (key: string) => boolean;
 }
 
-export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = false, adventurer = null, onReplay }: TalePastCardProps): ReactNode {
+export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = false, adventurer = null, onReplay, onNarrateAlways }: TalePastCardProps): ReactNode {
   const [again, setAgain] = useState<Retried | null>(null);
   const card = taleCard(entry.cardId);
   // Infinite 2026-12-11: "Jos aukasen kortin, niin ala lukemaan sen lore ääneen."
   const read = () => card && say(lore(card, resultWord(entry), entry.line));
+  // With the voice off, a Read aloud asks once whether every card should be read from now on.
+  const [ask, setAsk] = useState(false);
+  const readAsked = () => {
+    read();
+    if (!narrate && onNarrateAlways) setAsk(true);
+  };
   useEffect(() => {
     if (narrate) read();
     return hush;
@@ -107,6 +115,16 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
         </p>
       ) : null}
 
+      {ask ? (
+        <div className="tale-note past-ask" role="group" aria-label="Read every card aloud">
+          <p>Read every card aloud from now on, as it comes and as it opens?</p>
+          <div className="tale-actions">
+            <Liquid small onClick={() => { onNarrateAlways?.(); setAsk(false); }}>Yes, read them all</Liquid>
+            <Liquid small metal="steel" onClick={() => setAsk(false)}>Just this one</Liquid>
+          </div>
+        </div>
+      ) : null}
+
       <div className="tale-actions tale-actions--stick">
         {canReplay && !again && !replayNo ? (
           <Liquid onClick={() => onReplay!(entry.key) && onClose()}>Play it again · −{REPLAY_STEPS} steps</Liquid>
@@ -114,7 +132,7 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
         {can && !again && !block ? (
           <Liquid onClick={() => setAgain(onRetry(entry.key))}>Try again · −{RETRY_COST} clues</Liquid>
         ) : null}
-        <Liquid metal="steel" small onClick={read} aria-label="Read this card aloud">Read aloud</Liquid>
+        <Liquid metal="steel" small onClick={readAsked} aria-label="Read this card aloud">Read aloud</Liquid>
         <Liquid metal={can && !again && !block ? 'steel' : 'gold'} onClick={onClose}>Back to the walk</Liquid>
       </div>
     </TaleFrame>

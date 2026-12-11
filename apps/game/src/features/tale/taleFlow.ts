@@ -94,7 +94,7 @@ function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story
 export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = false }: Fix): Story {
   const s = cur.saved;
   if (s.prevDistanceM === distanceM && s.prevAt === at) return cur;
-  const delta = walkedDelta(s.prevDistanceM, distanceM);
+  const delta = walkedDelta(s.prevDistanceM, distanceM, at - s.prevAt);
   const walkedM = s.walkedM + delta;
   const clockMs = s.clockMs + clockDelta(s.prevAt, at);
   const day = localDay(at);

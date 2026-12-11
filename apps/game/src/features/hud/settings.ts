@@ -50,7 +50,7 @@ export interface Settings {
   calmPace: boolean;
   /** A slow drone on 432 Hz under the walk, with a 528 or 963 Hz bell now and then (BRDC-SOUND-001). Off by default. */
   music: boolean;
-  /** Read each card aloud: its words, its ways, its outcome, and a card's lore when it is opened (BRDC-SOUND-001). On by default (Infinite 2026-12-11). */
+  /** Read each card aloud: its words, its ways, its outcome, and a card's lore when it is opened (BRDC-SOUND-001). Off by default; the first Read aloud asks whether to read everything from then on (Infinite 2026-12-11). */
   narrator: boolean;
 }
 
@@ -69,7 +69,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showEverything: false,
   calmPace: false,
   music: false,
-  narrator: true,
+  narrator: false,
 };
 
 export function loadSettings(): Settings {

@@ -101,8 +101,21 @@ export function localDay(t: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** A new run starts its distance at zero; count that as walked, not as a step back. */
-export const walkedDelta = (prev: number, now: number): number => (now >= prev ? now - prev : now);
+/** Faster than anyone walks, with room for the demo's ×16 and a fix after a long gap (m/s). */
+export const MAX_WALK_MS = 50;
+/** Slack for one update with no time between: a fix's own jitter. */
+export const JUMP_SLACK_M = 30;
+
+/**
+ * Metres walked since the last update. A new run starts its distance at zero; count that as
+ * walked, not as a step back. Never more than could be walked in the time between — a
+ * reload that restores a run's distance in one jump is not a walk (Infinite 2026-12-11:
+ * *"Nyt refresh tuplaa askelmäärän"*).
+ */
+export function walkedDelta(prev: number, now: number, elapsedMs = Number.POSITIVE_INFINITY): number {
+  const d = now >= prev ? now - prev : now;
+  return Math.min(d, JUMP_SLACK_M + (Math.max(0, elapsedMs) / 1000) * MAX_WALK_MS);
+}
 
 /** A fix earlier than the last one (a new run, a route played back) adds no time. */
 export const clockDelta = (prev: number, at: number): number => Math.max(0, at - prev);
