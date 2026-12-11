@@ -47,9 +47,15 @@ export interface WalkBarProps {
   walk: DemoWalk | null;
   onAgain: () => void;
   onExit: () => void;
+  /** Cards stacked in the pocket, and turning the next one over (`pocket.ts`). */
+  stacked?: number;
+  onTurnOver?: () => void;
+  /** Pocket mode, set by hand (it also comes on by itself when the screen is off). */
+  pocket?: boolean;
+  onPocket?: () => void;
 }
 
-export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, walk, onAgain, onExit }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket }: WalkBarProps) {
   const gid = useId();
   const until = tale && !tale.current && !a.ended ? untilNext(tale, clockMs, walkedM, calm) : null;
   const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : 'Walking';
@@ -88,6 +94,12 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
         <div className="walk-bar__meter" style={{ '--share': `${Math.round(until.share * 100)}%` } as CSSProperties} role="progressbar" aria-label="Next card" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(until.share * 100)} />
       ) : null}
 
+      {stacked && tale && !tale.current ? (
+        <button type="button" className="walk-bar__stack" onClick={onTurnOver}>
+          <span className="walk-bar__stack-cards" aria-hidden="true">{Array.from({ length: Math.min(stacked, 4) }, (_, i) => <i key={i} />)}</span>
+          <span><strong>{stacked} card{stacked === 1 ? '' : 's'} wait</strong> · turn over the next</span>
+        </button>
+      ) : null}
       <div className="walk-bar__do">
         {a.ended || (tale && !canSkip) ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
@@ -105,11 +117,13 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
         ) : tale ? (
           <Liquid small metal="steel" onClick={onEnd}>End the walk</Liquid>
         ) : null}
+        {onPocket ? <Liquid small metal="steel" onClick={onPocket} aria-pressed={pocket}>{pocket ? 'In pocket' : 'Pocket'}</Liquid> : null}
       </div>
       <nav className="walk-bar__tabs" aria-label="Your card">
         <button type="button" aria-label="Character" onClick={() => onPack('character')}><Icon name="character" />Character<small>Lv {a.levels}</small></button>
         <button type="button" aria-label="Pack" onClick={() => onPack('pack')}><Icon name="pack" />Pack<small>{a.items.length + a.spells.length + a.skills.length}</small></button>
         <button type="button" aria-label="Places" onClick={() => onPack('places')}><Icon name="places" />Places<small>{placeCount}</small></button>
+        <button type="button" aria-label="Journal" onClick={() => onPack('journal')}><Icon name="journal" />Journal</button>
       </nav>
     </div>
   );

@@ -21,6 +21,9 @@ import { Liquid, TaleFrame } from './parts.js';
 import { TaleWelcome } from './TaleWelcome.js';
 import { TaleLevel } from './TaleLevel.js';
 import { TaleGrown } from './TaleGrown.js';
+import { usePocket } from './usePocket.js';
+import { marksOf } from './journal.js';
+import type { JournalMark } from './useJournalMarks.js';
 import { NightLedger, TaleChapter, TaleSince } from './TaleSince.js';
 import './tale-choice.css';
 import { TermSheet } from './TaleTerms.js';
@@ -44,6 +47,8 @@ export interface TaleLayerProps {
   onDemoPosition?: (p: LatLng | null) => void;
   /** The hexes of the places found, for the map (`places.ts`). */
   onPlaces?: (h3s: readonly string[]) => void;
+  /** Every card met, as map markers with their pictures (`journal.ts`). */
+  onJournal?: (marks: readonly JournalMark[]) => void;
   /** How many rings around a step the map opens: Dr. Marsh sees one further (design plan). */
   onSight?: (rings: number) => void;
 }
@@ -64,14 +69,17 @@ interface StageProps {
   onAgain: () => void;
   onExit: () => void;
   onPlaces?: ((h3s: readonly string[]) => void) | undefined;
+  onJournal?: ((marks: readonly JournalMark[]) => void) | undefined;
   onSight?: ((rings: number) => void) | undefined;
 }
 
-function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight }: StageProps) {
+function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight, onJournal }: StageProps) {
   const demo = walk !== null;
   const demoDone = walk?.done ?? false;
   const { sound, vibration, calmPace: calm } = settings;
-  const api = useTale({ distanceM, at, point, sound, vibration, calm, ns, repository: demo ? null : repository });
+  const pocket = usePocket();
+  const api = useTale({ distanceM, at, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket });
+  useEffect(() => onJournal?.(marksOf(api.journal, Date.now())), [api.journal, onJournal]);
   const placeHexes = useMemo(() => api.places.map((p) => p.h3), [api.places]);
   useEffect(() => onPlaces?.(placeHexes), [placeHexes, onPlaces]);
   const sight = api.adventurer?.cls === 'doctor' ? 2 : 1;
@@ -129,11 +137,11 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
       <WalkBar
         adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
         onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} walk={walk} onAgain={onAgain} onExit={onExit}
-        canSkip={demo || previewOn()}
+        canSkip={demo || previewOn()} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
       />
 
       {grown ? <TaleGrown before={grown} after={a} onClose={() => setGrown(null)} /> : packOpen ? (
-        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={closePack} view={packView ?? 'pack'} onView={setPackView} onRaise={tale?.current ? undefined : raise} />
+        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={closePack} view={packView ?? 'pack'} onView={setPackView} onRaise={tale?.current ? undefined : raise} journal={api.journal} />
       ) : null}
 
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}
@@ -189,7 +197,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   );
 }
 
-export function TaleLayer({ distanceM, at, point, settings, onSettings, repository, onDemoPosition, onPlaces, onSight }: TaleLayerProps) {
+export function TaleLayer({ distanceM, at, point, settings, onSettings, repository, onDemoPosition, onPlaces, onSight, onJournal }: TaleLayerProps) {
   // `?s4=demo` opens straight into a fresh demo.
   const [demo, setDemo] = useState(() => {
     const asked = demoAsked();
@@ -223,6 +231,7 @@ export function TaleLayer({ distanceM, at, point, settings, onSettings, reposito
         walk={demo ? walk : null}
         onPlaces={onPlaces}
         onSight={onSight}
+        onJournal={onJournal}
         onHold={setHeld}
         onDemo={demo ? undefined : startDemo}
         onAgain={startDemo}

@@ -8,6 +8,7 @@ const P: Readonly<Record<string, ReactNode>> = {
   walk: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
   character: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5" /></>,
   pack: <><path d="M6 9h12l1.5 11h-15z" /><path d="M9 9V6a3 3 0 0 1 6 0v3M9.5 14h5" /></>,
+  journal: <><path d="M6 3h11a1 1 0 0 1 1 1v17H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z" /><path d="M5 19a2 2 0 0 1 2-2h11M9 7h6M9 11h6" /></>,
   places: <><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
   item: <><path d="M14 4l6 6M4 20l9-9" /><path d="M11 6c3-3 7-3 9-2-1 2-1 6-4 9" /></>,
   skill: <><circle cx="8" cy="12" r="4" /><circle cx="16" cy="12" r="4" /></>,

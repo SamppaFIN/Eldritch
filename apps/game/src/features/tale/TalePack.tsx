@@ -19,6 +19,8 @@ import { localDay } from './taleStore.js';
 import type { Settings } from '../hud/settings.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleCharacter } from './TaleCharacter.js';
+import { TaleJournal } from './TaleJournal.js';
+import type { JournalEntry } from './journal.js';
 import { Icon } from './icons.js';
 import './char.css';
 
@@ -39,9 +41,9 @@ import './pack.css';
 const card = (id: string): KeepCard | undefined => KEEP_CARDS.find((k) => k.id === id);
 const what = (k: KeepCard | undefined): string => (k ? cardEffect(k.id) : '');
 
-export type PackView = 'character' | 'pack' | 'places';
+export type PackView = 'character' | 'pack' | 'places' | 'journal';
 const VIEWS: readonly { id: PackView; name: string }[] = [
-  { id: 'character', name: 'Character' }, { id: 'pack', name: 'Pack' }, { id: 'places', name: 'Places' },
+  { id: 'character', name: 'Character' }, { id: 'pack', name: 'Pack' }, { id: 'places', name: 'Places' }, { id: 'journal', name: 'Journal' },
 ];
 
 export interface TalePackProps {
@@ -60,9 +62,11 @@ export interface TalePackProps {
   onView?: (v: PackView) => void;
   /** Choose a waiting level; absent while a card is open (levels are chosen between cards). */
   onRaise?: ((c: LevelChoice) => void) | undefined;
+  /** Every card met, for the Journal view. */
+  journal?: readonly JournalEntry[];
 }
 
-export function TalePack({ adventurer: a, sky, at, chronicles, places = [], point = null, settings, onSettings, onClose, view = 'pack', onView, onRaise }: TalePackProps) {
+export function TalePack({ adventurer: a, sky, at, chronicles, places = [], point = null, settings, onSettings, onClose, view = 'pack', onView, onRaise, journal = [] }: TalePackProps) {
   const cls = classOf(a.cls);
   const weather = sky.winter ? winterWeather(sky.seed, at) : null;
   const aurora = sky.winter ? auroraOn(sky.seed, at) : null;
@@ -127,6 +131,8 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
 
       </>
       ) : null}
+
+      {view === 'journal' ? <TaleJournal journal={journal} now={at} /> : null}
 
       {view === 'places' ? (
       <>

@@ -45,6 +45,7 @@ import { useNationTap } from './useNationTap.js';
 import { useAccuracyRing } from './useAccuracyRing.js';
 import { CameraControl } from './CameraControl.js';
 import { useMap } from './useMap.js';
+import { useJournalMarks, type JournalMark } from '../tale/useJournalMarks.js';
 import type { BasemapState } from './useMap.js';
 import type { BannerId } from '../nation/nation.js';
 import { useNearbySurvey } from './useNearbySurvey.js';
@@ -116,6 +117,7 @@ export interface MapCanvasProps {
   bannerId?: BannerId | null; // the Keep banner, drawn on held hexes (BRDC-BANNER-001)
   revealed?: Readonly<Record<H3Index, number>>; // revealed cells (BRDC-SIGIL-003) — gates the bounty layer
   onBasemapChange?: (state: BasemapState) => void;
+  marks?: readonly JournalMark[] | undefined; // the cards met on the walks, with their pictures (Infinite 2026-12-11)
 }
 
 /** What the "Here" button reaches in for (BRDC-MAP-004). */
@@ -147,6 +149,7 @@ export const MapCanvas = forwardRef<MapHandle, MapCanvasProps>(function MapCanva
   bannerId = null,
   revealed = EMPTY_REVEALED,
   onBasemapChange,
+  marks,
   onCellTap,
   editor,
   onPlaceTap,
@@ -154,11 +157,7 @@ export const MapCanvas = forwardRef<MapHandle, MapCanvasProps>(function MapCanva
   onViewportChange,
   onCellTerrain,
 }: MapCanvasProps, ref) {
-  const { containerRef, map, ready, basemap } = useMap(
-    initialZoom === undefined
-      ? { centre: initialCentre }
-      : { centre: initialCentre, zoom: initialZoom },
-  );
+  const { containerRef, map, ready, basemap } = useMap(initialZoom === undefined ? { centre: initialCentre } : { centre: initialCentre, zoom: initialZoom });
   const markerRef = useRef<Marker | null>(null);
   const accuracyRef = useRef<HTMLDivElement | null>(null);
 
@@ -199,6 +198,7 @@ export const MapCanvas = forwardRef<MapHandle, MapCanvasProps>(function MapCanva
   useMapLayers(map, ready);
   useSpecialPulse(map, ready, cells);
   useFocusFloat(map, ready, position, cells ?? null);
+  useJournalMarks(map, ready, marks);
 
   useBuildingIcons(map, ready, cells, playerId, buildingIcons);
 

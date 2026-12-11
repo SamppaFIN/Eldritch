@@ -180,3 +180,12 @@ details.tale-new[open] .tale-new__more { display: none; }
 .tale-hand__spend button, button.tale-chip { min-height: var(--touch-min); }
 .tale-first { margin: 0; font-size: 0.85rem; letter-spacing: 0.02em; color: var(--ark-gold); }
 .tale-act { font-family: var(--font-serif); font-weight: 700; font-size: 1.02rem; line-height: 1.35; }
+
+/* Cards stacked in the pocket: a little deck and a gold line to turn the next one over. */
+.walk-bar__stack { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--touch-min); padding: 8px 12px; border: 1px solid var(--ark-gold); border-radius: 14px; background: color-mix(in oklch, var(--ark-gold) 14%, var(--ark-night)); color: var(--ark-ink); font: inherit; text-align: left; cursor: pointer; }
+.walk-bar__stack strong { color: var(--ark-gold); }
+.walk-bar__stack-cards { position: relative; width: 30px; height: 38px; flex: none; }
+.walk-bar__stack-cards i { position: absolute; inset: 0; border: 1px solid var(--ark-gold); border-radius: 4px; background: var(--ark-paper); }
+.walk-bar__stack-cards i:nth-child(2) { transform: translate(3px, -3px) rotate(4deg); }
+.walk-bar__stack-cards i:nth-child(3) { transform: translate(6px, -6px) rotate(8deg); }
+.walk-bar__stack-cards i:nth-child(4) { transform: translate(9px, -9px) rotate(12deg); }

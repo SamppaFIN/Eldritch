@@ -74,6 +74,8 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
   'tale-places': {
     title: 'Places on Your Map',
     body: [
+      'Phone in the pocket? Tap Pocket on the walk bar (it also comes on by itself when the screen is off): cards that fall due stack up instead of opening, with a short buzz. Turn them over later, one by one, each as it would have been where it fell due.',
+      'The Journal keeps every card you met, how it went and what you kept, by day. The map keeps a marker with the card’s picture where it came: tap it for its story.',
       'Some cards mark a place where you stand: a shop that sells for steps, a Mythos point, a place that remembers, a window that opens, something curious.',
       'Walk back to it another day and it deals its own card instead of the deck’s, once a day. The pack lists them; the compass points to the nearest Mythos point, and the map of the windows finds portals.',
     ],

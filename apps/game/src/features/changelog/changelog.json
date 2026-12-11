@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.24.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Pocket mode: with the phone in the pocket (tap Pocket, or it comes on by itself when the screen is off) cards that fall due stack up with a short buzz instead of opening. Turn them over later, one by one, each dealt as it would have been where it fell due.",
+      "The Journal: a fourth tab with every card you met, by day — its picture, how it went, what you kept.",
+      "The map keeps a marker with the card's picture where each card came, ringed green, coral or cyan by how it went. Tap it for its name, outcome and time.",
+      "Places found on the walk now survive a reload."
+    ]
+  },
+  {
     "version": "0.23.0",
     "date": "2026-12-09",
     "notes": [

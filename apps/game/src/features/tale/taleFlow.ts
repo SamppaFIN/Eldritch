@@ -13,6 +13,8 @@ import {
 import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Step, Where } from '@es3/core';
 import { taleAnchorSites } from './anchorSites.js';
 import { clockDelta, localDay, walkedDelta, type SavedTale } from './taleStore.js';
+import { keepPace, stack } from './pocket.js';
+import { noteDraw } from './journal.js';
 
 /** Until the Worker opens Season 4 with its own seed (BRDC-RULESET-001). */
 export const PREVIEW_SEED = 's4-preview';
@@ -48,6 +50,8 @@ export interface Fix {
   point: LatLng | null;
   calm: boolean;
   sky: Sky;
+  /** The phone is in the pocket: a card that falls due is stacked, not dealt (`pocket.ts`). */
+  pocket?: boolean;
 }
 
 /** A winter snowstorm, from the season's seed and the day. */
@@ -87,7 +91,7 @@ function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story
 }
 
 /** A new fix: steps for the purse, the road remembered, a tale begun after 20 m, a card when one is due. */
-export function advance(cur: Story, { distanceM, at, point, calm, sky }: Fix): Story {
+export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = false }: Fix): Story {
   const s = cur.saved;
   if (s.prevDistanceM === distanceM && s.prevAt === at) return cur;
   const delta = walkedDelta(s.prevDistanceM, distanceM);
@@ -108,13 +112,20 @@ export function advance(cur: Story, { distanceM, at, point, calm, sky }: Fix): S
   const place = placeNear(s.places ?? [], cell, day);
   const where: Where | null =
     site && anchorDue(s.tale, clockMs, walkedM) ? { anchor: { site, day } }
-    : encounterDue(s.tale, clockMs, walkedM, calm) ? { terrain: terrainAt(cell).kind, ...(place ? { place: place.kind } : {}) }
+    // Stacked cards count as dealt for the pace, so the pocket fills at the walk's own rhythm.
+    : encounterDue({ ...s.tale, encounters: s.tale.encounters + (s.queue?.length ?? 0) }, clockMs, walkedM, calm) ? { terrain: terrainAt(cell).kind, ...(place ? { place: place.kind } : {}) }
     : null;
   if (!where) return moved;
-  const step = drawEncounter(s.tale, next, routeKey(day, cell), clockMs, walkedM, sky.doom, Math.random, {
-    ...where, ...weather(sky, at), familiar: familiarDays(memory, day, cell),
-  });
-  return { ...moved, adventurer: step.adventurer, saved: { ...saved, ...placesAfter(step, saved, cell, day, where.place ? place : undefined) } };
+  const full: Where = { ...where, ...weather(sky, at), familiar: familiarDays(memory, day, cell) };
+  if (pocket) {
+    // In the pocket: stacked, the landmark marked as dealt for today so it is not stacked twice.
+    const st = stack(saved.queue ?? [], s.tale, { key: routeKey(day, cell), where: full, at: point, cell, time: at, clockMs, walkedM });
+    const marked = where.anchor ? { ...next, anchors: { ...next.anchors, [where.anchor.site]: day } } : next;
+    return { ...moved, adventurer: marked, saved: { ...saved, tale: st.tale, queue: st.queue } };
+  }
+  const step = drawEncounter(s.tale, next, routeKey(day, cell), clockMs, walkedM, sky.doom, Math.random, full);
+  const after = placesAfter(step, saved, cell, day, where.place ? place : undefined);
+  return { ...moved, adventurer: step.adventurer, saved: { ...saved, ...after, journal: noteDraw(saved.journal ?? [], after.tale, point, at) } };
 }
 
 /**
@@ -134,7 +145,20 @@ export function drawNow(cur: Story, point: LatLng | null, at: number, sky: Sky):
   const where: Where = site ? { anchor: { site, day } } : cell ? { terrain: terrainAt(cell).kind, ...(place ? { place: place.kind } : {}) } : {};
   const familiar = cell ? familiarDays(s.memory ?? {}, day, cell) : 0;
   const step = drawEncounter(tale, a, cell ? routeKey(day, cell) : `${day}:here`, s.clockMs, s.walkedM, sky.doom, Math.random, { ...where, ...weather(sky, at), familiar });
-  return { ...cur, adventurer: step.adventurer, saved: { ...s, ...(cell ? placesAfter(step, s, cell, day, place) : { tale: step.tale }) } };
+  const after = cell ? placesAfter(step, s, cell, day, place) : { tale: step.tale };
+  return { ...cur, adventurer: step.adventurer, saved: { ...s, ...after, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
+}
+
+/** Turn over the oldest stacked card, dealt as it would have been where it fell due (`pocket.ts`). */
+export function turnOver(cur: Story, sky: Sky): Story {
+  const a = cur.adventurer, s = cur.saved, tale = s.tale, q = s.queue?.[0];
+  if (!a || a.ended || !tale || tale.current || !q) return cur;
+  const day = localDay(q.time);
+  const step = drawEncounter(tale, a, q.key, q.clockMs, q.walkedM, sky.doom, Math.random, q.where);
+  const dealt = { ...step, tale: keepPace(step.tale, tale) };
+  const place = q.cell && q.where.place ? placeNear(s.places ?? [], q.cell, day) : undefined;
+  const after = q.cell ? placesAfter(dealt, s, q.cell, day, place) : { tale: dealt.tale };
+  return { ...cur, adventurer: dealt.adventurer, saved: { ...s, ...after, queue: (s.queue ?? []).slice(1), journal: noteDraw(s.journal ?? [], after.tale, q.at, q.time) } };
 }
 
 /** Choosing a calling is the start of the story: the first tale opens with it, the heirloom in the bag. */
@@ -149,7 +173,7 @@ export function create(cur: Story, name: string, cls: ClassId, at: number, point
  * — distance and clock — carries on.
  */
 export const freshStory = (cur: Story): Story => ({
-  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, memory: {}, places: [] },
+  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, memory: {}, places: [], queue: [], journal: [] },
 });
 
 /** The story is told: one line in the Chronicles, and the item handed on (or none). */

@@ -5,6 +5,8 @@
  * (BRDC-RULESET-001): `?s4` turns it on for this device, `?s4=off` turns it off. Everyone
  * else keeps Season 3 exactly as it is.
  */
+import type { QueuedCard } from './pocket.js';
+import type { JournalEntry } from './journal.js';
 import { load, remove, saveNow } from '@es3/core';
 import type { Adventurer, Chronicle, RouteMemory, TaleState, TalePlace } from '@es3/core';
 
@@ -51,6 +53,10 @@ export interface SavedTale {
   memory?: RouteMemory;
   /** Places found on the walk; they stay on the map and deal their own cards (`places.ts`). */
   places?: TalePlace[];
+  /** Cards stacked while the phone was in the pocket (`pocket.ts`). */
+  queue?: QueuedCard[];
+  /** Every card dealt, where, and how it came out (`journal.ts`). */
+  journal?: JournalEntry[];
 }
 
 /**
@@ -72,7 +78,10 @@ export const saveAdventurer = (a: Adventurer | null, ns = ''): void => {
 };
 export function loadTale(distanceM: number, at: number, ns = ''): SavedTale {
   const s = load<Partial<SavedTale>>(ns + CURRENT, {});
-  return { tale: s.tale ?? null, walkedM: s.walkedM ?? 0, prevDistanceM: s.prevDistanceM ?? distanceM, clockMs: s.clockMs ?? 0, prevAt: s.prevAt ?? at, memory: s.memory ?? {} };
+  return {
+    tale: s.tale ?? null, walkedM: s.walkedM ?? 0, prevDistanceM: s.prevDistanceM ?? distanceM, clockMs: s.clockMs ?? 0, prevAt: s.prevAt ?? at, memory: s.memory ?? {},
+    places: s.places ?? [], queue: s.queue ?? [], journal: s.journal ?? [],
+  };
 }
 export const saveTale = (s: SavedTale, ns = ''): void => void saveNow(ns + CURRENT, s);
 

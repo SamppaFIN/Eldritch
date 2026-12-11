@@ -21,7 +21,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { acceptRoll, choose, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
 import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, LevelChoice, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
-import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, type Sky, type Story } from './taleFlow.js';
+import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, turnOver, type Sky, type Story } from './taleFlow.js';
+import { noteResult, type JournalEntry } from './journal.js';
+import type { QueuedCard } from './pocket.js';
 import { sendTale } from './seasonLink.js';
 import {
   cue, loadAdventurer, loadChronicles, loadHeirloom, loadStoryFor, loadTale, localDay, outcomeCue, saveAdventurer, saveChronicles, saveHeirloom,
@@ -42,9 +44,13 @@ export interface UseTaleInput {
   ns?: string;
   /** The realm, for sending clues and blows to the shared season (never from the demo). */
   repository?: GameRepository | null;
+  /** The phone is in the pocket: due cards stack (`pocket.ts`). */
+  pocket?: boolean;
 }
 
 const NO_PLACES: readonly TalePlace[] = [];
+const NO_QUEUE: readonly QueuedCard[] = [];
+const NO_JOURNAL: readonly JournalEntry[] = [];
 
 export interface TaleApi {
   adventurer: Adventurer | null;
@@ -55,6 +61,12 @@ export interface TaleApi {
   clockMs: number;
   /** The shared season, once the Worker has answered. */
   season: Season | null;
+  /** Cards stacked while the phone was in the pocket. */
+  queue: readonly QueuedCard[];
+  /** Every card dealt on the walk and how it came out (`journal.ts`). */
+  journal: readonly JournalEntry[];
+  /** Turn over the oldest stacked card. */
+  turnOver: () => void;
   sky: Sky;
   chronicles: Story['chronicles'];
   heirloom: string | null;
@@ -89,7 +101,7 @@ export function skyOf(season: Season | null): Sky {
   return { ...QUIET_SKY, seed: PREVIEW_SEED, winter: true, doom: season?.phase === 'open' ? season.doom : 0 };
 }
 
-export function useTale({ distanceM, at, point, sound, vibration, calm = false, ns = '', repository = null }: UseTaleInput): TaleApi {
+export function useTale({ distanceM, at, point, sound, vibration, calm = false, ns = '', repository = null, pocket = false }: UseTaleInput): TaleApi {
   const [story, setStory] = useState<Story>(() => {
     const a = loadAdventurer(ns);
     const saved = loadTale(distanceM, at, ns);
@@ -126,8 +138,16 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
 
   const { seed, doom, winter, reckoning } = sky;
   useEffect(() => {
-    setStory((cur) => advance(cur, { distanceM, at, point, calm, sky: { seed, doom, winter, reckoning } }));
-  }, [distanceM, at, point, calm, seed, doom, winter, reckoning]);
+    setStory((cur) => advance(cur, { distanceM, at, point, calm, pocket, sky: { seed, doom, winter, reckoning } }));
+  }, [distanceM, at, point, calm, pocket, seed, doom, winter, reckoning]);
+
+  // A card stacked in the pocket: one short buzz, so the walker knows one waits.
+  const stacked = story.saved.queue?.length ?? 0;
+  const lastStacked = useRef(stacked);
+  useEffect(() => {
+    if (stacked > lastStacked.current) cue(false, vibration);
+    lastStacked.current = stacked;
+  }, [stacked, vibration]);
 
   // A card arrived, or a tale began by itself: buzz once. A tale begun by a tap stays quiet.
   const tapped = useRef(false);
@@ -165,7 +185,8 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     setStory((cur) => {
       if (!cur.adventurer || !cur.saved.tale) return cur;
       const step = f(cur.saved.tale, cur.adventurer);
-      return { ...cur, adventurer: step.adventurer, saved: { ...cur.saved, tale: step.tale } };
+      const journal = noteResult(cur.saved.journal ?? NO_JOURNAL, step.tale);
+      return { ...cur, adventurer: step.adventurer, saved: { ...cur.saved, tale: step.tale, ...(journal !== cur.saved.journal ? { journal: [...journal] } : {}) } };
     });
   }, []);
 
@@ -189,6 +210,12 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     chronicles: story.chronicles,
     heirloom: story.heirloom,
     places: story.saved.places ?? NO_PLACES,
+    queue: story.saved.queue ?? NO_QUEUE,
+    journal: story.saved.journal ?? NO_JOURNAL,
+    turnOver: () => {
+      unlockAudio();
+      setStory((cur) => turnOver(cur, here.current.sky));
+    },
     next: () => {
       unlockAudio();
       const { at: t, point: pt, sky: k } = here.current;

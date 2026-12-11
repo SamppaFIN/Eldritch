@@ -43,7 +43,7 @@
 .pack-heirlooms button { border-style: solid; border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); text-align: left; }
 .pack-heirlooms button strong { color: var(--sacred-gold); }
 /* Character · Pack · Places (BRDC-HUD-015). */
-.pack-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+.pack-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
 .pack-tabs button {
   min-height: var(--touch-min);
   border: 1px solid color-mix(in oklch, var(--ark-brass) 40%, transparent);

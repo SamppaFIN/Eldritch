@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { choose, createAdventurer } from '@es3/core';
+import type { LatLng } from '@es3/core';
+import { QUIET_SKY, advance, drawNow, turnOver, type Story } from './taleFlow.js';
+import { QUEUE_MAX, stack } from './pocket.js';
+import { marksOf, noteResult } from './journal.js';
+
+const A: LatLng = { lat: 61.4729, lng: 23.7258 };
+const T0 = Date.UTC(2026, 11, 11, 17);
+const story = (): Story => ({
+  adventurer: createAdventurer('', 'watchman', '2026-12-02'),
+  saved: { tale: null, walkedM: 0, prevDistanceM: 0, clockMs: 0, prevAt: T0 },
+  ending: null, idleFrom: 0, chronicles: [], heirloom: null,
+});
+/** A tale begun and the first card's wait walked off. */
+const walking = (): Story => {
+  const begun = drawNow(story(), A, T0, QUIET_SKY);
+  return { ...begun, saved: { ...begun.saved, prevDistanceM: 0, prevAt: T0 } };
+};
+// Far enough and long enough for a card to fall due.
+const fix = (m: number, mins: number, pocket: boolean) => ({ distanceM: m, at: T0 + mins * 60_000, point: A, calm: false, sky: QUIET_SKY, pocket });
+
+describe('pocket mode: cards stack, then turn over one by one (Infinite 2026-12-11)', () => {
+  it('in the pocket a due card is stacked, not dealt, and the pace moves on', () => {
+    const s = advance(walking(), fix(400, 6, true));
+    expect(s.saved.tale?.current ?? null).toBeNull();
+    expect(s.saved.queue).toHaveLength(1);
+    expect(s.saved.tale?.lastDistanceM).toBe(s.saved.walkedM);
+    // The next fix right after is not due again: no flood of stacked cards.
+    expect(advance(s, fix(410, 6.2, true)).saved.queue).toHaveLength(1);
+  });
+
+  it('out of the pocket the same fix deals at once, and notes it in the journal', () => {
+    const s = advance(walking(), fix(400, 6, false));
+    expect(s.saved.tale?.current).toBeTruthy();
+    expect(s.saved.queue ?? []).toHaveLength(0);
+    expect(s.saved.journal).toHaveLength(1);
+    expect(s.saved.journal?.[0]?.at).toEqual(A);
+  });
+
+  it('turning over deals the oldest stacked card where it fell due, and keeps the walk’s pace', () => {
+    const s = advance(walking(), fix(400, 6, true));
+    const before = s.saved.tale!;
+    const t = turnOver(s, QUIET_SKY);
+    expect(t.saved.tale?.current).toBeTruthy();
+    expect(t.saved.queue).toHaveLength(0);
+    expect(t.saved.tale?.lastAt).toBe(before.lastAt);
+    expect(t.saved.journal?.[0]?.time).toBe(T0 + 6 * 60_000);
+    expect(turnOver(t, QUIET_SKY)).toBe(t); // a card on the table: nothing more turns over
+  });
+
+  it('stacks no more than a long evening’s worth', () => {
+    const tale = walking().saved.tale!;
+    const q = { key: 'k', where: {}, at: A, cell: null, time: 0, clockMs: 0, walkedM: 0 };
+    const full = Array.from({ length: QUEUE_MAX }, () => q);
+    expect(stack(full, tale, q).queue).toHaveLength(QUEUE_MAX);
+  });
+});
+
+describe('the journal (Infinite 2026-12-11)', () => {
+  it('notes how a card came out, and leaves a marker with its picture', () => {
+    const dealt = advance(walking(), fix(400, 6, false));
+    const settled = choose(dealt.saved.tale!, dealt.adventurer!, 0, {}, () => 0.99);
+    const j = noteResult(dealt.saved.journal ?? [], settled.tale);
+    expect(j[0]?.result).toMatch(/^(pass|fail|beaten|escaped|standing)$/);
+    const marks = marksOf(j, T0 + 7 * 60_000);
+    expect(marks).toHaveLength(1);
+    expect(marks[0]?.art).toMatch(/art\/.+\.svg$/);
+    expect(marks[0]?.when).toMatch(/^Today /);
+  });
+});
