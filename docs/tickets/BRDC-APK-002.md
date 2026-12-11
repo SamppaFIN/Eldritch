@@ -7,7 +7,7 @@
 | **Effort** | L |
 | **Riippuvuudet** | BRDC-APK-001 (GPX-playback, valmis), BRDC-VIGIL-002 (lukittu puhelin), BRDC-FAST-001 |
 | **Lähde** | Infinite 2026-12-09 (ääni): *"tähän voitaisiin ehkä APK-sovelluksen, että saadaan jatkuva seuranta ja voidaan sitten pitää kännykkä taskussa ja kävellä reitti ja kotona kelata nämä mitä on tapahtunut"* · *"Voisiko samaa ohjelmatyyppiä käyttää puhelimessa myös?"* |
-| **Status** | `in progress` — v0.26.0: Capacitor 6 + taustaseuranta + Actions-build; allekirjoitusavain odottaa |
+| **Status** | `done` — v0.26.0: APK rakentuu Actionsissa ja julkaistaan apk-latest-releaseen; debug-allekirjoitus kunnes avainsalaisuudet asetetaan |
 
 ## 🔴 RED
 
