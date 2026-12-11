@@ -7,7 +7,7 @@
  * winter's snowstorms and aurora (BRDC-WINTER-001), and the Reckoning (BRDC-DOOM-004).
  */
 import {
-  addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chapterOf, walkDay, chronicleOf, createAdventurer, drawEncounter, encounterDue,
+  addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chapterOf, nemesisOf, walkDay, chronicleOf, createAdventurer, drawEncounter, encounterDue,
   PLACE_NAME, discoverPlace, familiarDays, inscribe, placeNear, remember, rest, routeKey, terrainAt, toneZone, visitPlace, winterWeather,
 } from '@es3/core';
 import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Step, Where } from '@es3/core';
@@ -83,7 +83,7 @@ function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story
   const w = walkDay(rest(a0, day), day);
   const a = w.adventurer;
   const tale = beginTale({
-    relics: a.relics ?? [], firstToday: w.firstToday, news: w.events, chapter: chapterOf(a).n, cycle: chapterOf(a).cycle,
+    relics: a.relics ?? [], firstToday: w.firstToday, news: w.events, chapter: chapterOf(a).n, cycle: chapterOf(a).cycle, nemesis: nemesisOf(a).id,
     cls: a.cls, seed: sky.seed, day, zone: point ? toneZone(point.lat) : 'northern', fast: true, now: cur.saved.clockMs, distanceM: cur.saved.walkedM,
     ...(sky.winter ? { aurora: auroraOn(sky.seed, at).spell } : {}), ...(sky.reckoning ? { reckoning: true } : {}),
   });

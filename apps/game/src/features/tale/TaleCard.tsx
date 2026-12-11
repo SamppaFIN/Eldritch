@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, ROUNDS, chapterOf, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, ROUNDS, chanceOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
@@ -80,7 +80,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const kind: SigilKind = landmark ? 'landmark' : card.kind;
   // A monster is fought three ways (combat.ts): its own attack, hold your ground, flee.
   const monster = card.kind === 'monster';
-  const hitsLeft = monster ? (p.fight?.toughness ?? foeOf(card).toughness) - (p.fight?.wounds ?? 0) : 0;
+  const hitsLeft = monster ? (p.fight?.toughness ?? toughnessFor(foeOf(card), adventurer)) - (p.fight?.wounds ?? 0) : 0;
   const ways = (monster ? waysOf(card) : card.options).map((o, i) => {
     const way = monster ? waysOf(card)[i]! : null;
     const dice = optionDice(tale, adventurer, card, i) + extraDice + (way?.id === 'attack' && p.fight?.braced ? 1 : 0);
@@ -93,9 +93,17 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   // Never a card with every way shut: then all of them stay open, long shots or not.
   const stuck = monster || ways.every((w) => w.risk === 'needs help');
   // The way forward in gold (board 3): the best odds, the first of equals.
-  const primary = ways.reduce((best, w) => (RANK[w.risk]! < RANK[ways[best]!.risk]! ? w.i : best), 0);
+  // The way forward in gold is the best value, not the safest odds (play-test v0.23.0, finding 1):
+  // clues × chance; in a fight the blow that can beat it. Running or bracing only when Mind is
+  // nearly gone. No gold at all when nothing is better than a long shot.
+  const lowMind = adventurer.mind <= 2;
+  const value = (w: (typeof ways)[number]): number =>
+    w.way ? (w.way === 'attack' ? (lowMind ? 0.2 : 1) : lowMind ? 0.8 : 0) * chanceOf(w.dice, w.way === 'attack' ? Math.max(1, hitsLeft) : w.need)
+      : chanceOf(w.dice, w.need) * Math.max(1, clueReward(card, w.need));
+  const worth = ways.filter((w) => RANK[w.risk]! <= 1 && value(w) > 0);
+  const primary = worth.length ? worth.reduce((best, w) => (value(w) > value(best) ? w : best)).i : -1;
   const foe = monster ? foeOf(card) : null;
-  const left = foe ? (p.fight?.toughness ?? foe.toughness) - (p.fight?.wounds ?? 0) : 0;
+  const left = hitsLeft;
   const head = (
     <>
       <span className="tale-chip-kind">{isBoss(card.id) ? 'Last monster' : `${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`}</span>
@@ -117,7 +125,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
       {p.phase === 'choose' ? (
         <>
           {monster ? <FirstTip id="fight" short="fights go in rounds.">Attack hits on each 5–6 until it falls; hold your ground to take no blow and gain a die; or flee. A miss lets it strike.</FirstTip> : null}
-          {special ? <p className="tale-foe"><strong>Special.</strong> {SPECIAL_TEXT[special]}</p> : null}
+          {special ? <p className="tale-foe"><strong>Special.</strong> {SPECIAL_TEXT[special]}{special === 'deep' ? ` You hold ${adventurer.mythos ?? 0} Mythos card${adventurer.mythos === 1 ? '' : 's'}${adventurer.mythos ? '.' : ' — the steps can buy one.'}` : ''}</p> : null}
           {p.fight && p.faces ? <Dice faces={p.faces} /> : null}
           {p.fight && after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
           {tale.encounters === 1 || tale.streak >= 2 ? (
@@ -161,8 +169,9 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
         <>
           {p.faces ? <Dice faces={p.faces} /> : null}
           <p className={p.pass ? 'tale-outcome tale-outcome--pass' : 'tale-outcome tale-outcome--fail'}>{p.message}</p>
-          {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
+          {/* The choice right under the outcome, so it stays above Walk on after an act or a fight (finding 3). */}
           {tale.offer ? <TaleChoice offer={tale.offer} onTake={api.take} /> : gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
+          {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
           {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
           {card.footnote ? <p className="tale-foot">¹ {card.footnote}</p> : null}
           {card.truth ? (

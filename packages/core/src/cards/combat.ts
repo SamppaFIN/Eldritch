@@ -16,10 +16,11 @@ import { grant } from './offer.js';
 import { XP_BOSS, XP_TEST, earn } from './growth.js';
 import { giveRelic, hasRelic } from './relics.js';
 import { once } from './talents.js';
+import { noteNemesis } from './nemesis.js';
 import { KEEP_CARDS } from './content/keep.js';
 import { actsCheck, hurt, optionDice, shadowCheck, taleCard, type Extras, type Step } from './tale.js';
 import { spendExtras } from './extras.js';
-import { ROUNDS, SPOILS, foeOf, wayNeed, waysOf } from './ways.js';
+import { ROUNDS, SPOILS, foeOf, toughnessFor, wayNeed, waysOf } from './ways.js';
 import { mythosCost } from './pace.js';
 import { foeAgainst } from './itemfx.js';
 import { hasAbility } from './classes.js';
@@ -57,7 +58,7 @@ function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight,
   }
   if (foe.tier === 3) {
     const more = grant(s.tale, s.adventurer, rng);
-    s = { tale: { ...more.tale, bossBeaten: card.title }, adventurer: giveRelic(more.adventurer, events) };
+    s = { tale: { ...more.tale, bossBeaten: card.title }, adventurer: noteNemesis(giveRelic(more.adventurer, events), card.id, true) };
     gained ??= more.gained;
     events.push('The tale is won.');
   }
@@ -93,7 +94,7 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   if (!p || p.phase !== 'choose' || !card || !way) return { tale: t, adventurer: a };
   const foe = foeOf(card);
   const events = [...p.events];
-  let f: Fight = p.fight ?? { wounds: 0, toughness: foe.toughness, round: 1 };
+  let f: Fight = p.fight ?? { wounds: 0, toughness: toughnessFor(foe, a), round: 1 };
   const spent = spendExtras({ tale: t, adventurer: a }, card, extras, rng, events);
   let s = spent.s;
   const dream = foe.special === 'dream' && extras.spell && spent.bonus > 0 ? 1 : 0;

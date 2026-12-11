@@ -102,3 +102,20 @@
 .journal-pop { display: flex; flex-direction: column; gap: 2px; font-family: var(--font-serif); color: var(--ark-ink); }
 .journal-pop strong { font-size: 1rem; }
 .journal-pop span { font-size: 0.85rem; color: var(--ark-ink-dim); }
+
+/* --- The last monster's page: out of the dark a layer at a time ----------------- */
+.nem { display: flex; flex-direction: column; gap: var(--space-2); }
+.nem-art { margin: 0 calc(-1 * var(--space-4)); background: var(--ark-art); }
+.nem-art img, .nem-teaser img { display: block; width: 100%; height: auto; filter: brightness(var(--light)) saturate(var(--light)); transition: filter 0.6s; }
+.nem-name { margin: 0; font-family: var(--font-gothic); font-weight: 400; font-size: 2rem; line-height: 1; color: var(--ark-ink); }
+.nem-epithet { margin: 0; font-style: italic; color: var(--ark-gold); }
+.nem-whisper { font-style: italic; color: var(--ark-ink-dim); }
+.nem-locked { margin: 0; padding: 10px 12px; border: 1px dashed var(--ark-line); border-radius: 12px; font-size: 0.9rem; color: var(--ark-ink-dim); }
+.nem-locked strong { color: var(--ark-ink); }
+.nem-stats dd:first-of-type { color: var(--ark-blood); }
+.nem-epitaph { color: var(--ark-clue); }
+.nem-teaser { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; padding: 8px 12px 8px 8px; border: 1px solid var(--ark-blood-deep); border-radius: 14px; background: var(--ark-night); color: var(--ark-ink); font: inherit; text-align: left; cursor: pointer; }
+.nem-teaser img { width: 96px; height: 44px; object-fit: cover; border-radius: 8px; }
+.nem-teaser > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.nem-teaser strong { font-family: var(--font-gothic); font-weight: 400; font-size: 1.2rem; line-height: 1.05; }
+.nem-teaser__more { font-size: 0.82rem; color: var(--ark-ink-dim); }

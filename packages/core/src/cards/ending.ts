@@ -13,6 +13,16 @@ import { seeded } from './rng.js';
 import { CLEAN_ACTS, HORROR_PER_TALE } from './tale.js';
 import { type Adventurer, type EpilogueCard, type TaleState } from './types.js';
 
+/** The seventh chapter's own ends (BRDC-STORY-002, play-test v0.23.0 finding 2). */
+export const FINALE_WON: EpilogueCard = {
+  id: 'finale-won', won: true, title: 'Your Number Is Called',
+  text: 'You walk up to the counter on your own feet. The clerk looks at the last monster’s file, then at you, and stamps it CLOSED. The queue outside the old hall breaks up, slowly, like people waking. Somewhere a bell is rung once, for you. You go home through a town that does not know what you did, which is exactly how it should be.',
+};
+export const FINALE_LOST: EpilogueCard = {
+  id: 'finale-lost', won: false, title: 'The Queue Closes Behind You',
+  text: 'It was not beaten tonight. The hall’s doors shut, quietly, and the queue outside is one person longer, and very patient. You are still yourself, mostly. The clerk has kept your file open. That, he says, is a courtesy he rarely extends.',
+};
+
 export interface Ending {
   adventurer: Adventurer;
   epilogue: EpilogueCard;
@@ -63,7 +73,10 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
   // A tale the Shadow won reads as lost, even with an act finished on the way.
   const verdict = verdictOf(t);
   const pool = EPILOGUES.filter((e) => e.won === verdict.won);
-  const epilogue = pool[Math.floor(seeded(`${t.id}:epilogue`)() * pool.length)] ?? EPILOGUES[0]!;
+  // The campaign's last chapter ends as a finale, won or lost, and says the next round begins (BRDC-STORY-002).
+  const finale = t.chapter === 7 ? (t.bossBeaten ? FINALE_WON : FINALE_LOST) : null;
+  const epilogue = finale ?? pool[Math.floor(seeded(`${t.id}:epilogue`)() * pool.length)] ?? EPILOGUES[0]!;
+  if (finale) events.push('The campaign is told. Round 2 begins with your next walk: the same town, the Shadow a step sooner.');
   const storyOver = adventurer.ended;
   if (storyOver) events.push('Insanity has reached its end. The story goes to the Chronicles.');
   return {

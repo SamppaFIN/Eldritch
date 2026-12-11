@@ -20,6 +20,7 @@ import type { Settings } from '../hud/settings.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleCharacter } from './TaleCharacter.js';
 import { TaleJournal } from './TaleJournal.js';
+import { NemesisTeaser, TaleNemesis } from './TaleNemesis.js';
 import type { JournalEntry } from './journal.js';
 import { Icon } from './icons.js';
 import './char.css';
@@ -41,7 +42,7 @@ import './pack.css';
 const card = (id: string): KeepCard | undefined => KEEP_CARDS.find((k) => k.id === id);
 const what = (k: KeepCard | undefined): string => (k ? cardEffect(k.id) : '');
 
-export type PackView = 'character' | 'pack' | 'places' | 'journal';
+export type PackView = 'character' | 'pack' | 'places' | 'journal' | 'nemesis';
 const VIEWS: readonly { id: PackView; name: string }[] = [
   { id: 'character', name: 'Character' }, { id: 'pack', name: 'Pack' }, { id: 'places', name: 'Places' }, { id: 'journal', name: 'Journal' },
 ];
@@ -75,7 +76,7 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
   const toggle = (k: 'sound' | 'vibration' | 'calmPace') => onSettings({ ...settings, [k]: !settings[k] });
 
   return (
-    <TaleFrame kind="landmark" id={`pack:${a.name}:${a.cls}`} titleId="tale-pack-title" head={VIEWS.find((v) => v.id === view)!.name} side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
+    <TaleFrame kind="landmark" id={`pack:${a.name}:${a.cls}`} titleId="tale-pack-title" head={VIEWS.find((v) => v.id === view)?.name ?? 'The last monster'} side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
       <h2 id="tale-pack-title" className="tale-title" tabIndex={-1}>{a.name}</h2>
       <div className="pack-tabs" role="tablist" aria-label="Your card">
         {VIEWS.map((v) => (
@@ -86,6 +87,7 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
       {view === 'character' ? (
       <>
       <TaleCharacter adventurer={a} onRaise={onRaise} />
+      <NemesisTeaser adventurer={a} onOpen={() => onView?.('nemesis')} />
       {chronicles.length ? (
         <>
           <h3 className="pack-head">The Chronicles</h3>
@@ -132,7 +134,8 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
       </>
       ) : null}
 
-      {view === 'journal' ? <TaleJournal journal={journal} now={at} /> : null}
+      {view === 'journal' ? <><NemesisTeaser adventurer={a} onOpen={() => onView?.('nemesis')} /><TaleJournal journal={journal} now={at} /></> : null}
+      {view === 'nemesis' ? <TaleNemesis adventurer={a} /> : null}
 
       {view === 'places' ? (
       <>

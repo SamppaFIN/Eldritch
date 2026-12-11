@@ -37,9 +37,12 @@ export const BOSS_ACTS = 2;
 export const isBoss = (id: string): boolean => BOSSES.some((b) => b.id === id);
 
 /** The last monster, when its time has come and it has not been met this tale; else nothing. */
-export function bossFor(t: Pick<TaleState, 'actsDone' | 'seen' | 'seed' | 'chapter'>, terrain: TerrainKind | undefined): EncounterCard | undefined {
+export function bossFor(t: Pick<TaleState, 'actsDone' | 'seen' | 'seed' | 'chapter' | 'nemesis'>, terrain: TerrainKind | undefined): EncounterCard | undefined {
   // The campaign's last chapter wakes it after one act (BRDC-S4-005 §2).
   if (t.actsDone < (t.chapter === 7 ? 1 : BOSS_ACTS) || t.seen.some(isBoss)) return undefined;
+  // The campaign's own nemesis, the same all seven chapters, so it can be learned (`nemesis.ts`).
+  const own = t.nemesis ? BOSSES.find((b) => b.id === t.nemesis) : undefined;
+  if (own) return own;
   if (terrain === 'lake' || terrain === 'coast' || terrain === 'marsh') return BOSSES[1];
   let h = 0;
   for (const ch of t.seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

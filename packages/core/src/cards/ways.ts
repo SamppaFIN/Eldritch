@@ -51,3 +51,10 @@ export const SPECIAL_TEXT: Readonly<Record<FoeSpecial, string>> = {
   deep: 'The water drinks your Mind: −1 every round. It dies only by the rite — a Mythos card spent at the end.',
   dream: 'Not a body: you fight it with Composure, and a spell gives a die more.',
 };
+
+/**
+ * A last monster's hits to beat, by the walker's level (play-test v0.23.0, finding 2): three
+ * at level 0–1, a hit more every two levels, five at most. Other monsters keep their own.
+ */
+export const toughnessFor = (foe: Foe, a: { levels: number }): number =>
+  foe.tier === 3 ? Math.min(foe.toughness, 3 + Math.floor(a.levels / 2)) : foe.toughness;

@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { createAdventurer } from './adventurer.js';
+import { BOSSES, bossFor } from './bosses.js';
+import { NEMESIS_LORE, nemesis, nemesisOf, noteNemesis } from './nemesis.js';
+import { beginTale } from './tale.js';
+import type { Adventurer } from './types.js';
+
+const hero = (over: Partial<Adventurer> = {}): Adventurer => ({ ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), ...over });
+
+describe('the last monster, learned a layer at a time (Infinite 2026-12-11)', () => {
+  it('every last monster has its lore', () => {
+    for (const b of BOSSES) expect(NEMESIS_LORE[b.id]?.epitaph.length).toBeGreaterThan(20);
+  });
+  it('one nemesis a round, the same all seven chapters, and it is the one that comes', () => {
+    const a = hero();
+    expect(nemesisOf({ ...a, tales: 6 }).id).toBe(nemesisOf(a).id);
+    const t = beginTale({ seed: 's', cls: 'dockworker', day: '2026-12-11', zone: 'northern', fast: false, now: 0, distanceM: 0, nemesis: nemesisOf(a).id });
+    expect(bossFor({ ...t, actsDone: 2 }, 'lake')?.id).toBe(nemesisOf(a).id);
+  });
+  it('a rumour, then its name, its nature, its numbers, its end', () => {
+    const a = hero();
+    expect(nemesis(a).known).toBe(0);
+    expect(nemesis({ ...a, tales: 1 }).known).toBe(1);
+    expect(nemesis({ ...a, tales: 3 }).known).toBe(2);
+    const id = nemesisOf(a).id;
+    const met = noteNemesis(a, id, false);
+    expect(nemesis(met).known).toBe(3);
+    expect(nemesis(noteNemesis(met, id, true)).known).toBe(4);
+    expect(nemesis(noteNemesis(met, id, true)).next).toBeNull();
+  });
+});
+
+describe('the finale (BRDC-STORY-002)', () => {
+  it('a last monster is beatable at a low level: three hits, five at most', async () => {
+    const { toughnessFor, foeOf } = await import('./ways.js');
+    const foe = foeOf(BOSSES[0]!);
+    expect(toughnessFor(foe, { levels: 1 })).toBe(3);
+    expect(toughnessFor(foe, { levels: 4 })).toBe(5);
+    expect(toughnessFor(foe, { levels: 9 })).toBe(5);
+  });
+  it('the seventh chapter ends with its own epilogue and the next round', async () => {
+    const { endTale, FINALE_WON, FINALE_LOST } = await import('./ending.js');
+    const t = beginTale({ seed: 's', cls: 'dockworker', day: '2026-12-11', zone: 'northern', fast: false, now: 0, distanceM: 0, chapter: 7 });
+    expect(endTale(t, hero(), () => 0.5).epilogue).toBe(FINALE_LOST);
+    const won = endTale({ ...t, bossBeaten: 'The Lord of the Deep', actsDone: 2 }, hero(), () => 0.5);
+    expect(won.epilogue).toBe(FINALE_WON);
+    expect(won.events.some((e) => e.startsWith('The campaign is told'))).toBe(true);
+  });
+});

@@ -144,6 +144,8 @@ export interface Adventurer {
   talents?: string[];
   /** Walking days in a row, one day off forgiven (`rhythm.ts`). */
   streak?: { count: number; last: string };
+  /** The last monsters met and beaten (`nemesis.ts`). */
+  bestiary?: Record<string, { met: number; beaten: number }>;
   /** The last night's card, for the next prelude (BRDC-ONBOARD-008). */
   lastNight?: { day: string; xp: number; acts: number; kept: string[]; won: boolean };
 }
@@ -244,6 +246,8 @@ export interface TaleState {
   /** The campaign's chapter, 1–7, and its round: the seventh wakes the last monster after one act, a later round turns the Shadow sooner. */
   chapter?: number;
   cycle?: number;
+  /** This round's last monster (`nemesis.ts`): the one that comes, wherever it comes. */
+  nemesis?: string;
   /** Talents' bent rules already used this walk (`talents.ts`, once a walk each). */
   talentsUsed?: string[];
   /** News for the prelude (a relic from the streak). */

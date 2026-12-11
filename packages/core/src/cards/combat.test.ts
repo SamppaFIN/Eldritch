@@ -104,7 +104,8 @@ describe('the last monsters (design plan: "LOPPUHIRVIÖT")', () => {
   });
 
   it('the Lord of the Deep dies only by the rite, and beating a last monster wins the tale', () => {
-    const strong = hero({ attrs: { courage: 5, attention: 2, composure: 2 }, mind: 9 });
+    // At level 4 and up the last monster takes its full five hits (`toughnessFor`).
+    const strong = hero({ attrs: { courage: 5, attention: 2, composure: 2 }, mind: 9, levels: 4 });
     const noRite = choose(fightAt('boss-deep'), { ...strong, steps: 0 }, 0, {}, fixed(SIX));
     expect(noRite.tale.current!.phase).toBe('choose');
     expect(noRite.tale.current!.fight!.wounds).toBe(4);
