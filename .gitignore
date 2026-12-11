@@ -13,6 +13,7 @@ playwright-report/
 *.log
 .DS_Store
 android/
+!apps/game/android/
 .vite/
 .wrangler/
 

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Eldritch Sanctuary</string>
+    <string name="title_activity_main">Eldritch Sanctuary</string>
+    <string name="package_name">fi.samppafin.eldritch</string>
+    <string name="custom_url_scheme">fi.samppafin.eldritch</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">The walk</string>
+    <string name="capacitor_background_geolocation_notification_color">#d2a253</string>
+</resources>

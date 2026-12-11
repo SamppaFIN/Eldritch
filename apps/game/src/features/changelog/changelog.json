@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.26.0",
+    "date": "2026-12-11",
+    "notes": [
+      "The game as an Android app: Menu → Android app downloads it. Inside the app the walk keeps going with the screen locked, under a notification that says so, and cards stack in your pocket until you look."
+    ]
+  },
+  {
     "version": "0.25.0",
     "date": "2026-12-11",
     "notes": [

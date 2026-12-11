@@ -7,7 +7,7 @@
 | **Effort** | L |
 | **Riippuvuudet** | BRDC-APK-001 (GPX-playback, valmis), BRDC-VIGIL-002 (lukittu puhelin), BRDC-FAST-001 |
 | **Lähde** | Infinite 2026-12-09 (ääni): *"tähän voitaisiin ehkä APK-sovelluksen, että saadaan jatkuva seuranta ja voidaan sitten pitää kännykkä taskussa ja kävellä reitti ja kotona kelata nämä mitä on tapahtunut"* · *"Voisiko samaa ohjelmatyyppiä käyttää puhelimessa myös?"* |
-| **Status** | `todo` |
+| **Status** | `in progress` — v0.26.0: Capacitor 6 + taustaseuranta + Actions-build; allekirjoitusavain odottaa |
 
 ## 🔴 RED
 
@@ -54,3 +54,13 @@ jonoon, jonka pelaaja voi purkaa sitten kotona."*
 2. **Kortit**: peli auki → kortti tulee heti kävellessä. Peli taustalla tai näyttö lukossa →
    kortit jonoon (paikka ja maasto talteen), ja jono puretaan, kun peli avataan
    (*"9 korttia odottaa"*).
+
+## Toteutus (v0.26.0, 2026-12-11)
+
+- `apps/game/android/` (Capacitor 6.2), `capacitor.config.ts` (`useLegacyBridge`), sovellus `fi.samppafin.eldritch`.
+- `@capacitor-community/background-geolocation` 1.2.26: foreground-palvelu ja ilmoitus
+  *"Eldritch Sanctuary listens to your steps"*; `features/trail/nativeGeo.ts`, `usePositionSource` käyttää sitä sovelluksessa.
+- Taskutila ja korttipino (v0.24.0) toimivat sellaisenaan: sovellus taustalla = näkymä piilossa = kortit pinoon.
+- `.github/workflows/apk.yml`: jokaisesta mainin pushista APK release-tagiin `apk-latest`; valikossa *Android app*.
+- **Avoin:** pysyvä allekirjoitusavain repon secreteihin (`APK_KEYSTORE_B64`, `APK_KEYSTORE_PASSWORD`, `APK_KEY_ALIAS`,
+  `APK_KEY_PASSWORD`). Ilman niitä build allekirjoitetaan CI:n debug-avaimella, jolloin päivitys vaatii vanhan poiston.

@@ -6,6 +6,7 @@
  * but the simulated source must never reach a player, so it is compiled out.
  */
 import { takeFix } from './gpsPace.js';
+import { isNative, watchNative } from './nativeGeo.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { destination } from '@es3/core';
 import type { LatLng, TrailPoint } from '@es3/core';
@@ -60,6 +61,18 @@ export function usePositionSource({
 
   useEffect(() => {
     if (!enabled || useSim) return;
+
+    // Inside the Android app: the foreground service, which keeps going in the pocket (BRDC-APK-002).
+    if (isNative()) {
+      setState((st) => ({ ...st, status: 'pending', source: 'device' }));
+      return watchNative(
+        (f) => {
+          if (!takeFix(Date.now(), { lat: f.lat, lng: f.lng, accuracy: f.accuracy })) return;
+          setState({ point: { lat: f.lat, lng: f.lng, t: f.t, accuracy: f.accuracy }, status: 'tracking', source: 'device' });
+        },
+        (why) => setState((prev) => (why === 'denied' ? { point: null, status: 'denied', source: 'device' } : { ...prev, status: 'unavailable' })),
+      );
+    }
 
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       setState({ point: null, status: 'unavailable', source: 'device' });

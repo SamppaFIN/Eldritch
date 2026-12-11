@@ -31,6 +31,10 @@ import { CARD_WALKING, MAP, WALKING } from './settingsRows.js';
 import './settings-menu.css';
 import { seedThousand } from '../dev/seedRealm.js';
 import { useBackClose } from '../../lib/useBackClose.js';
+import { isNative } from '../trail/nativeGeo.js';
+
+/** The latest signed APK, built on every release (`.github/workflows/apk.yml`). */
+const APK_URL = 'https://github.com/SamppaFIN/Eldritch/releases/download/apk-latest/eldritch-sanctuary.apk';
 
 export interface SettingsMenuProps {
   settings: Settings;
@@ -251,6 +255,13 @@ export function SettingsMenu({
               <p className="settings__group-label">Go to</p>
               <div className="settings__grid">
                 {link('Guide', cards ? 'How the tale plays' : 'How it plays', onOpenGuide)}
+                {/* The Android app, for the walk in the pocket (BRDC-APK-002); not shown inside it. */}
+                {cards && !isNative() ? (
+                  <a className="settings__link" href={APK_URL} rel="noopener">
+                    <span className="settings__link-name" style={{ color: 'var(--sacred-gold)' }}>Android app</span>
+                    <span className="settings__link-sub">Walk with the phone in your pocket</span>
+                  </a>
+                ) : null}
                 {onOpenCodex ? link('Codex', 'Where you stand', onOpenCodex, 'var(--sacred-gold)') : null}
                 {onOpenRouteCodex
                   ? link('Route Ledger', 'Distance and hexes measured', onOpenRouteCodex, 'var(--sacred-gold)')

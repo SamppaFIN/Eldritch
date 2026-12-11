@@ -1,0 +1,83 @@
+# The game as an Android app (BRDC-APK-002): every push to main builds a signed APK and puts
+# it on the release "apk-latest", where the game's menu links to it. No Play Store
+# (claude.md §Distribution). One key for every build, from the repository's secrets, so an
+# update installs over the last one.
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/game/**', 'packages/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VITE_BASE_PATH: /
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @es3/game build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+
+      - name: Copy the web build into the Android project
+        working-directory: apps/game
+        run: npx cap sync android
+
+      - name: The signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/eldritch.jks"
+            echo "APK_KEYSTORE=$RUNNER_TEMP/eldritch.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build the APK
+        working-directory: apps/game/android
+        env:
+          APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+          APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+          APK_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export APK_VERSION_NAME="$(node -p "require('../package.json').version")"
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/eldritch-sanctuary.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eldritch-sanctuary-apk
+          path: ${{ runner.temp }}/eldritch-sanctuary.apk
+          retention-days: 14
+
+      - name: Publish on the release "apk-latest"
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./apps/game/package.json').version")"
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest "$RUNNER_TEMP/eldritch-sanctuary.apk" \
+            --title "Eldritch Sanctuary for Android · v$VERSION" \
+            --notes "The game as an Android app: the walk keeps going in your pocket, cards stack until you look. Download, open, allow installing from this source. v$VERSION, build ${{ github.run_number }}." \
+            --latest=false

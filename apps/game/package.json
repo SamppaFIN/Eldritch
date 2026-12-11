@@ -1,6 +1,6 @@
 {
   "name": "@es3/game",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,9 @@
     "e2e:decay": "pnpm dev --port 5174 --strictPort & sleep 10 && playwright test decay.spec.ts"
   },
   "dependencies": {
+    "@capacitor-community/background-geolocation": "1.2.26",
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1",
     "@es3/core": "workspace:*",
     "@es3/ui": "workspace:*",
     "@fontsource/cinzel": "^5.1.0",
@@ -26,6 +29,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
+    "@capacitor/cli": "6.2.1",
     "@types/geojson": "^7946.0.16",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
