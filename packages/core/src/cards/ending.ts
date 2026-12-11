@@ -9,6 +9,7 @@ import { gainHorror, reward } from './adventurer.js';
 import { XP_NIGHT, canLevel } from './growth.js';
 import { EPILOGUES, KEEP_CARDS } from './content/keep.js';
 import { verdictOf } from './hints.js';
+import { isBoss } from './bosses.js';
 import { seeded } from './rng.js';
 import { CLEAN_ACTS, HORROR_PER_TALE } from './tale.js';
 import { type Adventurer, type EpilogueCard, type TaleState } from './types.js';
@@ -44,7 +45,10 @@ export interface Ending {
 /** The epilogue: never a test. A reward if any act was finished, the verdict, and the night's ledger. */
 export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending {
   const events: string[] = [];
-  let adventurer = { ...a, tales: a.tales + 1 };
+  // The last chapter is told only when its last monster was met; a walk that ended before it
+  // comes tells chapter 7 again next time (play-test v0.25.0, finding 1).
+  const unmet = t.chapter === 7 && !t.seen.some(isBoss);
+  let adventurer = { ...a, tales: a.tales + 1, ...(unmet ? { retold: (a.retold ?? 0) + 1 } : {}) };
   let gained: string | undefined;
   if (t.actsDone > 0) {
     const r = reward(adventurer, rng);
@@ -74,8 +78,9 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
   const verdict = verdictOf(t);
   const pool = EPILOGUES.filter((e) => e.won === verdict.won);
   // The campaign's last chapter ends as a finale, won or lost, and says the next round begins (BRDC-STORY-002).
-  const finale = t.chapter === 7 ? (t.bossBeaten ? FINALE_WON : FINALE_LOST) : null;
+  const finale = t.chapter === 7 && !unmet ? (t.bossBeaten ? FINALE_WON : FINALE_LOST) : null;
   const epilogue = finale ?? pool[Math.floor(seeded(`${t.id}:epilogue`)() * pool.length)] ?? EPILOGUES[0]!;
+  if (unmet) events.push('The last monster did not come tonight. Chapter 7 is told again on your next walk.');
   if (finale) events.push('The campaign is told. Round 2 begins with your next walk: the same town, the Shadow a step sooner.');
   const storyOver = adventurer.ended;
   if (storyOver) events.push('Insanity has reached its end. The story goes to the Chronicles.');

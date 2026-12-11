@@ -122,6 +122,8 @@ export interface Adventurer {
   /** The local calendar day the night's rest was last taken, `YYYY-MM-DD`. */
   restDay: string;
   tales: number;
+  /** Chapter 7 walks that ended before the last monster came: told again (play-test v0.25.0). */
+  retold?: number;
   /** Insanity reached its end: the story goes to the Chronicles. */
   ended: boolean;
   /** Anchor site → the local day its card was last drawn: once a day each (BRDC-ANCHOR-001). */

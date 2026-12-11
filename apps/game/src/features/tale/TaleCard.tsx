@@ -52,7 +52,7 @@ function Dice({ faces }: { faces: readonly number[] }) {
 }
 
 /** A bad line gets a coral bullet, a good one green (play-test v0.21.1, finding 8). */
-const tone = (e: string): 'bad' | undefined => (/−|\blost\b|wins this tale|follows|turns a page|breaks|misses you not|You miss/.test(e) ? 'bad' : undefined);
+const tone = (e: string): 'bad' | undefined => (/−|\blost\b|wins this tale|follows|turns a page|breaks|misses you not|You miss|Shadow \+|face down|madness|wakes something/.test(e) ? 'bad' : undefined);
 
 const RANK: Readonly<Record<string, number>> = { likely: 0, even: 1, 'long shot': 2, 'needs help': 3 };
 
@@ -119,7 +119,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
         // The prelude, folded into the first card's top line, in case it went unread (findings 7, 10).
         <p className="tale-note tale-first">{[`Chapter ${chapterOf(adventurer).n} of ${chapterOf(adventurer).of} · ${chapterOf(adventurer).chapter.title}`, tale.firstToday ? '+1 die: first walk today' : '', ...(tale.news ?? [])].filter(Boolean).join(' · ')}</p>
       ) : null}
-      <p className="tale-text">{card.text}</p>
+      {/* With a reward to choose, the scene steps aside so the choice sits above Walk on (play-test v0.25.0, finding 3). */}
+      {p.phase === 'result' && tale.offer ? null : <p className="tale-text">{card.text}</p>}
       {p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
 
       {p.phase === 'choose' ? (

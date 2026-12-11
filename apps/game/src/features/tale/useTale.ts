@@ -236,7 +236,12 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     ability: () => apply((t, a) => crossReference(t, a, Math.random)),
     accept: () => apply((t, a) => acceptRoll(t, a, Math.random)),
     press: () => apply((t, a) => pressOn(t, a, Math.random)),
-    walkOn: () => apply((t, a) => ({ tale: dismiss(t), adventurer: a })),
+    walkOn: () => {
+      // A beaten last monster wins the tale outright: it ends here, not 13 cards later (play-test v0.25.0, finding 1).
+      const over = !!story.saved.tale?.bossBeaten;
+      apply((t, a) => ({ tale: dismiss(t), adventurer: a }));
+      if (over) end();
+    },
     take: (id) => apply((t, a) => takeOffer(t, a, id)),
     raise: (c) => setStory((cur) => (cur.adventurer ? { ...cur, adventurer: raiseLevel(cur.adventurer, c) } : cur)),
     end,

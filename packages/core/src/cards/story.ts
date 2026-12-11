@@ -16,9 +16,11 @@ export interface ChapterLine {
 }
 
 /** The chapter the adventurer's next (or current) tale tells: one per tale told so far. */
-export function chapterOf(a: Pick<Adventurer, 'tales' | 'lastNight'>): ChapterLine {
-  const i = a.tales % CHAPTERS.length;
+export function chapterOf(a: Pick<Adventurer, 'tales' | 'lastNight' | 'retold'>): ChapterLine {
+  // A chapter 7 that ended before its last monster came is told again (`ending.ts`).
+  const told = a.tales - (a.retold ?? 0);
+  const i = told % CHAPTERS.length;
   const chapter = CHAPTERS[i]!;
   const since = a.lastNight ? (a.lastNight.won ? chapter.held : chapter.lost) : '';
-  return { n: i + 1, of: CHAPTERS.length, cycle: Math.floor(a.tales / CHAPTERS.length) + 1, chapter, since };
+  return { n: i + 1, of: CHAPTERS.length, cycle: Math.floor(told / CHAPTERS.length) + 1, chapter, since };
 }

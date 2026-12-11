@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.27.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Chapter 7 ends only when its last monster has come. End the walk before it and chapter 7 is told again next time; beat it and the tale ends right there, with the finale.",
+      "The last monster takes three hits at every level, so growing never makes it harder. The Envoy cannot be fled from, as his page says, and holding your ground against the Dream-Weaver tires it: a hit.",
+      "A reward to choose now sits above Walk on: the scene steps aside and the choice scrolls into view. Bad news (Shadow +1, a horror face down) has red bullets."
+    ]
+  },
+  {
     "version": "0.26.0",
     "date": "2026-12-11",
     "notes": [

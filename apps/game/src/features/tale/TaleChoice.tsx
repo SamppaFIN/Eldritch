@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 /**
  * A reward is one of three (BRDC-GROW-001, issue #19): the card the dice dealt is already
  * in the pack, marked; tapping one of the others swaps it in. The choice stays open until
@@ -17,8 +18,13 @@ const whatOf = (id: string): string => (id === 'mind' ? 'a breath, a point of Mi
 export function TaleChoice({ offer, onTake }: { offer: TaleOffer; onTake: (id: string) => void }) {
   // A fixed order, by kind, so a tap never moves the cards under the thumb (finding 1).
   const all = [offer.gained, ...offer.others].sort((x, y) => ORDER.indexOf(kindOf(x)) - ORDER.indexOf(kindOf(y)) || x.localeCompare(y));
+  // Brought into view when it appears, clear of the sticky Walk on (play-test v0.25.0, finding 3).
+  const at = useRef<HTMLElement>(null);
+  useEffect(() => {
+    at.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  }, [all.join()]);
   return (
-    <section className="tale-choice" aria-label="Choose your reward">
+    <section ref={at} className="tale-choice" aria-label="Choose your reward">
       <FirstTip id="choice" short="tap to swap; the lit one is yours.">A reward is a choice of three. The lit card is already in your pack; tap another to take it instead. The choice stays open until you walk on.</FirstTip>
       <p className="tale-choice__head">Choose one to keep</p>
       <div className="tale-choice__row">

@@ -30,12 +30,14 @@ export function waysOf(card: Pick<EncounterCard, 'options' | 'foe'>): readonly W
   // finding 4): its Courage line is the attack, its Composure line the guard, its Attention line the way out.
   const own = (attr: string) => card.options.find((o) => o.attr === attr)?.label;
   const many = card.options.length > 1;
-  return [
+  const ways: Way[] = [
     // The Dream-Weaver is not physical: you fight it with your nerve (bosses.ts).
     { id: 'attack', attr: card.foe?.special === 'dream' ? 'composure' : 'courage', label: (many && own('courage')) || card.options[0]?.label || 'Attack' },
     { id: 'defend', attr: 'composure', label: (many && own('composure')) || 'Hold your ground' },
     { id: 'flee', attr: 'attention', label: (many && own('attention')) || 'Flee' },
   ];
+  // The Envoy "cannot be outwalked, only met" (nemesis page; play-test v0.25.0, finding 2).
+  return card.foe?.special === 'shifts' ? ways.slice(0, 2) : ways;
 }
 
 /** An attack needs one hit to land; holding and fleeing need the card's own number. */
@@ -47,14 +49,18 @@ export const SPECIAL_TEXT: Readonly<Record<FoeSpecial, string>> = {
   mist: 'Technically fog. It cannot hurt you, and you cannot hurt it.',
   'reads-on': 'Lose to it and it hands you a Mythos card, laughing.',
   wakes: 'Every blow you land wakes something else: Shadow +1.',
-  shifts: 'Changes shape as you strike: only half your hits land, unless you carry something made for monsters.',
+  shifts: 'Changes shape as you strike: only half your hits land, unless you carry something made for monsters. He cannot be outwalked.',
   deep: 'The water drinks your Mind: −1 every round. It dies only by the rite — a Mythos card spent at the end.',
-  dream: 'Not a body: you fight it with Composure, and a spell gives a die more.',
+  dream: 'Not a body: you fight it with Composure, a spell gives a die more, and holding your ground tires it: a hit.',
 };
 
 /**
- * A last monster's hits to beat, by the walker's level (play-test v0.23.0, finding 2): three
- * at level 0–1, a hit more every two levels, five at most. Other monsters keep their own.
+ * A last monster's hits to beat: three, at every level (play-test v0.25.0, finding 2 — a hit more
+ * per level made growing harder, since a level does not always add a die to the fight). Other
+ * monsters keep their own.
  */
-export const toughnessFor = (foe: Foe, a: { levels: number }): number =>
-  foe.tier === 3 ? Math.min(foe.toughness, 3 + Math.floor(a.levels / 2)) : foe.toughness;
+export const toughnessFor = (foe: Foe, _a: { levels: number }): number =>
+  foe.tier === 3 ? Math.min(foe.toughness, BOSS_HITS) : foe.toughness;
+
+/** Hits to beat a last monster. */
+export const BOSS_HITS = 3;

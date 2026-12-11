@@ -119,6 +119,12 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     blocked = roll.pass;
     events.push(roll.pass ? 'You hold. Its blow glances off; your next attack has +1 die.' : 'Your guard breaks.');
     f = { ...f, braced: roll.pass };
+    // The Dream-Weaver tires of a walker who keeps their head (its page: "let it tire of you").
+    if (roll.pass && foe.special === 'dream') {
+      f = { ...f, wounds: f.wounds + 1 };
+      events.push('It tires of you: 1 hit.');
+      if (f.wounds >= f.toughness) return won(s, card, index, roll, f, rng, events);
+    }
   } else {
     const armed = s.adventurer.items.some((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === 'monster');
     const made = foeAgainst(s, card.id);

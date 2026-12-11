@@ -31,19 +31,32 @@ describe('the last monster, learned a layer at a time (Infinite 2026-12-11)', ()
 });
 
 describe('the finale (BRDC-STORY-002)', () => {
-  it('a last monster is beatable at a low level: three hits, five at most', async () => {
+  it('a last monster takes three hits at every level, so growing never makes it harder', async () => {
     const { toughnessFor, foeOf } = await import('./ways.js');
     const foe = foeOf(BOSSES[0]!);
     expect(toughnessFor(foe, { levels: 1 })).toBe(3);
-    expect(toughnessFor(foe, { levels: 4 })).toBe(5);
-    expect(toughnessFor(foe, { levels: 9 })).toBe(5);
+    expect(toughnessFor(foe, { levels: 4 })).toBe(3);
+    expect(toughnessFor(foe, { levels: 9 })).toBe(3);
   });
   it('the seventh chapter ends with its own epilogue and the next round', async () => {
     const { endTale, FINALE_WON, FINALE_LOST } = await import('./ending.js');
     const t = beginTale({ seed: 's', cls: 'dockworker', day: '2026-12-11', zone: 'northern', fast: false, now: 0, distanceM: 0, chapter: 7 });
-    expect(endTale(t, hero(), () => 0.5).epilogue).toBe(FINALE_LOST);
-    const won = endTale({ ...t, bossBeaten: 'The Lord of the Deep', actsDone: 2 }, hero(), () => 0.5);
+    const met = { ...t, seen: ['boss-deep'] };
+    expect(endTale(met, hero(), () => 0.5).epilogue).toBe(FINALE_LOST);
+    const won = endTale({ ...met, bossBeaten: 'The Lord of the Deep', actsDone: 2 }, hero(), () => 0.5);
     expect(won.epilogue).toBe(FINALE_WON);
     expect(won.events.some((e) => e.startsWith('The campaign is told'))).toBe(true);
+  });
+  it('a chapter 7 walk that ends before the last monster comes is no finale: chapter 7 is told again (play-test v0.25.0)', async () => {
+    const { endTale, FINALE_WON, FINALE_LOST } = await import('./ending.js');
+    const { chapterOf } = await import('./story.js');
+    const t = beginTale({ seed: 's', cls: 'dockworker', day: '2026-12-11', zone: 'northern', fast: false, now: 0, distanceM: 0, chapter: 7 });
+    const a = hero({ tales: 6 });
+    expect(chapterOf(a).n).toBe(7);
+    const e = endTale(t, a, () => 0.5);
+    expect([FINALE_WON, FINALE_LOST]).not.toContain(e.epilogue);
+    expect(e.events.some((x) => x.startsWith('The last monster did not come'))).toBe(true);
+    expect(chapterOf(e.adventurer).n).toBe(7);
+    expect(chapterOf(e.adventurer).cycle).toBe(1);
   });
 });

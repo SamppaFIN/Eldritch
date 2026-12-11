@@ -104,15 +104,24 @@ describe('the last monsters (design plan: "LOPPUHIRVIÖT")', () => {
   });
 
   it('the Lord of the Deep dies only by the rite, and beating a last monster wins the tale', () => {
-    // At level 4 and up the last monster takes its full five hits (`toughnessFor`).
+    // Three hits at every level (`toughnessFor`); without the rite it stays at one short.
     const strong = hero({ attrs: { courage: 5, attention: 2, composure: 2 }, mind: 9, levels: 4 });
     const noRite = choose(fightAt('boss-deep'), { ...strong, steps: 0 }, 0, {}, fixed(SIX));
     expect(noRite.tale.current!.phase).toBe('choose');
-    expect(noRite.tale.current!.fight!.wounds).toBe(4);
+    expect(noRite.tale.current!.fight!.wounds).toBe(2);
     const rite = choose(fightAt('boss-deep'), { ...strong, mythos: 1 }, 0, {}, fixed(SIX));
     expect(rite.tale.current!.pass).toBe(true);
     expect(rite.tale.bossBeaten).toBe('The Lord of the Deep');
     expect(rite.adventurer.mythos).toBe(0);
+  });
+
+  it('the Envoy cannot be outwalked; the Dream-Weaver tires of a walker who holds (play-test v0.25.0)', () => {
+    expect(waysOf(taleCard('boss-envoy')!).map((w) => w.id)).toEqual(['attack', 'defend']);
+    expect(waysOf(taleCard('boss-deep')!).map((w) => w.id)).toContain('flee');
+    const calm = hero({ attrs: { courage: 1, attention: 2, composure: 5 }, mind: 9 });
+    const held = choose(fightAt('boss-dream'), calm, 1, {}, fixed(SIX));
+    expect(held.tale.current!.fight!.wounds).toBe(1);
+    expect(held.tale.current!.events).toContain('It tires of you: 1 hit.');
   });
 });
 
