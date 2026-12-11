@@ -48,6 +48,10 @@ export interface Settings {
    * under about 2.8 km/h. Off by default.
    */
   calmPace: boolean;
+  /** A slow drone on 432 Hz under the walk, with a 528 or 963 Hz bell now and then (BRDC-SOUND-001). Off by default. */
+  music: boolean;
+  /** Read each card aloud: its words, its ways, its outcome (BRDC-SOUND-001). Off by default. */
+  narrator: boolean;
 }
 
 const KEY = 'settings';
@@ -64,6 +68,8 @@ export const DEFAULT_SETTINGS: Settings = {
   yieldOverlay: true,
   showEverything: false,
   calmPace: false,
+  music: false,
+  narrator: false,
 };
 
 export function loadSettings(): Settings {
@@ -78,6 +84,8 @@ export function loadSettings(): Settings {
     yieldOverlay: stored.yieldOverlay ?? DEFAULT_SETTINGS.yieldOverlay,
     showEverything: stored.showEverything ?? DEFAULT_SETTINGS.showEverything,
     calmPace: stored.calmPace ?? DEFAULT_SETTINGS.calmPace,
+    music: stored.music ?? DEFAULT_SETTINGS.music,
+    narrator: stored.narrator ?? DEFAULT_SETTINGS.narrator,
   };
 }
 

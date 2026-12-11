@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.31.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Every sound is now built from 432, 528 and 963 Hz: a card's arrival, a pass and a miss, a finished act, a level, and a faint, slightly wrong 963 when the rising dark speaks.",
+      "Music: a slow drone on 432 Hz with a far bell now and then, while a tale runs. Menu → Music.",
+      "Read cards aloud: the phone reads each card, its ways, the second beat and the outcome. Menu → Read cards aloud."
+    ]
+  },
+  {
     "version": "0.30.0",
     "date": "2026-12-11",
     "notes": [

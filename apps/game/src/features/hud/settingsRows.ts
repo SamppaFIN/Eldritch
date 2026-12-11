@@ -12,7 +12,9 @@ export const WALKING: [keyof Settings, string][] = [
 ];
 
 export const CARD_WALKING: [keyof Settings, string][] = [
-  ['sound', 'Sound'],
+  ['sound', 'Sound · 432, 528, 963\u00a0Hz'],
+  ['music', 'Music · a drone on 432\u00a0Hz'],
+  ['narrator', 'Read cards aloud'],
   ['vibration', 'Vibration'],
   ['calmPace', 'Calm pace · 80\u00a0m a card'],
   ['daylight', 'Daylight mode'],

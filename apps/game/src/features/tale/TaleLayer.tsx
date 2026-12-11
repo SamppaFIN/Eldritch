@@ -35,6 +35,7 @@ import './tale.css';
 import './arkham.css';
 import './ark-design.css';
 import { TalePastCard } from './TalePastCard.js';
+import { useSoundscape } from '../sound/useSoundscape.js';
 
 export interface TaleLayerProps {
   distanceM: number;
@@ -86,6 +87,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   const sight = api.adventurer?.cls === 'doctor' ? 2 : 1;
   useEffect(() => onSight?.(sight), [sight, onSight]);
   const { adventurer: a, tale, ending, sky } = api;
+  useSoundscape(tale, settings); // the drone, the bells and the narrator (BRDC-SOUND-001)
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
   const [packView, setPackView] = useState<PackView | null>(null);
   const [grown, setGrown] = useState<Adventurer | null>(null);
