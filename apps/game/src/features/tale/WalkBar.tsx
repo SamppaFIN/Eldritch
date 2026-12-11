@@ -6,7 +6,7 @@
  * seuraavaan korttiin"*. One bar for both the real walk and the demo; the demo adds pause,
  * speed and its own way out.
  */
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { untilNext } from '@es3/core';
 import type { Adventurer, TaleState } from '@es3/core';
@@ -14,6 +14,7 @@ import { Liquid } from './parts.js';
 import type { DemoWalk } from './useDemoWalk.js';
 import type { PackView } from './TalePack.js';
 import { Icon } from './icons.js';
+import { LIGHT_WHY, type Light } from './ambient.js';
 
 const km = (m: number) => (m / 1000).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const clock = (ms: number) => `${Math.floor(ms / 60_000)}:${String(Math.ceil((ms % 60_000) / 1000) % 60).padStart(2, '0')}`;
@@ -47,6 +48,10 @@ export interface WalkBarProps {
   walk: DemoWalk | null;
   onAgain: () => void;
   onExit: () => void;
+  /** Kiertorata: the one thing the walk asks of you now (`ambient.ts`), or nothing. */
+  needs?: string | null;
+  /** Ympäristö: the light where you walk, and why the screen looks so. */
+  light?: Light;
   /** Cards stacked in the pocket, and turning the next one over (`pocket.ts`). */
   stacked?: number;
   onTurnOver?: () => void;
@@ -55,7 +60,8 @@ export interface WalkBarProps {
   onPocket?: () => void;
 }
 
-export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day' }: WalkBarProps) {
+  const [why, setWhy] = useState(false);
   const gid = useId();
   const until = tale && !tale.current && !a.ended ? untilNext(tale, clockMs, walkedM, calm) : null;
   const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : 'Walking';
@@ -74,6 +80,18 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
           <path key={i} d={d} className="walk-bar__curtain" stroke={`url(#${gid})`} style={{ animationDelay: `${i * -2.2}s` } as CSSProperties} />
         ))}
       </svg>
+
+      {needs || light !== 'day' ? (
+        <div className="walk-bar__now">
+          {needs ? <p className="walk-bar__needs" aria-live="polite"><span>Needs you now</span>{needs}</p> : <span />}
+          {light !== 'day' ? (
+            <button type="button" className="walk-bar__light" aria-expanded={why} onClick={() => setWhy(!why)}>
+              {light === 'night' ? 'Night' : 'Dusk'} · why?
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {why && light !== 'day' ? <p className="walk-bar__why" role="status">{LIGHT_WHY[light]}</p> : null}
 
       <div className="walk-bar__line">
         <p className="walk-bar__where" aria-live="polite">

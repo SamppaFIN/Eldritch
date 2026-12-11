@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.34.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Tila OS, first step. An open card comes to the front: the map and the top tiles step back, dimmed, until you are done with it.",
+      "The walk bar now says the one thing that needs you now — cards waiting in the pocket, a reward to choose, the Shadow one from rising, a tale already won — and nothing when nothing does.",
+      "The screen follows the sun where you walk: warmer at dusk, dimmer and warmer at night, with no blue. Tap “Night · why?” to see why it looks so."
+    ]
+  },
+  {
     "version": "0.33.0",
     "date": "2026-12-11",
     "notes": [

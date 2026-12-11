@@ -1,0 +1,38 @@
+/*
+ * Tila OS, phase A (BRDC-UI2030-001; Infinite 2026-12-11, from the Käli 2030 demos).
+ * Kerros: what needs you comes near, the rest waits deeper — seen, but quiet.
+ * Kiertorata: the walk bar says the one thing that needs you now.
+ * Ympäristö: dusk and night where you walk turn the screen warmer and dimmer.
+ */
+
+/* Kerros — an open card in front; the map and the tiles step back. */
+:root[data-tale] .maplibregl-canvas,
+:root[data-tale] .tale-hud { transition: filter 0.45s ease, transform 0.45s ease, opacity 0.45s ease; }
+:root[data-tale][data-focus] .maplibregl-canvas { filter: blur(2px) brightness(0.55) saturate(0.7); transform: scale(0.985); }
+:root[data-tale][data-focus] .tale-hud { opacity: 0.55; transform: scale(0.97) translateY(-2px); filter: blur(0.4px); }
+:root[data-tale][data-focus] .tale-hud:focus-within,
+:root[data-tale][data-focus] .tale-hud:hover { opacity: 1; filter: none; transform: none; }
+
+/* Kiertorata — one line, the only thing that needs you now. */
+.walk-bar__now { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: 4px; }
+.walk-bar__needs { margin: 0; display: flex; flex-direction: column; gap: 1px; color: var(--ark-bone); font-weight: 600; font-size: 0.95rem; line-height: 1.2; min-width: 0; }
+.walk-bar__needs span { color: var(--ark-gold); font-family: var(--font-body); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.walk-bar__light {
+  flex: none; min-block-size: var(--touch-min); padding: 0 12px; border: 1px solid var(--ark-line); border-radius: 22px;
+  background: var(--ark-raise); color: var(--ark-ink-dim); font: inherit; font-size: 0.8rem; cursor: pointer;
+}
+.walk-bar__light[aria-expanded='true'] { color: var(--ark-bone); border-color: var(--ark-gold); }
+.walk-bar__why { margin: 0 0 6px; font-size: 0.85rem; color: var(--ark-ink-dim); }
+
+/* Ympäristö — dusk warms the screen; night dims it and takes the blue out. */
+:root[data-tale][data-light='dusk'] .maplibregl-canvas { filter: sepia(0.15) brightness(0.92); }
+:root[data-tale][data-light='night'] .maplibregl-canvas { filter: sepia(0.3) brightness(0.72) hue-rotate(-8deg); }
+:root[data-tale][data-light='night'] .tale-sheet,
+:root[data-tale][data-light='night'] .walk-bar,
+:root[data-tale][data-light='night'] .tale-hud { filter: brightness(0.9) sepia(0.12); }
+:root[data-tale][data-light='night'][data-focus] .maplibregl-canvas { filter: blur(2px) brightness(0.45) sepia(0.3); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-tale] .maplibregl-canvas, :root[data-tale] .tale-hud { transition: none; }
+  :root[data-tale][data-focus] .maplibregl-canvas, :root[data-tale][data-focus] .tale-hud { transform: none; }
+}

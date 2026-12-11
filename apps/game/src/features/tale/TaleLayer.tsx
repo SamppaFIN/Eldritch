@@ -35,8 +35,10 @@ import './tale.css';
 import './arkham.css';
 import './ark-design.css';
 import './small-screens.css';
+import './tila.css';
 import { TalePastCard } from './TalePastCard.js';
 import { useSoundscape } from '../sound/useSoundscape.js';
+import { lightOf, needsYou, sunElevation, type Light } from './ambient.js';
 
 export interface TaleLayerProps {
   distanceM: number;
@@ -140,6 +142,18 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
     return () => root.removeAttribute('data-tale');
   }, []);
 
+  // Tila OS, phase A (BRDC-UI2030-001). Kerros: an open card comes forward and the rest recedes.
+  // Ympäristö: the light follows the sun where you walk.
+  const focused = !!tale?.current || !!past || packView !== null;
+  const light: Light = point ? lightOf(sunElevation(at, point.lat, point.lng)) : 'day';
+  useEffect(() => {
+    const root = document.documentElement;
+    if (focused) root.setAttribute('data-focus', '');
+    else root.removeAttribute('data-focus');
+    root.setAttribute('data-light', light);
+    return () => { root.removeAttribute('data-focus'); root.removeAttribute('data-light'); };
+  }, [focused, light]);
+
   if (!a) return <TaleOpening demo={demo} heirloom={api.heirloom} from={api.chronicles[0]?.name} onPick={(cls) => api.create('', cls)} onDemo={onDemo} onExit={onExit} />;
   const cls = classOf(a.cls);
   const weather = sky.winter ? winterWeather(sky.seed, at) : null;
@@ -157,6 +171,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
         adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
         onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} walk={walk} onAgain={onAgain} onExit={onExit}
         canSkip={demo || previewOn()} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
+        needs={needsYou(tale, api.queue.length)} light={light}
       />
 
       {grown ? <TaleGrown before={grown} after={a} onClose={() => setGrown(null)} /> : packOpen ? (
