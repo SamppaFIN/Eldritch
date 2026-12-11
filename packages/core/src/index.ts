@@ -4,3 +4,4 @@ export * from './persist/index.js';
 export * from './geo/index.js';
 export * from './data/index.js';
 export * from './cards/index.js';
+export * from './platform/module.js';

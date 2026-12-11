@@ -11,12 +11,15 @@ import { useEffect, useState } from 'react';
 import { load, saveNow } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
 import { previewOn } from './taleStore.js';
+import { pickedModule } from '../platform/played.js';
 
 const KEY = 'season-ruleset';
 /** What a device that has heard no season plays: cards, but the realm in the e2e build (`.env.e2e`). */
 const DEFAULT: string = import.meta.env['VITE_DEFAULT_RULESET'] ?? 'cards';
 
 export function useTaleOn(): boolean {
+  // A season the player picked on the platform wins over the live one (BRDC-PLAT-001).
+  const [picked] = useState(() => pickedModule());
   const [preview] = useState(previewOn);
   const [cards, setCards] = useState(() => load<string>(KEY, DEFAULT) !== 'civ');
   useEffect(() => {
@@ -31,5 +34,6 @@ export function useTaleOn(): boolean {
       live = false;
     };
   }, []);
+  if (picked) return picked.ruleset === 'cards';
   return preview || cards;
 }

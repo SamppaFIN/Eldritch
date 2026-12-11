@@ -8,7 +8,7 @@
 import { useCallback, useState } from 'react';
 import { GlassPanel, MetatronsCube, RitualButton } from '@es3/ui';
 import { useEscape } from '../hud/useEscape.js';
-import { BASE_STORAGE_CAP, RESOURCE_KINDS, darkTimeAt } from '@es3/core';
+import { BASE_STORAGE_CAP, RESOURCE_KINDS, darkTimeAt, hasFeature } from '@es3/core';
 import type { Cell, Forecast, GameRepository, ResourcePool, RevealedPlace, Surface } from '@es3/core';
 // The same law the HUD and the Codex read area from (BRDC-KEEP-008) — this used to keep
 // its own copy in hectares, while the HUD said the same land in kilometres.
@@ -36,6 +36,8 @@ import { KeepMasterworks } from '../keep/KeepMasterworks.js';
 import type { PublishResult } from '../../data/worldSource.js';
 import { useKeepEconomy } from './useKeepEconomy.js';
 import type { AdventureBinding } from '../quest/useAdventure.js';
+import { On } from '../platform/On.js';
+import { usePlayedModule } from '../platform/usePlayedModule.js';
 import './hearth-panel.css';
 // The Keep's tabs wear the Ledger's (BRDC-UX-004): same act, same look.
 import '../lands/lands-panel.css';
@@ -100,6 +102,12 @@ export function HearthPanel({
 }: HearthPanelProps) {
   useEscape(true, onClose);
   const [tab, setTab] = useState<KeepTab>('today');
+  // The season in play decides which parts of the Keep exist (BRDC-PLAT-001): no Charter
+  // before Season 3, so nothing waits on it; no investigator or season tab in Season 1.
+  const mod = usePlayedModule();
+  const tabOn = (t: (typeof KEEP_TABS)[number]) =>
+    (t.id !== 'investigator' || hasFeature(mod, 'investigator')) && (t.id !== 'season' || hasFeature(mod, 'doom')) &&
+    (!t.opens || !shown || !hasFeature(mod, 'charter') || shown(t.opens));
   const afterKeepSpend = useCallback(() => {
     void repository?.getResources(now).then(onPouch);
   }, [repository, now, onPouch]);
@@ -152,7 +160,7 @@ export function HearthPanel({
       </div>
 
       <div className="ledger__tabs" role="tablist" aria-label="The Keep">
-        {KEEP_TABS.filter((t) => !t.opens || !shown || shown(t.opens)).map((t) => (
+        {KEEP_TABS.filter(tabOn).map((t) => (
           <button key={t.id} type="button" role="tab" className="ledger__tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
             {t.label}
           </button>
@@ -162,9 +170,9 @@ export function HearthPanel({
       {/* Every tab stays mounted — the gates' daily sync and the Doom's outbox run when the
           Keep opens, as they always did; only what is shown changes (BRDC-UX-004). */}
       <div hidden={tab !== 'today'}>
-        <KeepCharter repository={repository} now={now} onPouch={onPouch} show={{ research: onResearch, hex: onWeakest }} />
-        <KeepWeek repository={repository} now={now} />
-        <KeepCitizens repository={repository} now={now} onPouch={onPouch} onGrown={onGrown ?? (() => {})} />
+        <On f="charter"><KeepCharter repository={repository} now={now} onPouch={onPouch} show={{ research: onResearch, hex: onWeakest }} /></On>
+        <On f="week"><KeepWeek repository={repository} now={now} /></On>
+        <On f="citizens"><KeepCitizens repository={repository} now={now} onPouch={onPouch} onGrown={onGrown ?? (() => {})} /></On>
 
         <h3 className="hearth-panel__section">The pouch</h3>
         <KeepResources
@@ -222,8 +230,8 @@ export function HearthPanel({
           onGrown={onGrown ?? (() => {})}
         />
 
-        <RiteSchools repository={repository} now={now} />
-        <KeepMasterworks repository={repository} now={now} onPouch={onPouch} onRaised={onGrown ?? (() => {})} />
+        <On f="rite-schools"><RiteSchools repository={repository} now={now} /></On>
+        <On f="masterworks"><KeepMasterworks repository={repository} now={now} onPouch={onPouch} onRaised={onGrown ?? (() => {})} /></On>
 
         <h3 className="hearth-panel__section">Mana and temples</h3>
         <ManaPanel keep={keep} pool={resources} />
@@ -233,16 +241,16 @@ export function HearthPanel({
       </div>
 
       <div hidden={tab !== 'investigator'}>
-        <KeepGates repository={repository} now={now} />
+        <On f="gates"><KeepGates repository={repository} now={now} /></On>
         {questLine ? <p className="hearth-panel__line es-numeric">{questLine}</p> : null}
       </div>
 
       <div hidden={tab !== 'season'}>
-        <KeepDoom now={now} />
-        <KeepMysteries repository={repository} now={now} />
-        <KeepAmbition repository={repository} now={now} />
-        <KeepGreat repository={repository} now={now} />
-        <KeepReckoning repository={repository} now={now} />
+        <On f="doom"><KeepDoom now={now} /></On>
+        <On f="mysteries"><KeepMysteries repository={repository} now={now} /></On>
+        <On f="ambition"><KeepAmbition repository={repository} now={now} /></On>
+        <On f="great-people"><KeepGreat repository={repository} now={now} /></On>
+        <On f="reckoning"><KeepReckoning repository={repository} now={now} /></On>
         <SeasonBoards repository={repository} now={now} />
       </div>
     </GlassPanel>

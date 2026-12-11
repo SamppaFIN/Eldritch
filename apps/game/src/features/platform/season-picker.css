@@ -1,0 +1,16 @@
+/* The season to play (BRDC-PLAT-001): four rows, the one in play lit in gold. */
+.season-picker__list { display: grid; gap: var(--space-2); }
+.season-picker__item {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-block-size: var(--touch-min); padding: var(--space-2) var(--space-3);
+  border: 1px solid oklch(1 0 0 / 0.08); border-radius: var(--radius-md);
+  background: oklch(0 0 0 / 0.26); color: var(--text); text-align: start; cursor: pointer;
+}
+.season-picker__item[aria-checked='true'] { border-color: var(--sacred-gold); background: color-mix(in oklch, var(--sacred-gold) 10%, oklch(0 0 0 / 0.3)); cursor: default; }
+.season-picker__n { flex: none; inline-size: 36px; font-family: var(--font-numeric); font-size: 1.4rem; text-align: center; color: var(--text-dim); }
+.season-picker__item[aria-checked='true'] .season-picker__n { color: var(--sacred-gold); }
+.season-picker__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.season-picker__text strong { font-family: var(--font-body); font-weight: var(--weight-semibold); }
+.season-picker__text span { color: var(--text-dim); font-size: var(--text-sm); }
+.season-picker__text small { color: var(--text-dim); font-size: 0.75rem; opacity: 0.8; }
+.season-picker__live { margin-top: var(--space-2); min-block-size: var(--touch-min); background: none; border: 0; color: var(--mystic-cyan); text-decoration: underline; cursor: pointer; font: inherit; }

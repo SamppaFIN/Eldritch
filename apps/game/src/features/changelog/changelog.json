@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.28.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Play any season: Menu → Season lists Seasons 1–4, and a link with ?season=2 opens straight into one. The Keep shows only what that season had. Back to the live season returns to today's game.",
+      "Behind the scenes: the game is now one engine with each season as a module on top of it, and docs/PLATFORM.md tells how to build a new game on it."
+    ]
+  },
+  {
     "version": "0.27.0",
     "date": "2026-12-11",
     "notes": [

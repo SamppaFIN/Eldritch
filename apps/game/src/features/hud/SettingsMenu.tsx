@@ -32,6 +32,7 @@ import './settings-menu.css';
 import { seedThousand } from '../dev/seedRealm.js';
 import { useBackClose } from '../../lib/useBackClose.js';
 import { isNative } from '../trail/nativeGeo.js';
+import { SeasonPicker } from '../platform/SeasonPicker.js';
 
 /** The latest signed APK, built on every release (`.github/workflows/apk.yml`). */
 const APK_URL = 'https://github.com/SamppaFIN/Eldritch/releases/download/apk-latest/eldritch-sanctuary.apk';
@@ -250,6 +251,8 @@ export function SettingsMenu({
                 <div className="settings__rows">{MAP.map(row)}</div>
               </div>
             )}
+
+            <SeasonPicker />
 
             <div className="settings__group">
               <p className="settings__group-label">Go to</p>
