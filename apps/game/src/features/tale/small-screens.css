@@ -1,0 +1,47 @@
+/*
+ * Older, smaller phones (Infinite 2026-12-11: *"Kaverilla vanhempi luuri, niin ui hajos, tee
+ * käli niin että toimii pienemmälläkin resoluutiolla"*). Measured at 320 × 568 and 320 × 480:
+ * the tiles' labels spilled, the tabs' words ran over, the card's picture took the room the
+ * ways needed, and the walk bar's buttons covered half the map. Loaded last, so it wins.
+ * Touch targets stay 44 px.
+ */
+
+/* Narrow: 320–359 px wide. */
+@media (max-width: 359px) {
+  :root[data-tale] .tale-hud { gap: var(--space-1); }
+  :root[data-tale] .tale-tiles { gap: 3px; }
+  :root[data-tale] .tale-tile { padding: 5px 2px 4px; gap: 2px; border-radius: 10px; }
+  :root[data-tale] .tale-tile dt { font-size: 0.56rem; letter-spacing: 0.04em; }
+  :root[data-tale] .tale-tile dd { font-size: 1rem; }
+  :root[data-tale] .tale-chip { padding: 2px var(--space-2); font-size: 0.8rem; }
+  .tale-sheet { left: 4px; right: 4px; }
+  :root[data-tale] .tale-face { padding: var(--space-2) var(--space-3) var(--space-2); }
+  :root[data-tale] .tale-art { margin: 0 calc(-1 * var(--space-3)); }
+  :root[data-tale] .tale-title { font-size: 1.6rem; }
+  :root[data-tale] .tale-text { font-size: 0.98rem; }
+  .pack-tabs { gap: 2px; }
+  .pack-tabs button { padding-inline: 2px; font-size: 0.78rem; letter-spacing: 0; }
+  .tale-option__odds { font-size: 0.8rem; }
+  .walk-bar__do { gap: 6px; }
+  .walk-bar__do .liquid { font-size: 0.95rem; padding-inline: var(--space-3); }
+  .past-ways li { padding: 6px 10px; }
+}
+
+/* Short: up to 640 px tall — the picture gives way to the words and the ways. */
+@media (max-height: 640px) {
+  :root[data-tale] .tale-art img { max-height: 15vh; }
+  :root[data-tale] .tale-title { font-size: 1.55rem; margin-top: var(--space-1); }
+  .tale-sheet { max-height: calc(100vh - 88px); }
+  :root[data-tale] .tale-tile::after { height: 3px; }
+  :root[data-tale] .tale-tile { padding-block: 4px 3px; }
+  .walk-bar__line { gap: var(--space-1); }
+}
+
+/* Very short: 480 px and less (the oldest phones, or a phone held sideways). */
+@media (max-height: 520px) {
+  :root[data-tale] .tale-art img { max-height: 11vh; }
+  :root[data-tale] .tale-title { font-size: 1.35rem; }
+  /* The tiles keep their colours and numbers; their names stay for screen readers. */
+  :root[data-tale] .tale-tile dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tale-sheet { max-height: calc(100vh - 60px); }
+}

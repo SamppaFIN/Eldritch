@@ -34,6 +34,7 @@ import { useTale } from './useTale.js';
 import './tale.css';
 import './arkham.css';
 import './ark-design.css';
+import './small-screens.css';
 import { TalePastCard } from './TalePastCard.js';
 import { useSoundscape } from '../sound/useSoundscape.js';
 

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.32.3",
+    "date": "2026-12-11",
+    "notes": [
+      "Smaller and older phones: at 320 px wide and on short screens the top tiles, tabs and cards fit again — the card's picture gives way so its words and ways stay in view."
+    ]
+  },
+  {
     "version": "0.32.2",
     "date": "2026-12-11",
     "notes": [
