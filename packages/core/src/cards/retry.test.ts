@@ -50,3 +50,16 @@ describe('trying a past card again (Infinite 2026-12-11)', () => {
     expect(retryPast(tale({ clues: 0 }), hero(), { cardId: scene.id, way: 0 }, SIX)).toBeNull();
   });
 });
+
+describe('playing a failed card again, whole, for steps (Infinite 2026-12-11)', () => {
+  it('costs 750 steps, needs a free table, and puts the card back at its first choice', async () => {
+    const { REPLAY_STEPS, replayBlock, replayPast } = await import('./retry.js');
+    const past = { cardId: scene.id, way: 0, diff: 1, key: 'w:3' };
+    expect(replayBlock(tale(), { ...hero(), steps: 10 }, past)).toBe(`Needs ${REPLAY_STEPS} steps.`);
+    expect(replayBlock(tale(), { ...hero(), steps: 900 }, { ...past, cardId: 'snow-something' })).toMatch(/cannot be played again/);
+    const r = replayPast(tale(), { ...hero(), steps: 900 }, past)!;
+    expect(r.adventurer.steps).toBe(150);
+    expect(r.tale.current).toMatchObject({ cardId: scene.id, phase: 'choose', replayOf: 'w:3' });
+    expect(replayPast(tale(), { ...hero(), steps: 0 }, past)).toBeNull();
+  });
+});

@@ -30,7 +30,7 @@ export interface JournalEntry {
   way?: number;
   diff?: number;
   /** Tried again from the map or the Journal: how that went. Once a card. */
-  retried?: 'pass' | 'fail';
+  retried?: 'pass' | 'fail' | 'replay';
 }
 
 /** Enough for a season of evening walks; the oldest go first. */
@@ -64,7 +64,8 @@ export function noteResult(journal: readonly JournalEntry[], tale: TaleState | n
   const p = tale?.current;
   const result = tale ? resultOf(tale) : null;
   if (!tale || !p || !result) return journal;
-  const key = `${tale.id}:${tale.encounters}`;
+  // A card played again from the Journal settles its own entry, not the walk's latest.
+  const key = p.replayOf ?? `${tale.id}:${tale.encounters}`;
   const i = journal.findIndex((e) => e.key === key);
   if (i < 0) return journal;
   const gained = tale.offer?.gained ?? p.gained;
@@ -87,6 +88,14 @@ export function noteRetry(journal: readonly JournalEntry[], key: string, pass: b
     e.key !== key ? e : { ...e, retried: pass ? 'pass' : 'fail', ...(pass ? { result: 'pass' as const, line: firstSentence(line) } : {}), ...(gained ? { gained } : {}) },
   );
 }
+
+/** A failed card of this walk, not yet tried or played again, can be played again whole for steps. */
+export const replayable = (e: JournalEntry, tale: TaleState | null): boolean =>
+  !!tale && e.key.startsWith(`${tale.id}:`) && (e.result === 'fail' || e.result === 'standing') && !e.retried;
+
+/** Mark an entry as played again: its result is the replay's, when it settles. */
+export const noteReplay = (journal: readonly JournalEntry[], key: string): JournalEntry[] =>
+  journal.map((e) => (e.key === key ? { ...e, retried: 'replay' as const } : e));
 
 /** Ask the tale layer to open a past card (from a map marker or a Journal row). */
 export const OPEN_PAST = 'es3:journal-open';

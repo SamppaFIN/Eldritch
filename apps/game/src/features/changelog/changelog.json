@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.32.0",
+    "date": "2026-12-11",
+    "notes": [
+      "A card you failed tonight can be played again, whole, for 750 steps: open it from the map or the Journal and choose Play it again. It goes back on the table at its first choice, with both beats, its reward and its harm, and its Journal entry takes the new outcome. Once a card; not the last monster.",
+      "The quick way stays too: Try again for 2 clues rolls the same way once more, and a miss costs only the clues."
+    ]
+  },
+  {
     "version": "0.31.1",
     "date": "2026-12-11",
     "notes": [

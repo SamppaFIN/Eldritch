@@ -11,6 +11,7 @@
  */
 import { rollTest, type Roll } from '../rules/investigator.js';
 import { optionDice, optionNeed, settle, taleCard, type Step } from './tale.js';
+import { isBoss } from './bosses.js';
 import type { Adventurer, TaleState } from './types.js';
 
 export const RETRY_COST = 2;
@@ -67,5 +68,34 @@ export function retryPast(t: TaleState, a: Adventurer, past: PastCard, rng: () =
     message: card.pass,
     events: out?.events ?? events,
     ...(out?.gained ? { gained: out.gained } : {}),
+  };
+}
+
+/**
+ * Play a failed card again, whole (Infinite 2026-12-11: *"se mahku avata epäonnistuneet
+ * kortit 750 askelella ja pelata kortti uusiksi"*): for {@link REPLAY_STEPS} steps the card
+ * goes back on the table at its first choice, and plays out as any card does — both beats,
+ * its reward and its harm. `replayOf` names the Journal entry it settles.
+ */
+export const REPLAY_STEPS = 750;
+
+export function replayBlock(t: TaleState | null, a: Adventurer, past: PastCard): string | null {
+  const card = taleCard(past.cardId);
+  if (!t) return 'Only during a walk.';
+  if (!card || card.kind === 'find' || card.options.length === 0 || isBoss(card.id)) return 'This one cannot be played again.';
+  const p = t.current;
+  if (p && p.phase !== 'result') return 'Finish the card in front of you first.';
+  if (t.offer) return 'Choose your reward first.';
+  if (a.steps < REPLAY_STEPS) return `Needs ${REPLAY_STEPS} steps.`;
+  return null;
+}
+
+export function replayPast(t: TaleState, a: Adventurer, past: PastCard & { key: string }): Step | null {
+  if (replayBlock(t, a, past)) return null;
+  const card = taleCard(past.cardId)!;
+  const events = [`−${REPLAY_STEPS} steps: you walk back to it.`];
+  return {
+    adventurer: { ...a, steps: a.steps - REPLAY_STEPS },
+    tale: { ...t, current: { cardId: card.id, phase: 'choose', diff: past.diff ?? card.diff, events, arrived: events.length, replayOf: past.key } },
   };
 }

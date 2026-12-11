@@ -8,11 +8,11 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { hush, lore, say } from '../sound/narrator.js';
-import { ATTRIBUTE_NAME, KEEP_CARDS, omenOf, waysOf, RETRY_COST, retryBlock, taleCard, type Retried, type TaleState } from '@es3/core';
+import { ATTRIBUTE_NAME, KEEP_CARDS, REPLAY_STEPS, omenOf, replayBlock, waysOf, RETRY_COST, retryBlock, taleCard, type Adventurer, type Retried, type TaleState } from '@es3/core';
 import { artFor } from './cardArt.js';
 import { Dice } from './TaleCard.js';
 import { Liquid, TaleFrame } from './parts.js';
-import { kindWord, resultWord, retryable, type JournalEntry } from './journal.js';
+import { kindWord, replayable, resultWord, retryable, type JournalEntry } from './journal.js';
 import { localDay } from './taleStore.js';
 
 
@@ -30,9 +30,13 @@ export interface TalePastCardProps {
   onClose: () => void;
   /** Read the card's lore aloud as it opens (the narrator switch, BRDC-SOUND-001). */
   narrate?: boolean;
+  /** The walker, for the steps a replay costs. */
+  adventurer?: Adventurer | null;
+  /** Play the card again, whole, for steps (Infinite 2026-12-11); `true` when it went back on the table. */
+  onReplay?: (key: string) => boolean;
 }
 
-export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = false }: TalePastCardProps): ReactNode {
+export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = false, adventurer = null, onReplay }: TalePastCardProps): ReactNode {
   const [again, setAgain] = useState<Retried | null>(null);
   const card = taleCard(entry.cardId);
   // Infinite 2026-12-11: "Jos aukasen kortin, niin ala lukemaan sen lore ääneen."
@@ -46,6 +50,8 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
   const can = retryable(entry, tale);
   const block = can && entry.way !== undefined ? retryBlock(tale, { cardId: entry.cardId, way: entry.way }) : null;
   const result = resultWord(entry);
+  const canReplay = !!onReplay && !!adventurer && replayable(entry, tale);
+  const replayNo = canReplay ? replayBlock(tale, adventurer!, { cardId: entry.cardId, way: entry.way ?? 0 }) : null;
   // A monster is met with its ways (strike, hold, flee), not the card's single line.
   const ways = card.kind === 'monster' ? waysOf(card).map((w) => ({ label: w.label, attr: w.attr })) : card.options;
   return (
@@ -72,7 +78,7 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
         </ol>
       ) : null}
       <p className={`tale-outcome tale-outcome--${entry.result === 'pass' || entry.result === 'beaten' ? 'pass' : entry.result === 'escaped' || !entry.result ? 'even' : 'fail'}`}>
-        {result}{entry.retried ? (entry.retried === 'pass' ? ' · on the second try' : ' · tried again, missed') : ''}
+        {result}{entry.retried ? (entry.retried === 'pass' ? ' · on the second try' : entry.retried === 'replay' ? ' · played again' : ' · tried again, missed') : ''}
       </p>
       {entry.line ? <p className="tale-note">{entry.line}</p> : null}
       {kept ? <p className="tale-note">Kept: {kept}</p> : null}
@@ -94,7 +100,17 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
         </p>
       ) : null}
 
+      {canReplay && !again ? (
+        <p className="tale-note past-retry-note">
+          {replayNo ?? `Or walk back to it: play the whole card again for ${REPLAY_STEPS} steps — both beats, its reward and its harm.`}
+          {` You have ${adventurer!.steps} steps.`}
+        </p>
+      ) : null}
+
       <div className="tale-actions tale-actions--stick">
+        {canReplay && !again && !replayNo ? (
+          <Liquid onClick={() => onReplay!(entry.key) && onClose()}>Play it again · −{REPLAY_STEPS} steps</Liquid>
+        ) : null}
         {can && !again && !block ? (
           <Liquid onClick={() => setAgain(onRetry(entry.key))}>Try again · −{RETRY_COST} clues</Liquid>
         ) : null}

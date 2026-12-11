@@ -202,6 +202,8 @@ export interface PendingEncounter {
   first?: FirstBeat;
   /** The way taken in the second beat. */
   thenIndex?: number;
+  /** A card played again from the Journal (`retry.ts`): the entry it settles. */
+  replayOf?: string;
   /** A fight in progress (`combat.ts`): hits dealt, the round, a held guard. */
   fight?: { wounds: number; toughness: number; round: number; braced?: boolean; called?: boolean };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENCOUNTERS, beginTale } from '@es3/core';
-import { kindWord, noteRetry, resultWord, retryable, type JournalEntry } from './journal.js';
+import { kindWord, noteReplay, noteResult, noteRetry, replayable, resultWord, retryable, type JournalEntry } from './journal.js';
 import { tally } from './TaleSince.js';
 
 const tale = beginTale({ cls: 'dockworker', seed: 's', day: '2026-12-11', zone: 'northern', fast: true, now: 0, distanceM: 0 });
@@ -26,6 +26,15 @@ describe('the journal, whole cards (play-test v0.25.0, Infinite 2026-12-11)', ()
     const [after] = noteRetry([failed], failed.key, true, 'It works. And more.');
     expect(after).toMatchObject({ result: 'pass', retried: 'pass', line: 'It works.' });
     expect(retryable(after!, tale)).toBe(false);
+  });
+
+  it('a card played again for steps settles its own entry, once (Infinite 2026-12-11)', () => {
+    expect(replayable(failed, tale)).toBe(true);
+    const marked = noteReplay([failed], failed.key);
+    expect(replayable(marked[0]!, tale)).toBe(false);
+    const replayed = { ...tale, encounters: 7, current: { cardId: scene.id, phase: 'result' as const, diff: 1, events: [], pass: true, message: 'Better. Much.', optionIndex: 1, replayOf: failed.key } };
+    const [after] = noteResult(marked, replayed);
+    expect(after).toMatchObject({ key: failed.key, result: 'pass', retried: 'replay', way: 1 });
   });
 
   it('keeps tonight’s finds as a tally', () => {

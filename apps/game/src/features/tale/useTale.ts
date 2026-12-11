@@ -18,11 +18,11 @@
  * under the coming season's sky: winter, on the preview's own seed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { acceptRoll, choose, follow, retryPast, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
+import { acceptRoll, choose, follow, replayPast, retryPast, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
 import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
 import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, turnOver, type Sky, type Story } from './taleFlow.js';
-import { noteResult, noteRetry, retryable, type JournalEntry } from './journal.js';
+import { noteReplay, noteResult, noteRetry, replayable, retryable, type JournalEntry } from './journal.js';
 import type { QueuedCard } from './pocket.js';
 import { sendTale } from './seasonLink.js';
 import {
@@ -95,6 +95,8 @@ export interface TaleApi {
   passOn: (item?: string) => void;
   /** Try a card failed on this walk again, for clues (`retry.ts`); `null` if it cannot be. */
   retry: (key: string) => Retried | null;
+  /** Play a card failed on this walk again, whole, for steps (`retry.ts`); `false` if it cannot be. */
+  replay: (key: string) => boolean;
 }
 
 /** The sky over the tale: the season's when it is played by cards, the coming winter's in the preview. */
@@ -265,6 +267,18 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
         },
       );
       return r;
+    },
+    replay: (key) => {
+      const { tale: t0, journal = NO_JOURNAL } = story.saved;
+      const e = journal.find((x) => x.key === key);
+      if (!e || !t0 || !story.adventurer || !replayable(e, t0)) return false;
+      const s = replayPast(t0, story.adventurer, { key, cardId: e.cardId, way: e.way ?? 0, ...(e.diff !== undefined ? { diff: e.diff } : {}) });
+      if (!s) return false;
+      tapped.current = true;
+      setStory((cur) =>
+        cur.saved.tale !== t0 ? cur : { ...cur, adventurer: s.adventurer, saved: { ...cur.saved, tale: s.tale, journal: noteReplay(cur.saved.journal ?? NO_JOURNAL, key) } },
+      );
+      return true;
     },
   };
 }
