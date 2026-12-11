@@ -30,6 +30,7 @@ import { amuletWard, bagFirst, has, promised, torchFind } from './itemfx.js';
 import { BOSSES, bossFor, isBoss } from './bosses.js';
 import { PLACE_CARDS, applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf, waysOf } from './ways.js';
+import { toThen, twoStage } from './twostage.js';
 import type { TerrainKind } from '../types/domain.js';
 import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState } from './types.js';
 import { ATTRIBUTE_NAME } from './types.js';
@@ -284,8 +285,16 @@ export function choose(t: TaleState, a: Adventurer, index: number, extras: Extra
 }
 
 export { acceptRoll, crossReference, rerollWithClue } from './reroll.js';
+export { follow, thenCard, thenDice, thenNeed, thenOf, twoStage } from './twostage.js';
 
-export function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: () => number, events: string[], pressed: boolean): Step {
+/**
+ * Settle a roll. A two-stage card's first roll (BRDC-STORY-004) turns to its second beat
+ * instead: a pass pays now, a miss holds its harm until the second beat says (`twostage.ts`).
+ * `final` settles it all the same: the second beat's own miss, a try-again from the map.
+ */
+export function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: () => number, events: string[], pressed: boolean, final = false): Step {
+  const staged = !pressed && !final && twoStage(card);
+  if (staged && !roll.pass) return toThen(s0, card, index, roll, events);
   const attr = card.options[index]!.attr;
   let s = s0;
   let gained: string | undefined;
@@ -338,6 +347,7 @@ export function settle(s0: Step, card: EncounterCard, index: number, roll: Roll,
     }
   }
   s = shadowCheck(s, rng, events);
+  if (staged) return toThen(s, card, index, roll, events, gained);
   const message = pressed ? (roll.pass ? 'Deeper, and you find the edge of something true.' : 'Too deep.') : roll.pass ? card.pass : card.fail;
   const base = s0.tale.current;
   const current = {
@@ -351,7 +361,7 @@ export function settle(s0: Step, card: EncounterCard, index: number, roll: Roll,
 /** *Deeper?* — only after a won scene, and only once. */
 export function canPress(t: TaleState): boolean {
   const p = t.current;
-  return !!p && p.phase === 'result' && p.pass === true && !p.pressed && taleCard(p.cardId)?.kind === 'scene';
+  return !!p && p.phase === 'result' && p.pass === true && !p.pressed && !p.first && taleCard(p.cardId)?.kind === 'scene';
 }
 
 export function pressOn(t: TaleState, a: Adventurer, rng: () => number): Step {

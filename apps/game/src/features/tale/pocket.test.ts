@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { choose, createAdventurer } from '@es3/core';
+import { choose, follow, createAdventurer } from '@es3/core';
 import type { LatLng } from '@es3/core';
 import { QUIET_SKY, advance, drawNow, turnOver, type Story } from './taleFlow.js';
 import { QUEUE_MAX, stack } from './pocket.js';
@@ -60,7 +60,9 @@ describe('pocket mode: cards stack, then turn over one by one (Infinite 2026-12-
 describe('the journal (Infinite 2026-12-11)', () => {
   it('notes how a card came out, and leaves a marker with its picture', () => {
     const dealt = advance(walking(), fix(400, 6, false));
-    const settled = choose(dealt.saved.tale!, dealt.adventurer!, 0, {}, () => 0.99);
+    const first = choose(dealt.saved.tale!, dealt.adventurer!, 0, {}, () => 0.99);
+    // A two-stage card settles after its second beat (BRDC-STORY-004); a monster after its fight.
+    const settled = first.tale.current?.phase === 'then' ? follow(first.tale, first.adventurer, 0, () => 0.99) : first;
     const j = noteResult(dealt.saved.journal ?? [], settled.tale);
     expect(j[0]?.result).toMatch(/^(pass|fail|beaten|escaped|standing)$/);
     const marks = marksOf(j, T0 + 7 * 60_000);

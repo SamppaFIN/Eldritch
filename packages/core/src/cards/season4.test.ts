@@ -10,7 +10,7 @@ import { preludeOf } from './content/keep.js';
 import { cardEffect, clueReward, gainedWithEffect, verdictOf } from './hints.js';
 import { endTale } from './ending.js';
 import { mythosCost } from './pace.js';
-import { MYTHOS_HELD, beginTale, canMythos, choose, drawEncounter, spellDice, taleCard, type Step } from './tale.js';
+import { MYTHOS_HELD, beginTale, canMythos, choose, drawEncounter, follow, spellDice, taleCard, type Step } from './tale.js';
 import type { Adventurer, TaleState } from './types.js';
 
 const fixed = (...xs: number[]) => {
@@ -30,7 +30,8 @@ const withCard = (id: string, over: Partial<TaleState> = {}, diff = 1): TaleStat
 /** A failed own option on a scene that hurts (the 0.9 picks Mind over a wound). */
 const blow = (s: Step): Step => {
   const t = { ...s.tale, streak: 0, current: { cardId: 'ticket-stub', phase: 'choose' as const, diff: 1, events: [] } };
-  return choose(t, s.adventurer, 0, {}, fixed(ONE, ONE, ONE, 0.9));
+  const first = choose(t, s.adventurer, 0, {}, fixed(ONE, ONE, ONE, 0.9));
+  return follow(first.tale, first.adventurer, 0, fixed(0.5)); // the second beat missed too: the harm lands (BRDC-STORY-004)
 };
 
 describe('alone on the path (BRDC-STEPCOIN-001)', () => {
@@ -195,7 +196,8 @@ describe('play-test 2026-12-05: the card says what it means', () => {
     expect(after.events.slice(after.arrived ?? 0)).not.toContain('The Shadow turns a page. Something follows you.');
   });
   it('every Mind loss names its cause, a miss names the Shadow, a Mythos names its price', () => {
-    const miss = choose(withCard('ticket-stub', { streak: 0 }), hero(), 0, {}, fixed(ONE, ONE, ONE, 0.9)).tale.current!;
+    const missed = choose(withCard('ticket-stub', { streak: 0 }), hero(), 0, {}, fixed(ONE, ONE, ONE, 0.9));
+    const miss = follow(missed.tale, missed.adventurer, 0, fixed(0.5)).tale.current!;
     expect(miss.events).toContain('Shadow +1.');
     expect(miss.events.some((e) => /^(−1 Mind|No Mind lost to) .*scene/.test(e) || e === '−1 Mind (the scene)')).toBe(true);
     const bought = choose(withCard('ticket-stub'), hero({ steps: 5000 }), 0, { mythos: true }, fixed(SIX)).tale.current!;

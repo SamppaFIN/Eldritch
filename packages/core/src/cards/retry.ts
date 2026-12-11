@@ -57,7 +57,7 @@ export function retryPast(t: TaleState, a: Adventurer, past: PastCard, rng: () =
     return { step: { tale: paid, adventurer: a }, roll, message: card.fail, events };
   }
   const table: TaleState = { ...paid, current: { cardId: card.id, phase: 'choose', diff, events: [], arrived: 0 } };
-  const s = settle({ tale: table, adventurer: a }, card, past.way, roll, rng, events, false);
+  const s = settle({ tale: table, adventurer: a }, card, past.way, roll, rng, events, false, true);
   const out = s.tale.current;
   // A find from a gate is kept as found: there is no card on the table to swap it from.
   const { offer: _swap, ...after } = s.tale;

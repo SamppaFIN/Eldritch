@@ -7,7 +7,7 @@
  * taken and how it came out, and — for a test failed on this walk — one try again for clues.
  */
 import { useState, type ReactNode } from 'react';
-import { ATTRIBUTE_NAME, KEEP_CARDS, waysOf, RETRY_COST, retryBlock, taleCard, type Retried, type TaleState } from '@es3/core';
+import { ATTRIBUTE_NAME, KEEP_CARDS, omenOf, waysOf, RETRY_COST, retryBlock, taleCard, type Retried, type TaleState } from '@es3/core';
 import { artFor } from './cardArt.js';
 import { Dice } from './TaleCard.js';
 import { Liquid, TaleFrame } from './parts.js';
@@ -67,6 +67,7 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose }: TalePastCar
       </p>
       {entry.line ? <p className="tale-note">{entry.line}</p> : null}
       {kept ? <p className="tale-note">Kept: {kept}</p> : null}
+      <p className="tale-omen"><span>The rising dark</span>{omenOf(card.id)}</p>
       {card.truth ? <p className="tale-truth">{card.truth}</p> : null}
 
       {again ? (

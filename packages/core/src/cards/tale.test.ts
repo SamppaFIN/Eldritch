@@ -3,7 +3,7 @@ import { createAdventurer, maxMind } from './adventurer.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { mythosCost } from './pace.js';
 import {
-  CLEAN_ACTS, acceptRoll, actNeed, addSteps, beginTale, canPress, choose, crossReference, dismiss, drawEncounter, gainedName,
+  follow, CLEAN_ACTS, acceptRoll, actNeed, addSteps, beginTale, canPress, choose, crossReference, dismiss, drawEncounter, gainedName,
   optionDice, optionNeed, pressOn, rerollWithClue, shadowThreshold, spellSuits, taleActNeed, taleCard, taleShadowThreshold, type Step,
 } from './tale.js';
 import { endTale } from './ending.js';
@@ -93,7 +93,8 @@ describe('choosing', () => {
     expect(s.tale.actsDone).toBe(1);
     expect(s.adventurer.xp).toBe(4); // the pass 1, the act 3 (BRDC-GROW-002)
     expect(s.tale.xpEarned).toBe(4);
-    expect(canPress(s.tale)).toBe(true);
+    expect(s.tale.current!.phase).toBe('then'); // a second beat, not Deeper? (BRDC-STORY-004)
+    expect(canPress(s.tale)).toBe(false);
   });
   it('alternatives need one more success', () => {
     const s = choose(withCard('ticket-stub'), hero(), 1, {}, fixed(SIX, ONE, ONE));
@@ -114,9 +115,13 @@ describe('choosing', () => {
     expect(acceptRoll(t, hero(), fixed(0)).tale).toBe(t);
   });
   it('a failed scene wounds or hurts, and raises the Shadow', () => {
-    const wounded = choose(withCard('ticket-stub'), hero(), 0, {}, fixed(ONE, ONE, ONE, 0.1));
+    // The harm waits for the second beat, and lands when that misses too (BRDC-STORY-004).
+    const missed = choose(withCard('ticket-stub'), hero(), 0, {}, fixed(ONE));
+    expect(missed.tale.current!.phase).toBe('then');
+    expect(missed.adventurer.mind).toBe(maxMind(hero()));
+    const wounded = follow(missed.tale, missed.adventurer, 0, fixed(0.1));
     expect(wounded.tale.wounds.attention).toBe(1);
-    const hurt = choose(withCard('ticket-stub'), hero(), 0, {}, fixed(ONE, ONE, ONE, 0.9));
+    const hurt = follow(missed.tale, missed.adventurer, 0, fixed(0.5));
     expect(hurt.adventurer.mind).toBe(maxMind(hero()) - 1);
     expect(hurt.tale.streak).toBe(1);
     expect(hurt.tale.shadow).toBe(1);
@@ -124,7 +129,8 @@ describe('choosing', () => {
   it('monsters leave a Follower; horror and gates cost two', () => {
     const m = choose(withCard('stamp', {}, 2), hero(), 2, {}, fixed(ONE)); // flee, and miss
     expect(m.tale.follower).toBe(true);
-    const h = choose(withCard('number-called', {}, 2), hero(), 0, {}, fixed(ONE));
+    const h0 = choose(withCard('number-called', {}, 2), hero(), 0, {}, fixed(ONE));
+    const h = follow(h0.tale, h0.adventurer, 0, fixed(ONE));
     expect(h.adventurer.mind).toBe(maxMind(hero()) - 2);
     const g = choose(withCard('frozen-window', {}, 2), hero(), 0, {}, fixed(SIX));
     expect(g.tale.actsDone).toBe(1); // two clues open the first act at once
@@ -163,7 +169,8 @@ describe('choosing', () => {
 
 describe('pressing on and ending', () => {
   it('Deeper? once, after a won scene: +1 clue or −1 Mind', () => {
-    const won = choose(withCard('ticket-stub'), hero(), 0, {}, fixed(SIX));
+    // Two-stage cards have their second beat instead; Deeper? stays for a result without one.
+    const won = { tale: tale({ current: { cardId: 'ticket-stub', phase: 'result' as const, diff: 1, pass: true, optionIndex: 0, events: [] } }), adventurer: hero() };
     const deeper = pressOn(won.tale, won.adventurer, fixed(SIX, SIX, SIX, 0.1));
     expect(deeper.tale.current!.pressed).toBe(true);
     expect(canPress(deeper.tale)).toBe(false);

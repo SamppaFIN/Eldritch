@@ -29,3 +29,5 @@ export * from './talents.js';
 export * from './story.js';
 export * from './nemesis.js';
 export * from './retry.js';
+export { OMENS, omenOf } from './content/omens.js';
+export type { Then } from './content/thens.js';

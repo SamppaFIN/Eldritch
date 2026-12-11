@@ -166,7 +166,17 @@ export interface Chronicle {
   passed?: string;
 }
 
-export type PendingPhase = 'choose' | 'rolled' | 'result';
+export type PendingPhase = 'choose' | 'rolled' | 'then' | 'result';
+
+/** The first roll of a two-stage card (BRDC-STORY-004), kept for its second beat and its outcome. */
+export interface FirstBeat {
+  pass: boolean;
+  faces: number[];
+  need: number;
+  successes: number;
+  optionIndex: number;
+  message: string;
+}
 
 export interface PendingEncounter {
   cardId: string;
@@ -188,6 +198,10 @@ export interface PendingEncounter {
   events: string[];
   /** How many of `events` came with the card's arrival: the result shows only what came after. */
   arrived?: number;
+  /** A two-stage card's first roll (`twostage.ts`): set from the second beat on. */
+  first?: FirstBeat;
+  /** The way taken in the second beat. */
+  thenIndex?: number;
   /** A fight in progress (`combat.ts`): hits dealt, the round, a held guard. */
   fight?: { wounds: number; toughness: number; round: number; braced?: boolean; called?: boolean };
 }

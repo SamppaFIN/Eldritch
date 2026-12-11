@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.30.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Every scene, horror and window now plays in two beats. Win the first roll and you can press on for more clues (a miss raises the Shadow, but you keep what you won). Lose it and the harm waits: put it right, and it never lands. The outcome gets its own side of the card.",
+      "The rising dark: every card, monsters and finds too, ends with a line about what is coming — the queue, the counter and the King behind it.",
+      "Menu → Advanced → How you play: in the browser, as a web app or as the Android app, with what each gives, and what is saved and where."
+    ]
+  },
+  {
     "version": "0.29.0",
     "date": "2026-12-11",
     "notes": [

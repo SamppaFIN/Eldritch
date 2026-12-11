@@ -1,0 +1,19 @@
+/* Browser, web app or Android app (Settings → Advanced). The one in use is lit. */
+.install { display: grid; gap: var(--space-2); padding: var(--space-2) var(--space-3) var(--space-3); border-block-end: 1px solid oklch(1 0 0 / 0.07); }
+.install__head { margin: 0; color: var(--text-dim); font-size: var(--text-sm); }
+.install__row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-block-size: var(--touch-min); padding: var(--space-2) var(--space-3);
+  border: 1px solid oklch(1 0 0 / 0.08); border-radius: var(--radius-md);
+  background: oklch(0 0 0 / 0.26); color: var(--text); text-align: start; text-decoration: none; font: inherit;
+}
+button.install__row:not(:disabled), a.install__row { cursor: pointer; }
+.install__row[data-on] { border-color: var(--sacred-gold); }
+.install__row strong { font-weight: var(--weight-semibold); }
+.install__row[data-on] strong { color: var(--sacred-gold); }
+.install__row small { color: var(--text-dim); font-size: var(--text-sm); }
+.install__row[aria-disabled='true'] { opacity: 0.7; }
+.install__note { margin: 0; color: var(--mystic-cyan); font-size: var(--text-sm); }
+.install__privacy { color: var(--text-dim); font-size: var(--text-sm); }
+.install__privacy summary { min-block-size: var(--touch-min); display: flex; align-items: center; color: var(--text); cursor: pointer; }
+.install__privacy ul { margin: 0; padding-inline-start: 1.1em; display: grid; gap: 4px; }

@@ -18,7 +18,7 @@
  * under the coming season's sky: winter, on the preview's own seed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { acceptRoll, choose, retryPast, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
+import { acceptRoll, choose, follow, retryPast, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
 import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
 import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, turnOver, type Sky, type Story } from './taleFlow.js';
@@ -78,6 +78,8 @@ export interface TaleApi {
   /** Skip the wait: the next card now (or the tale, if none is running). */
   next: () => void;
   choose: (index: number, extras: Extras) => void;
+  /** A way in a card's second beat (BRDC-STORY-004). */
+  follow: (index: number) => void;
   reroll: () => void;
   ability: () => void;
   accept: () => void;
@@ -234,6 +236,7 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
       if (clean) setStory((cur) => (cur.adventurer ? { ...cur, adventurer: { ...cur.adventurer, name: clean } } : cur));
     },
     choose: (index, extras) => apply((t, a) => choose(t, a, index, extras, Math.random)),
+    follow: (index) => apply((t, a) => follow(t, a, index, Math.random)),
     reroll: () => apply((t, a) => rerollWithClue(t, a, Math.random)),
     ability: () => apply((t, a) => crossReference(t, a, Math.random)),
     accept: () => apply((t, a) => acceptRoll(t, a, Math.random)),

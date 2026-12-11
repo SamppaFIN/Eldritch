@@ -42,7 +42,7 @@ describe('the tale pages (play-test 2026-12-05, finding 1)', () => {
   it('lead the index and explain the words the card uses', () => {
     expect(GROUPS[0]!.heading).toBe(TALE_GROUP);
     const text = GROUPS[0]!.topics.flatMap((t) => [HELP[t].title, ...HELP[t].body]).join(' ');
-    for (const word of ['5 or 6', 'need 2', 'clue', 'Act', 'Shadow', 'Mind', 'Horror', 'Insanity', 'Mythos', 'Deeper', 'Follower']) {
+    for (const word of ['5 or 6', 'need 2', 'clue', 'Act', 'Shadow', 'Mind', 'Horror', 'Insanity', 'Mythos', 'second beat', 'Follower']) {
       expect(text, word).toContain(word);
     }
   });

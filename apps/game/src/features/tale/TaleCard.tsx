@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, ROUNDS, chanceOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, taleActNeed, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, ROUNDS, chanceOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, omenOf, taleActNeed, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
@@ -19,6 +19,7 @@ import { Linked } from './TaleTerms.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
 import { artFor } from './cardArt.js';
+import { TaleThen } from './TaleThen.js';
 
 /** What each way of a fight does, beside its dice. */
 const WAY_NOTE: Readonly<Record<string, string>> = { attack: 'each 5–6 hits', defend: 'no blow, +1 die next', flee: 'away, no clue' };
@@ -121,7 +122,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
         <p className="tale-note tale-first">{[`Chapter ${chapterOf(adventurer).n} of ${chapterOf(adventurer).of} · ${chapterOf(adventurer).chapter.title}`, tale.firstToday ? '+1 die: first walk today' : '', ...(tale.news ?? [])].filter(Boolean).join(' · ')}</p>
       ) : null}
       {/* With a reward to choose, the scene steps aside so the choice sits above Walk on (play-test v0.25.0, finding 3). */}
-      {p.phase === 'result' && tale.offer ? null : <p className="tale-text">{card.text}</p>}
+      {(p.phase === 'result' && tale.offer) || p.phase === 'then' ? null : <p className="tale-text">{card.text}</p>}
       {p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
 
       {p.phase === 'choose' ? (
@@ -155,6 +156,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
         </>
       ) : null}
 
+      {p.phase === 'then' ? <TaleThen tale={tale} adventurer={adventurer} card={card} acts={acts} rest={rest} tone={tone} onFollow={api.follow} /> : null}
+
       {p.phase === 'rolled' && p.faces ? (
         <>
           <Dice faces={p.faces} />
@@ -176,6 +179,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           {tale.offer ? <TaleChoice offer={tale.offer} onTake={api.take} /> : gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
           {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
           {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
+          {/* The rising dark (BRDC-STORY-004): every card says a little more of what is coming. */}
+          <p className="tale-omen"><span>The rising dark</span>{omenOf(card.id)}</p>
           {card.footnote ? <p className="tale-foot">¹ {card.footnote}</p> : null}
           {card.truth ? (
             <details className="tale-truth">
