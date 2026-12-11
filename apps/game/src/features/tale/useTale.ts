@@ -18,11 +18,11 @@
  * under the coming season's sky: winter, on the preview's own seed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { acceptRoll, choose, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
-import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, LevelChoice, Season, TaleState, TalePlace } from '@es3/core';
+import { acceptRoll, choose, retryPast, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
+import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
 import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, turnOver, type Sky, type Story } from './taleFlow.js';
-import { noteResult, type JournalEntry } from './journal.js';
+import { noteResult, noteRetry, retryable, type JournalEntry } from './journal.js';
 import type { QueuedCard } from './pocket.js';
 import { sendTale } from './seasonLink.js';
 import {
@@ -91,6 +91,8 @@ export interface TaleApi {
   closeEnding: () => void;
   /** The story is told: into the Chronicles, handing on `item` (or nothing). */
   passOn: (item?: string) => void;
+  /** Try a card failed on this walk again, for clues (`retry.ts`); `null` if it cannot be. */
+  retry: (key: string) => Retried | null;
 }
 
 /** The sky over the tale: the season's when it is played by cards, the coming winter's in the preview. */
@@ -247,5 +249,19 @@ export function useTale({ distanceM, at, point, sound, vibration, calm = false, 
     end,
     closeEnding: () => setStory((cur) => ({ ...cur, ending: null })),
     passOn: (item) => setStory((cur) => retire(cur, item, here.current.at)),
+    retry: (key) => {
+      const { tale: t0, journal = NO_JOURNAL } = story.saved;
+      const e = journal.find((x) => x.key === key);
+      if (!e || !t0 || !story.adventurer || !retryable(e, t0)) return null;
+      const r = retryPast(t0, story.adventurer, { cardId: e.cardId, way: e.way!, ...(e.diff !== undefined ? { diff: e.diff } : {}) }, Math.random);
+      if (!r) return null;
+      setStory((cur) =>
+        cur.saved.tale !== t0 ? cur : {
+          ...cur, adventurer: r.step.adventurer,
+          saved: { ...cur.saved, tale: r.step.tale, journal: noteRetry(cur.saved.journal ?? NO_JOURNAL, key, r.roll.pass, r.message, r.gained) },
+        },
+      );
+      return r;
+    },
   };
 }

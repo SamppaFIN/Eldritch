@@ -6,9 +6,8 @@
 import { KEEP_CARDS, taleCard } from '@es3/core';
 import { artFor } from './cardArt.js';
 import { localDay } from './taleStore.js';
-import { RESULT_WORD, type JournalEntry } from './journal.js';
+import { kindWord, openPast, resultWord, type JournalEntry } from './journal.js';
 
-const KIND: Readonly<Record<string, string>> = { scene: 'Scene', horror: 'Horror', find: 'Find', gate: 'Window', monster: 'Monster' };
 
 const hhmm = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const dayName = (day: string, today: string) => (day === today ? 'Today' : new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
@@ -32,14 +31,16 @@ export function TaleJournal({ journal, now }: { journal: readonly JournalEntry[]
               const card = taleCard(e.cardId);
               const kept = e.gained && e.gained !== 'mind' ? KEEP_CARDS.find((k) => k.id === e.gained)?.title : undefined;
               return (
-                <li key={e.key} className="journal-row" data-result={e.result ?? 'open'}>
+                <li key={e.key}>
+                  <button type="button" className="journal-row" data-result={e.result ?? 'open'} onClick={() => openPast(e.key)}>
                   <img src={artFor(e.cardId, card?.kind ?? 'scene')} alt="" width={64} height={40} loading="lazy" decoding="async" />
                   <span className="journal-row__main">
-                    <span className="journal-row__top"><span>{KIND[card?.kind ?? ''] ?? 'Card'} · {hhmm(e.time)}{e.chapter ? ` · ch. ${e.chapter}` : ''}</span><strong className="journal-row__result">{e.result ? RESULT_WORD[e.result] : 'Unresolved'}</strong></span>
+                    <span className="journal-row__top"><span>{kindWord(e.cardId)} · {hhmm(e.time)}{e.chapter ? ` · ch. ${e.chapter}` : ''}</span><strong className="journal-row__result">{resultWord(e)}</strong></span>
                     <strong className="journal-row__title">{card?.title ?? e.cardId}</strong>
                     {e.line ? <span className="journal-row__line">{e.line}</span> : null}
                     {kept ? <span className="journal-row__kept">Kept: {kept}</span> : null}
                   </span>
+                  </button>
                 </li>
               );
             })}

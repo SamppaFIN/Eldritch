@@ -34,6 +34,8 @@
   font-weight: 600;
   color: var(--ark-blood);
 }
+.tale-art__note[data-tone='good'] { color: var(--ark-clue); }
+.tale-art__note[data-tone='away'] { color: var(--ark-cyan); }
 /* The head: chips over the picture, or a quiet line where there is none. */
 .tale-head { border-bottom: 0; padding-bottom: 0; align-items: center; }
 .tale-sheet[data-art] .tale-head { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1; }

@@ -82,7 +82,7 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
         </p>
         {until ? (
           <p className="walk-bar__next">
-            Next card {until.share >= 1 ? 'any moment' : `≈ ${clock(until.ms)} · ${Math.ceil(until.m)} m`}
+            {pocket ? 'In pocket · cards stack up' : `Next card ${until.share >= 1 ? 'any moment' : `≈ ${clock(until.ms)} · ${Math.ceil(until.m)} m`}`}
           </p>
         ) : !tale && !a.ended ? (
           <p className="walk-bar__next">Walk, and a tale begins.</p>
@@ -101,7 +101,8 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
         </button>
       ) : null}
       <div className="walk-bar__do">
-        {a.ended || (tale && !canSkip) ? null : walk?.done && !tale ? (
+        {/* With cards stacked, the stack is the one card button (play-test v0.25.0). */}
+        {a.ended || (tale && !canSkip) || (stacked > 0 && !tale?.current) ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
         ) : (
           <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : 'Begin now'}</Liquid>

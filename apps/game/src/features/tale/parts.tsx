@@ -33,10 +33,12 @@ export interface TaleFrameProps {
   art?: string | undefined;
   /** A line over the picture's lower right: a monster's might and hits left. */
   artNote?: ReactNode;
+  /** The note's colour, as the outcome went (play-test v0.25.0: "Beaten" was coral). */
+  artTone?: 'good' | 'bad' | 'away' | undefined;
   children: ReactNode;
 }
 
-export function TaleFrame({ kind, id, titleId, head, side, art, artNote, children }: TaleFrameProps) {
+export function TaleFrame({ kind, id, titleId, head, side, art, artNote, artTone, children }: TaleFrameProps) {
   return (
     <section className="tale-sheet" aria-labelledby={titleId} data-kind={kind} data-art={art ? '' : undefined} style={{ '--accent': SIGIL_ACCENT[kind] } as CSSProperties}>
       <div className="tale-rim">
@@ -44,7 +46,7 @@ export function TaleFrame({ kind, id, titleId, head, side, art, artNote, childre
           {art ? (
             <div className="tale-art">
               <img src={art} alt="" width={267} height={120} decoding="async" />
-              {artNote ? <p className="tale-art__note">{artNote}</p> : null}
+              {artNote ? <p className="tale-art__note" data-tone={artTone}>{artNote}</p> : null}
             </div>
           ) : null}
           <div className="tale-head">

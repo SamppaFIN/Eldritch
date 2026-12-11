@@ -26,6 +26,11 @@ export interface JournalEntry {
   line?: string;
   /** The card kept, if any. */
   gained?: string;
+  /** The way taken and the test's difficulty: what a try-again rolls (`retry.ts`). */
+  way?: number;
+  diff?: number;
+  /** Tried again from the map or the Journal: how that went. Once a card. */
+  retried?: 'pass' | 'fail';
 }
 
 /** Enough for a season of evening walks; the oldest go first. */
@@ -38,7 +43,8 @@ export function noteDraw(journal: readonly JournalEntry[], tale: TaleState | nul
   const key = `${tale.id}:${tale.encounters}`;
   if (journal.some((e) => e.key === key)) return [...journal];
   const entry: JournalEntry = { key, cardId: cur.cardId, at, time, ...(tale.chapter ? { chapter: tale.chapter } : {}) };
-  return [...journal, entry].slice(-JOURNAL_MAX);
+  // A find or a place settles as it is dealt: note how, or it stays "Unresolved" (play-test v0.25.0).
+  return [...noteResult([...journal, entry], tale)].slice(-JOURNAL_MAX);
 }
 
 const firstSentence = (s: string): string => (s.match(/^.*?[.!?…](\s|$)/)?.[0] ?? s).trim();
@@ -48,6 +54,8 @@ export function resultOf(tale: TaleState): JournalResult | null {
   const p = tale.current;
   if (!p || p.phase !== 'result') return null;
   if (p.fight) return p.pass ? 'beaten' : p.message?.startsWith('You get away') ? 'escaped' : 'standing';
+  // A monster's last round settles without its fight on the table: still a monster's word.
+  if (taleCard(p.cardId)?.kind === 'monster') return p.pass ? 'beaten' : 'standing';
   return p.pass ? 'pass' : 'fail';
 }
 
@@ -64,10 +72,45 @@ export function noteResult(journal: readonly JournalEntry[], tale: TaleState | n
   const old = journal[i]!;
   if (old.result === result && old.line === line && old.gained === gained) return journal;
   const next = [...journal];
-  next[i] = { ...old, result, ...(line ? { line } : {}), ...(gained ? { gained } : {}) };
+  const how = { ...(p.optionIndex !== undefined ? { way: p.optionIndex } : {}), diff: p.diff };
+  next[i] = { ...old, ...how, result, ...(line ? { line } : {}), ...(gained ? { gained } : {}) };
   return next;
 }
 
+/** A card can be tried again when it was failed on this walk and not tried since. */
+export const retryable = (e: JournalEntry, tale: TaleState | null): boolean =>
+  !!tale && e.key.startsWith(`${tale.id}:`) && e.result === 'fail' && !e.retried && e.way !== undefined;
+
+/** Note a try-again: a pass turns the entry to passed, with the card's own words. */
+export function noteRetry(journal: readonly JournalEntry[], key: string, pass: boolean, line: string, gained?: string): JournalEntry[] {
+  return journal.map((e) =>
+    e.key !== key ? e : { ...e, retried: pass ? 'pass' : 'fail', ...(pass ? { result: 'pass' as const, line: firstSentence(line) } : {}), ...(gained ? { gained } : {}) },
+  );
+}
+
+/** Ask the tale layer to open a past card (from a map marker or a Journal row). */
+export const OPEN_PAST = 'es3:journal-open';
+export const openPast = (key: string): void => {
+  window.dispatchEvent(new CustomEvent<string>(OPEN_PAST, { detail: key }));
+};
+
+
+const KIND_WORD: Readonly<Record<string, string>> = { scene: 'Scene', horror: 'Horror', find: 'Find', gate: 'Window', monster: 'Monster' };
+
+/** What the card is, as the card itself says it: a landmark is no scene, a place no find. */
+export function kindWord(cardId: string): string {
+  if (cardId.startsWith('anchor-')) return 'Landmark';
+  if (cardId.startsWith('place-')) return 'Place';
+  return KIND_WORD[taleCard(cardId)?.kind ?? ''] ?? 'Card';
+}
+
+/** How it came out, in the card's own terms: a find is found, a place rested at. */
+export function resultWord(e: Pick<JournalEntry, 'cardId' | 'result'>): string {
+  if (!e.result) return 'Unresolved';
+  if (e.result === 'pass' && e.cardId.startsWith('place-')) return 'Rested';
+  if (e.result === 'pass' && taleCard(e.cardId)?.kind === 'find') return 'Found';
+  return RESULT_WORD[e.result];
+}
 
 export const RESULT_WORD: Readonly<Record<JournalResult, string>> = { pass: 'Passed', fail: 'Failed', beaten: 'Beaten', escaped: 'Got away', standing: 'Still standing' };
 const TONE: Readonly<Record<JournalResult, JournalMark['tone']>> = { pass: 'good', beaten: 'good', fail: 'bad', standing: 'bad', escaped: 'away' };
@@ -83,7 +126,7 @@ export function marksOf(journal: readonly JournalEntry[], now: number): JournalM
     const day = localDay(e.time) === today ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     return [{
       key: e.key, at: e.at, art: artFor(e.cardId, card?.kind ?? 'scene'), title: card?.title ?? e.cardId,
-      result: e.result ? RESULT_WORD[e.result] : 'Unresolved', tone: e.result ? TONE[e.result] : 'open', when: `${day} ${time}`,
+      result: resultWord(e), tone: e.result ? TONE[e.result] : 'open', when: `${day} ${time}`,
     }];
   });
 }

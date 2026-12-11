@@ -47,6 +47,13 @@ export function TaleChapter({ adventurer: a }: { adventurer: Adventurer }) {
   );
 }
 
+/** "Lamp ×2, Old Coin": each name once, with how many (play-test v0.25.0). */
+export function tally(names: readonly string[]): string {
+  const count = new Map<string, number>();
+  for (const n of names) count.set(n, (count.get(n) ?? 0) + 1);
+  return [...count].map(([n, k]) => (k > 1 ? `${n} ×${k}` : n)).join(', ');
+}
+
 /** The night's ledger (Claude Design board 5): what the walk paid, and the level bar. */
 export function NightLedger({ adventurer: a }: { adventurer: Adventurer }) {
   const n = a.lastNight;
@@ -58,7 +65,7 @@ export function NightLedger({ adventurer: a }: { adventurer: Adventurer }) {
       <p className="night-ledger__head">What you got today</p>
       <p><span>Experience</span><strong>+{n.xp} XP</strong></p>
       <p><span>Acts finished</span><strong>{n.acts}</strong></p>
-      {n.kept.length ? <p><span>Kept from three</span><strong className="night-ledger__gold">{n.kept.map(title).join(', ')}</strong></p> : null}
+      {n.kept.length ? <p><span>Kept tonight</span><strong className="night-ledger__gold">{tally(n.kept.map(title))}</strong></p> : null}
       <p className="night-ledger__level"><span>Level {a.levels}</span><strong className="night-ledger__gold">{a.xp} / {need} XP{a.xp >= need ? ' · a level waits' : ''}</strong></p>
       <div className="pack-xp" aria-hidden="true" style={{ '--share': `${Math.min(100, Math.round((a.xp / need) * 100))}%` } as CSSProperties} />
     </section>

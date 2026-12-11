@@ -1,10 +1,12 @@
 /**
  * The cards met, left on the map (Infinite 2026-12-11: *"haluan että kartalle jää merkki
  * kohtaamisesta. Eli nuo kuvat myös"*): a round marker with the card's own picture where it
- * came, ringed by how it went. A tap opens a small note with what it was and how it ended.
+ * came, ringed by how it went. A tap opens the whole card (`TalePastCard`), where a test
+ * failed on this walk can be tried again for clues.
  */
 import { useEffect } from 'react';
-import { Marker, Popup } from 'maplibre-gl';
+import { Marker } from 'maplibre-gl';
+import { openPast } from './journal.js';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import type { LatLng } from '@es3/core';
 
@@ -37,15 +39,11 @@ export function useJournalMarks(map: MapLibreMap | null, ready: boolean, marks: 
       img.alt = '';
       img.decoding = 'async';
       el.append(img);
-      const note = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = m.title;
-      const line = document.createElement('span');
-      line.textContent = `${m.result} · ${m.when}`;
-      note.className = 'journal-pop';
-      note.append(title, line);
-      const popup = new Popup({ offset: 18, closeButton: false, className: 'journal-popup' }).setDOMContent(note);
-      return new Marker({ element: el }).setLngLat([m.at.lng, m.at.lat]).setPopup(popup).addTo(map);
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openPast(m.key);
+      });
+      return new Marker({ element: el }).setLngLat([m.at.lng, m.at.lat]).addTo(map);
     });
     return () => made.forEach((mk) => mk.remove());
   }, [map, ready, marks]);

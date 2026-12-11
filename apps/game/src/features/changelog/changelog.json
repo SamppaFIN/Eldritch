@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.29.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Tap a card's marker on the map, or a row in the Journal, and the whole card opens: its picture, words and ways, the way you took and how it went.",
+      "A test you missed on tonight's walk can be tried again from there: the same way, fresh dice, for 2 clues. A pass pays as the card pays; a miss costs only the clues. Once a card; monsters are not met twice.",
+      "In the pocket the stack is the one card button, and the bar says the cards stack up. The reroll is steel and shows what it costs the act. Each chapter has four act lines instead of two. The ledger says Kept tonight, with ×2 for doubles. The Journal calls landmarks and places what they are, and finds Found. Map markers are 44 px, and a beaten monster's note is green."
+    ]
+  },
+  {
     "version": "0.28.0",
     "date": "2026-12-11",
     "notes": [

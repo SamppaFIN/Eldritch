@@ -120,7 +120,8 @@ export function actsCheck(s: Step, rng: () => number, events: string[]): Step {
     tale = r.tale;
     adventurer = healMind(r.adventurer, 1);
     // The act moves the chapter's story (BRDC-LORE-004); the reward is the choice under it.
-    events.push(`Act ${tale.actsDone} complete: ${chapterOf(adventurer).chapter.acts[Math.min(tale.actsDone, 2) - 1]}`);
+    const line = chapterOf(adventurer).chapter.acts[tale.actsDone - 1];
+    events.push(line ? `Act ${tale.actsDone} complete: ${line}` : `Act ${tale.actsDone} complete.`);
     if (adventurer.mind > r.adventurer.mind) events.push('Mind +1 (the act).');
     if (tale.reckoning) {
       tale = { ...tale, dealt: (tale.dealt ?? 0) + SEAL_DAMAGE };

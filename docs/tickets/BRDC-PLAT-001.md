@@ -6,7 +6,7 @@
 | **Vaihe** | Alusta |
 | **Effort** | L (kolme vaihetta) |
 | **Lähde** | Infinite 2026-12-11 (puhe): *"Tehdään tästä Eldritch-alustan heksageneraattorin moottorista platformi, minkä päälle voi rakentaa pelejä. Ja erotellaan eri seasonit, että ihmiset voivat testata näitä neljää eri seasonia … modulaarisesti … että tämän päälle voi rakentaa omia pelejä vaikka tekoälyllä."* Valinta: **A — yksi sovellus, valikko**. |
-| **Status** | `in progress` — vaihe 1 tehty v0.28.0 |
+| **Status** | `paused` — vaihe 1 tehty v0.28.0; loput, kun Season 4 on valmis (Infinite 2026-12-11: *"Alusta tehdään kun season 4 on valmis"*) |
 
 ## 🔴 RED
 

@@ -22,7 +22,7 @@ import { TaleWelcome } from './TaleWelcome.js';
 import { TaleLevel } from './TaleLevel.js';
 import { TaleGrown } from './TaleGrown.js';
 import { usePocket } from './usePocket.js';
-import { marksOf } from './journal.js';
+import { OPEN_PAST, marksOf } from './journal.js';
 import type { JournalMark } from './useJournalMarks.js';
 import { NightLedger, TaleChapter, TaleSince } from './TaleSince.js';
 import './tale-choice.css';
@@ -34,6 +34,7 @@ import { useTale } from './useTale.js';
 import './tale.css';
 import './arkham.css';
 import './ark-design.css';
+import { TalePastCard } from './TalePastCard.js';
 
 export interface TaleLayerProps {
   distanceM: number;
@@ -95,6 +96,18 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
     api.raise(c);
     growthCue(settings.sound, settings.vibration);
   };
+  // A past card, opened from a map marker or a Journal row (`journal.ts` openPast).
+  const [pastKey, setPastKey] = useState<string | null>(null);
+  useEffect(() => {
+    const open = (ev: Event) => {
+      setPackView(null);
+      setPastKey((ev as CustomEvent<string>).detail);
+    };
+    window.addEventListener(OPEN_PAST, open);
+    return () => window.removeEventListener(OPEN_PAST, open);
+  }, []);
+  const past = pastKey ? api.journal.find((e) => e.key === pastKey) : undefined;
+  useBackClose(!!past, () => setPastKey(null));
   const packOpen = packView !== null;
   const closePack = () => setPackView(null);
   useBackClose(packOpen, closePack); // issue #15
@@ -105,7 +118,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
   const prelude = a && tale && tale.encounters === 0 && preludeRead !== tale.id ? preludeOf(tale.prelude) : undefined;
   const told = !!a?.ended && !tale && !ending;
   // A card is read standing still: the demo walker waits while one is open.
-  const held = !a || welcome || !!prelude || !!tale?.current || !!ending || packOpen || told;
+  const held = !a || welcome || !!prelude || !!tale?.current || !!ending || packOpen || told || !!past;
   useEffect(() => onHold(held), [held, onHold]);
 
   // The demo's lap is walked: the tale ends and the epilogue is read.
@@ -175,7 +188,9 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
         </TaleFrame>
       ) : null}
 
-      {card && tale ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
+      {past ? (
+        <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={() => setPastKey(null)} />
+      ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
 
       {ending && !packOpen ? (
         <TaleFrame kind="epilogue" id={ending.epilogue.id} titleId="tale-end-title" head="Epilogue" side={a.name}>

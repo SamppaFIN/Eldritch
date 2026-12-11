@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { ENCOUNTERS, beginTale } from '@es3/core';
+import { kindWord, noteRetry, resultWord, retryable, type JournalEntry } from './journal.js';
+import { tally } from './TaleSince.js';
+
+const tale = beginTale({ cls: 'dockworker', seed: 's', day: '2026-12-11', zone: 'northern', fast: true, now: 0, distanceM: 0 });
+const scene = ENCOUNTERS.find((c) => c.kind === 'scene')!;
+const find = ENCOUNTERS.find((c) => c.kind === 'find')!;
+const failed: JournalEntry = { key: `${tale.id}:3`, cardId: scene.id, at: null, time: 0, result: 'fail', way: 0, diff: 1 };
+
+describe('the journal, whole cards (play-test v0.25.0, Infinite 2026-12-11)', () => {
+  it('names a card as it is: landmark, place, find', () => {
+    expect(kindWord('anchor-plevna')).toBe('Landmark');
+    expect(kindWord('place-shrine')).toBe('Place');
+    expect(kindWord(scene.id)).toBe('Scene');
+    expect(resultWord({ cardId: find.id, result: 'pass' })).toBe('Found');
+    expect(resultWord({ cardId: 'place-shrine', result: 'pass' })).toBe('Rested');
+    expect(resultWord({ cardId: scene.id })).toBe('Unresolved');
+  });
+
+  it('offers a try-again only for a test failed on this walk, once', () => {
+    expect(retryable(failed, tale)).toBe(true);
+    expect(retryable(failed, null)).toBe(false);
+    expect(retryable({ ...failed, key: 'other-walk:3' }, tale)).toBe(false);
+    expect(retryable({ ...failed, result: 'pass' }, tale)).toBe(false);
+    const [after] = noteRetry([failed], failed.key, true, 'It works. And more.');
+    expect(after).toMatchObject({ result: 'pass', retried: 'pass', line: 'It works.' });
+    expect(retryable(after!, tale)).toBe(false);
+  });
+
+  it('keeps tonight’s finds as a tally', () => {
+    expect(tally(['Lamp', 'Coin', 'Lamp'])).toBe('Lamp ×2, Coin');
+  });
+});

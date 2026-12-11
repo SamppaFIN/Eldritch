@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, ROUNDS, chanceOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, ROUNDS, chanceOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, taleActNeed, taleCard } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
@@ -37,7 +37,7 @@ const PIPS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
   5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]], 6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]],
 };
 
-function Dice({ faces }: { faces: readonly number[] }) {
+export function Dice({ faces }: { faces: readonly number[] }) {
   const hits = faces.filter((f) => f >= 5).length;
   return (
     <p className="tale-dice" aria-label={`Dice: ${faces.join(', ')}. ${hits} success${hits === 1 ? '' : 'es'}; five and six succeed.`}>
@@ -113,6 +113,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
 
   return (
     <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={head} side={`card ${tale.encounters}`} art={artFor(card.id, card.kind)}
+      artTone={foe && p.phase === 'result' ? (p.pass ? 'good' : p.message?.startsWith('You get away') ? 'away' : 'bad') : undefined}
       artNote={foe ? (p.phase === 'result' ? (p.pass ? 'Beaten' : p.message?.startsWith('You get away') ? 'Left behind' : 'Still standing') : `Might ${foe.might} · ${left} hit${left === 1 ? '' : 's'} left`) : undefined}>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
       {tale.encounters === 1 && p.phase === 'choose' ? (
@@ -160,7 +161,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           <p className="tale-text">{shortByOne ? 'One success short. Spend a clue to roll one die again?' : `Not enough. ${classOf(tale.cls).ability.name}: roll the failed dice again?`}</p>
           <div className="tale-actions">
             {p.canAbility ? <Liquid onClick={api.ability}>{classOf(tale.cls).ability.name}</Liquid> : null}
-            {shortByOne ? <Liquid onClick={api.reroll}>Reroll · {tale.clues} clue{tale.clues === 1 ? '' : 's'}</Liquid> : null}
+            {/* Steel, with its price in the act: a clue spent is a clue the act does not get (play-test v0.25.0). */}
+            {shortByOne ? <Liquid metal="steel" onClick={api.reroll}>Reroll · −1 clue (Act {tale.actsDone + 1}: {tale.clues} → {tale.clues - 1}/{taleActNeed(tale)})</Liquid> : null}
             <Liquid metal="steel" onClick={api.accept}>Keep it</Liquid>
           </div>
         </>
