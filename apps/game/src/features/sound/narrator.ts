@@ -4,6 +4,7 @@
  * its words and ways, then how it went and the rising dark.
  */
 import { ATTRIBUTE_NAME, omenOf, taleCard, thenOf, waysOf } from '@es3/core';
+import type { EncounterCard } from '@es3/core';
 import type { TaleState } from '@es3/core';
 
 const synth = (): SpeechSynthesis | null => (typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null);
@@ -47,3 +48,10 @@ export function passage(t: TaleState | null): string {
   if (p.phase === 'result') return `${p.message ?? ''} The rising dark. ${omenOf(card.id)}`;
   return '';
 }
+
+/** A card opened from the map or the Journal, read as lore: what it was, how it went, what it foretells. */
+export function lore(card: EncounterCard, outcome: string, line?: string): string {
+  return [`${card.title}.`, card.text, `${outcome}.`, line ?? '', 'The rising dark.', omenOf(card.id), card.truth ? `A true thing. ${card.truth}` : ''].filter(Boolean).join(' ');
+}
+
+export const speaking = (): boolean => synth()?.speaking ?? false;

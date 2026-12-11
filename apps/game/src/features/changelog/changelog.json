@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.31.1",
+    "date": "2026-12-11",
+    "notes": [
+      "Open a card from the map or the Journal and its lore is read aloud: what it was, how it went, the rising dark and the true thing. A Read aloud button reads it again; Menu → Read cards aloud turns the voice off."
+    ]
+  },
+  {
     "version": "0.31.0",
     "date": "2026-12-11",
     "notes": [

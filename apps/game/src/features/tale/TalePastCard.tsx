@@ -6,7 +6,8 @@
  * Opened from a map marker or a Journal row: the card's picture, words and ways, the way
  * taken and how it came out, and — for a test failed on this walk — one try again for clues.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { hush, lore, say } from '../sound/narrator.js';
 import { ATTRIBUTE_NAME, KEEP_CARDS, omenOf, waysOf, RETRY_COST, retryBlock, taleCard, type Retried, type TaleState } from '@es3/core';
 import { artFor } from './cardArt.js';
 import { Dice } from './TaleCard.js';
@@ -27,11 +28,19 @@ export interface TalePastCardProps {
   now: number;
   onRetry: (key: string) => Retried | null;
   onClose: () => void;
+  /** Read the card's lore aloud as it opens (the narrator switch, BRDC-SOUND-001). */
+  narrate?: boolean;
 }
 
-export function TalePastCard({ entry, tale, now, onRetry, onClose }: TalePastCardProps): ReactNode {
+export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = false }: TalePastCardProps): ReactNode {
   const [again, setAgain] = useState<Retried | null>(null);
   const card = taleCard(entry.cardId);
+  // Infinite 2026-12-11: "Jos aukasen kortin, niin ala lukemaan sen lore ääneen."
+  const read = () => card && say(lore(card, resultWord(entry), entry.line));
+  useEffect(() => {
+    if (narrate) read();
+    return hush;
+  }, [entry.key]); // once per card opened
   if (!card) return null;
   const kept = entry.gained && entry.gained !== 'mind' ? KEEP_CARDS.find((k) => k.id === entry.gained)?.title : undefined;
   const can = retryable(entry, tale);
@@ -89,6 +98,7 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose }: TalePastCar
         {can && !again && !block ? (
           <Liquid onClick={() => setAgain(onRetry(entry.key))}>Try again · −{RETRY_COST} clues</Liquid>
         ) : null}
+        <Liquid metal="steel" small onClick={read} aria-label="Read this card aloud">Read aloud</Liquid>
         <Liquid metal={can && !again && !block ? 'steel' : 'gold'} onClick={onClose}>Back to the walk</Liquid>
       </div>
     </TaleFrame>

@@ -191,7 +191,7 @@ function TaleStage({ ns, distanceM, at, point, settings, onSettings, repository,
       ) : null}
 
       {past ? (
-        <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={() => setPastKey(null)} />
+        <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={() => setPastKey(null)} narrate={settings.narrator} />
       ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
 
       {ending && !packOpen ? (
