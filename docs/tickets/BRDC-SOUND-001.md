@@ -8,7 +8,7 @@
 
 ## 🟢 GREEN
 - [x] Jokainen äänimerkki rakentuu kolmesta sävelestä: 432 Hz (maa), 528 Hz (korjaus), 963 Hz (taivas) ja niiden oktaaveista. Kortti saapuu, onnistuminen, epäonnistuminen, Mindin menetys, taso, akti valmis ja nouseva paha (hiljainen, hieman epävireinen 963).
-- [x] Musiikki: hidas drone 108 ja 216 Hz:ssä (432:n oktaavit) ja kvintti, hengittävät, sekä kaukainen 528 tai 963 Hz:n kello 9–23 sekunnin välein. Soi tarinan aikana, häivytys alkaessa ja loppuessa.
+- [x] Musiikki: hidas drone 108 ja 216 Hz:ssä (432:n oktaavit) ja kvintti sekä neljä kaukaista 528 ja 963 Hz:n kelloa. Soi kerran tarinan alkaessa (48 s) ja häipyy — ei loopissa (Infinite 2026-12-11: *"Soita vain kerran.. ei loopissa"*).
 - [x] Ääneen luku (Web Speech): kortin sanat ja tavat, toinen vaihe ja lopputulos nousevan pahan kanssa.
 - [x] Kolme kytkintä valikossa: Sound, Music, Read cards aloud. Musiikki ja luku oletuksena pois.
 - [x] Ei äänitiedostoja: kaikki syntetisoidaan.

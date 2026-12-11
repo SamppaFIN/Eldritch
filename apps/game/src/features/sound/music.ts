@@ -1,7 +1,8 @@
 /**
  * The walk's music (BRDC-SOUND-001): a slow drone on 432 Hz — its two low octaves and a
- * breathing fifth — and now and then a far bell on 528 or 963 Hz. Synthesized, endless,
- * quiet enough to hear the street over.
+ * breathing fifth — with far bells on 528 and 963 Hz. Synthesized, quiet enough to hear the
+ * street over, and played once (Infinite 2026-12-11: *"Soita vain kerran.. ei loopissa"*):
+ * it swells, rings {@link BELLS}, and fades out after {@link PIECE_S} seconds.
  */
 import { HZ, audioCtx, bell } from './audio.js';
 
@@ -16,9 +17,13 @@ let playing: Playing | null = null;
 /** The drone's level: under the cues, under the street. */
 export const MUSIC_GAIN = 0.05;
 
+/** The piece's length, and its bells: when, and which tone. */
+export const PIECE_S = 48;
+export const BELLS: readonly (readonly [number, number])[] = [[6, HZ.mend], [16, HZ.sky], [27, HZ.mend], [36, HZ.sky]];
+
 export const musicOn = (): boolean => playing !== null;
 
-/** Start the drone (after a tap has unlocked sound); a second call does nothing. */
+/** Play the piece once (after a tap has unlocked sound); a call while it plays does nothing. */
 export function startMusic(): void {
   const ctx = audioCtx();
   if (!ctx || playing) return;
@@ -45,12 +50,14 @@ export function startMusic(): void {
     oscs.push(osc, lfo);
   }
   playing = { master, oscs, timer: null };
-  const ring = () => {
-    if (!playing) return;
-    bell(Math.random() < 0.7 ? HZ.mend : HZ.sky, 0, 4, 0.5, master);
-    playing.timer = setTimeout(ring, 9_000 + Math.random() * 14_000);
-  };
-  playing.timer = setTimeout(ring, 6_000);
+  for (const [at, f] of BELLS) bell(f, at, 4, 0.5, master);
+  // Once through, then it fades away by itself: no loop.
+  master.gain.setValueAtTime(MUSIC_GAIN, ctx.currentTime + PIECE_S - 6);
+  master.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + PIECE_S);
+  oscs.forEach((o) => o.stop(ctx.currentTime + PIECE_S + 0.1));
+  playing.timer = setTimeout(() => {
+    playing = null;
+  }, (PIECE_S + 0.2) * 1000);
 }
 
 /** Fade the drone out and stop it. */
