@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.33.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Memory: Journal → Walk back in time. Your cards hang in a tunnel — the newest near, the old walks deeper. Drag up or scroll to walk back, jump by day on the timeline, or ask in your own words (“the Envoy”, “failed yesterday”, “tiistaina”) and the view flies there. Tap the card in front to open it whole.",
+      "The three last monsters have omens of their own."
+    ]
+  },
+  {
     "version": "0.32.3",
     "date": "2026-12-11",
     "notes": [

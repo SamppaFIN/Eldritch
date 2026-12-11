@@ -75,7 +75,7 @@ describe('two-stage encounters (BRDC-STORY-004)', () => {
 
   it('every pool has steady and bold ways, and every card its omen', () => {
     for (const k of Object.values(THENS)) for (const t of [...k.pass, ...k.fail]) expect(t.ways).toHaveLength(2);
-    const all = [...ENCOUNTERS, ...ANCHOR_CARDS, ...PLACE_CARDS];
+    const all = [...ENCOUNTERS, ...ANCHOR_CARDS, ...PLACE_CARDS, ...['boss-envoy', 'boss-deep', 'boss-dream'].map((id) => ({ id }))];
     const missing = all.filter((c) => !OMENS[c.id]).map((c) => c.id);
     expect(missing).toEqual([]);
     expect(omenOf('nobody')).toMatch(/queue/);

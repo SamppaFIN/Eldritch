@@ -1,0 +1,77 @@
+/*
+ * The memory (TaleTimeline): a tunnel of frames receding into the night, the cards bone-white
+ * paper hung in it, the newest near. After the Muisti demo, in the tale's own colours.
+ */
+.memory {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-modal) + 5);
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: radial-gradient(120% 70% at 50% 45%, var(--ark-paper), var(--ark-night) 70%);
+  color: var(--ark-ink);
+  font-family: var(--font-serif);
+  overflow: hidden;
+}
+.memory__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.memory__head h2 { margin: 0; font-family: var(--font-gothic); font-size: 2rem; font-weight: 400; color: var(--ark-bone); letter-spacing: 0.01em; }
+.memory__close {
+  min-block-size: var(--touch-min); padding: 0 16px; border: 1px solid var(--ark-line); border-radius: 22px;
+  background: var(--ark-raise); color: var(--ark-ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+.memory__ask { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--ark-line); border-radius: 26px; background: var(--ark-raise); }
+.memory__ask:focus-within { border-color: var(--ark-gold); }
+.memory__ask input { flex: 1; min-width: 0; min-block-size: var(--touch-min); padding: 0 12px; border: 0; background: transparent; color: var(--ark-ink); font: inherit; font-size: 1rem; outline: none; }
+.memory__ask input::placeholder { color: var(--ark-ink-dim); }
+.memory__ask button { min-block-size: var(--touch-min); padding: 0 16px; border: 0; border-radius: 22px; background: var(--ark-gold); color: var(--ark-gold-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.memory__answer { margin: 0; min-block-size: 1.3em; font-size: 0.9rem; color: var(--ark-ink-dim); }
+
+.memory__stage { position: relative; perspective: 700px; perspective-origin: 50% 20%; transform-style: preserve-3d; touch-action: none; cursor: ns-resize; overflow: hidden; }
+.memory__frames { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.memory__frames span {
+  position: absolute; left: 50%; top: 46%; width: 92%; height: 88%;
+  border: 1.5px solid color-mix(in oklch, var(--ark-ink) 26%, transparent);
+  transform: translate(-50%, -50%) translateZ(calc(var(--k) * -340px));
+  pointer-events: none;
+}
+.memory__card { position: absolute; left: 50%; top: 60%; width: min(270px, 76%); transform-style: preserve-3d; will-change: transform, opacity; }
+.memory__card button {
+  display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0 0 14px; border: 0; border-radius: 6px;
+  background: var(--ark-bone); color: var(--ark-bone-ink); text-align: start; font: inherit; cursor: pointer; overflow: hidden;
+  box-shadow: 0 30px 50px -24px var(--ark-night);
+}
+.memory__card[data-front] button { box-shadow: 0 0 0 2px var(--ark-gold), 0 34px 60px -22px var(--ark-night); }
+.memory__card[data-hit] button { box-shadow: 0 0 0 4px var(--ark-blood), 0 34px 60px -22px var(--ark-night); }
+.memory__card img { display: block; width: 100%; height: auto; aspect-ratio: 267 / 100; object-fit: cover; object-position: 50% 70%; background: var(--ark-art); }
+.memory__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 14px; }
+.memory__tag { padding: 2px 8px; background: var(--ark-bone-ink); color: var(--ark-bone); font-family: var(--font-body); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.memory__card[data-result='fail'] .memory__tag, .memory__card[data-result='standing'] .memory__tag { background: var(--ark-blood-deep); }
+.memory__when { font-family: var(--font-body); font-size: 0.78rem; color: color-mix(in oklch, var(--ark-bone-ink) 75%, transparent); }
+.memory__title { padding: 0 14px; font-family: var(--font-gothic); font-weight: 400; font-size: 1.35rem; line-height: 1.1; }
+.memory__result { padding: 0 14px; font-size: 0.95rem; line-height: 1.35; }
+.memory__omen { margin: 2px 14px 0; padding-left: 10px; border-left: 3px solid var(--ark-blood-deep); font-style: italic; font-size: 0.92rem; line-height: 1.35; }
+
+.memory__line { display: grid; gap: 2px; }
+.memory__now { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.9rem; }
+.memory__now label { font-weight: 700; color: var(--ark-bone); }
+.memory__now span { color: var(--ark-ink-dim); font-family: var(--font-body); font-size: 0.8rem; }
+.memory__line input[type='range'] { width: 100%; height: 32px; margin: 0; accent-color: var(--ark-gold); cursor: pointer; }
+.memory__days { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.memory__days button {
+  flex: none; min-block-size: var(--touch-min); padding: 0 12px; border: 1px solid var(--ark-line); border-radius: 22px;
+  background: transparent; color: var(--ark-ink-dim); font: inherit; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+}
+.memory__days button[aria-current='true'] { border-color: var(--ark-gold); color: var(--ark-bone); font-weight: 700; }
+.memory__empty { align-self: center; text-align: center; color: var(--ark-ink-dim); }
+.memory .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-height: 600px) {
+  .memory__card { width: min(250px, 74%); }
+  .memory__head h2 { font-size: 1.5rem; }
+  .memory__card img { aspect-ratio: 267 / 70; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory__card { will-change: auto; }
+}

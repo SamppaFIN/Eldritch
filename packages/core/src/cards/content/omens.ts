@@ -66,6 +66,10 @@ export const OMENS: Readonly<Record<string, string>> = {
   'over-read-librarian': 'She has read how this ends. She would like to tell you, but it is against the rules of the queue.',
   'sleepless-guard': 'He guards doors that no longer exist because one of them is about to again.',
   'anchor-troll': 'Grug has frozen his best arguments into the ice so the lake cannot take them when it rises.',
+  // The last monsters (play-test v0.32.2: they shared the queue's line)
+  'boss-envoy': 'He came out of the queue to fetch someone. When he goes back in, the line will be shorter by one, and the counter will open.',
+  'boss-deep': 'The lake was never a lake. Under the lid the Lord counts the town by its lights, and tonight he lost count at yours.',
+  'boss-dream': 'Every sleeper it stitches in is one more thread in the curtain over the counter. Behind the curtain, someone is waiting to be woken.',
   // Horrors
   'neighbour-watching': 'He watches because someone has to count who passes. The Department pays by the head.',
   'number-called': 'The first number has been called. He did not come back to say what was behind the counter.',
