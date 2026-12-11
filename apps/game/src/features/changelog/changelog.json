@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.35.0",
+    "date": "2026-12-12",
+    "notes": [
+      "Play without looking for a button: in a card's second beat swipe ← for the steady way or → for the bold one; swipe an outcome away to walk on; draw a circle on a card to hear it read aloud. The buttons stay.",
+      "What kind of walk? The prelude asks — with the dog, a long evening, or on your way somewhere — and sets the pace, the pocket and the voice for it. It remembers your answer."
+    ]
+  },
+  {
     "version": "0.34.0",
     "date": "2026-12-11",
     "notes": [

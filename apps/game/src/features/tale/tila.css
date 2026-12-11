@@ -36,3 +36,18 @@
   :root[data-tale] .maplibregl-canvas, :root[data-tale] .tale-hud { transition: none; }
   :root[data-tale][data-focus] .maplibregl-canvas, :root[data-tale][data-focus] .tale-hud { transform: none; }
 }
+
+/* Ele — the swipe hint, quiet beside "What now". */
+.tale-swipe { margin-left: 8px; font-weight: 400; letter-spacing: 0.04em; text-transform: none; color: var(--ark-ink-dim); }
+.tale-sheet { touch-action: pan-y; }
+
+/* Rakentuva — "What kind of walk?" in the prelude. */
+.walk-kind { display: grid; gap: 6px; margin: 12px 0 4px; }
+.walk-kind__item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-block-size: var(--touch-min);
+  padding: 8px 12px; border: 1px solid var(--ark-line); border-radius: 12px; background: var(--ark-raise);
+  color: var(--ark-ink); text-align: start; font: inherit; cursor: pointer;
+}
+.walk-kind__item[aria-checked='true'] { border-color: var(--ark-gold); box-shadow: inset 0 0 0 1px var(--ark-gold); }
+.walk-kind__item strong { font-weight: 700; }
+.walk-kind__item span { font-size: 0.88rem; color: var(--ark-ink-dim); }

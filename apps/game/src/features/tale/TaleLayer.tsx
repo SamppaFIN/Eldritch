@@ -39,6 +39,8 @@ import './tila.css';
 import { TalePastCard } from './TalePastCard.js';
 import { useSoundscape } from '../sound/useSoundscape.js';
 import { lightOf, needsYou, sunElevation, type Light } from './ambient.js';
+import { useCardGestures } from './useCardGestures.js';
+import { TaleWalkKind } from './TaleWalkKind.js';
 
 export interface TaleLayerProps {
   distanceM: number;
@@ -142,6 +144,9 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
     return () => root.removeAttribute('data-tale');
   }, []);
 
+  // Ele: swipe the card's second beat, swipe an outcome away, circle to hear it (BRDC-UI2030-002).
+  useCardGestures(tale, { follow: api.follow, walkOn: api.walkOn });
+
   // Tila OS, phase A (BRDC-UI2030-001). Kerros: an open card comes forward and the rest recedes.
   // Ympäristö: the light follows the sun where you walk.
   const focused = !!tale?.current || !!past || packView !== null;
@@ -203,6 +208,10 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
               {[weather === 'storm' ? 'Snowstorm tonight: every test needs one more success.' : '', aurora?.spell ? `${aurora.name}: spells ${aurora.spell > 0 ? 'roll a die more' : 'roll a die fewer'}.` : ''].filter(Boolean).join(' ')}
             </p>
           ) : null}
+          <TaleWalkKind onPick={(k) => {
+            onSettings({ ...settings, calmPace: k.calm, narrator: k.narrator });
+            if (pocket.byHand !== k.pocket) pocket.toggle();
+          }} />
           <div className="tale-actions tale-actions--stick">
             <Liquid onClick={() => setPreludeRead(tale.id)}>Walk</Liquid>
           </div>

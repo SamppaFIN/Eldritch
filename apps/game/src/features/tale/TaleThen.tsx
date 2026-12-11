@@ -51,7 +51,7 @@ export function TaleThen({ tale, adventurer, card, acts, rest, tone, onFollow }:
           : `The harm waits: ${HARM[card.kind] ?? 'Shadow +1'}. Put it right and it never lands; the bold way finds a clue too.`}
       </p>
       <div className="tale-options" role="group" aria-label="What now">
-        <p className="tale-options__head" aria-hidden="true">What now</p>
+        <p className="tale-options__head" aria-hidden="true">What now <span className="tale-swipe">swipe ← steady · bold →</span></p>
         {ways.map((w) => (
           <button key={w.label} type="button" className="tale-option" data-risk={w.risk} data-attr={w.attr} data-primary={w.i === primary || undefined} onClick={() => onFollow(w.i)}>
             <span className="tale-option__main">
