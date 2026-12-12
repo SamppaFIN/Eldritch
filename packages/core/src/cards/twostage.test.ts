@@ -81,3 +81,16 @@ describe('two-stage encounters (BRDC-STORY-004)', () => {
     expect(omenOf('nobody')).toMatch(/queue/);
   });
 });
+
+describe('detail pages behind the tiles (Infinite 2026-12-12)', () => {
+  it('every tile and chip of the top bar has one', async () => {
+    const { TERM_DETAILS } = await import('./content/termDetails.js');
+    for (const id of ['mind', 'shadow', 'act', 'steps', 'horror', 'insanity', 'follower', 'mythos'] as const) {
+      const d = TERM_DETAILS[id]!;
+      expect(d.rises.length).toBeGreaterThan(0);
+      expect(d.eases.length).toBeGreaterThan(0);
+      expect(d.edge.length).toBeGreaterThan(20);
+      expect(d.lore.length).toBeGreaterThan(20);
+    }
+  });
+});

@@ -3,9 +3,9 @@
  * opens a small sheet that says what it means, with "see also" links to the words it
  * leads on to — a pocket wiki of the tale. One sheet at a time; Esc or Close shuts it.
  */
-import { useEffect, useSyncExternalStore } from 'react';
-import type { ReactNode } from 'react';
-import { TERMS } from '@es3/core';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { TERMS, TERM_DETAILS } from '@es3/core';
 import { useBackClose } from '../../lib/useBackClose.js';
 import type { TermId } from '@es3/core';
 
@@ -20,6 +20,12 @@ const subscribe = (f: () => void) => {
   return () => void subs.delete(f);
 };
 
+/** The tiles' values now, so a detail page can show where it stands (TaleHud keeps it fresh). */
+let now: Partial<Record<TermId, { value: string; share: number }>> = {};
+export function setTermNow(values: typeof now): void {
+  now = values;
+}
+
 export function Term({ id, children, className = '', label }: { id: TermId; children: ReactNode; className?: string; label?: string }) {
   return (
     <button type="button" className={`tale-term ${className}`} onClick={() => openTerm(id)} aria-label={label ?? `${TERMS[id].title}: what is this?`}>
@@ -30,6 +36,11 @@ export function Term({ id, children, className = '', label }: { id: TermId; chil
 
 export function TermSheet() {
   const id = useSyncExternalStore(subscribe, () => open, () => null);
+  // Focus Close without scrolling to it: a detail page opens at its top.
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (id) close.current?.focus({ preventScroll: true });
+  }, [id]);
   useBackClose(id !== null, () => openTerm(null)); // issue #15
   useEffect(() => {
     if (!id) return;
@@ -39,11 +50,29 @@ export function TermSheet() {
   }, [id]);
   if (!id) return null;
   const t = TERMS[id];
+  // Mind, Shadow, the Act, Steps, Horror … have a whole page (Infinite 2026-12-12).
+  const d = TERM_DETAILS[id];
   return (
     <div className="tale-termsheet" role="dialog" aria-modal="true" aria-labelledby="tale-term-title" onClick={(e) => e.target === e.currentTarget && openTerm(null)}>
-      <div className="tale-termsheet__card">
+      <div className={`tale-termsheet__card${d ? ' tale-termsheet__card--page' : ''}`}>
         <h2 id="tale-term-title" className="tale-title">{t.title}</h2>
+        {now[id] ? (
+          <p className="tale-termsheet__now" style={{ '--share': `${Math.round(Math.max(0, Math.min(1, now[id]!.share)) * 100)}%` } as CSSProperties}>
+            <span>Now</span><strong>{now[id]!.value}</strong>
+          </p>
+        ) : null}
         <p className="tale-text">{t.text}</p>
+        {d ? (
+          <>
+            <h3 className="tale-termsheet__h">What raises it</h3>
+            <ul className="tale-termsheet__list">{d.rises.map((x) => <li key={x}>{x}</li>)}</ul>
+            <h3 className="tale-termsheet__h">What holds it back</h3>
+            <ul className="tale-termsheet__list">{d.eases.map((x) => <li key={x}>{x}</li>)}</ul>
+            <h3 className="tale-termsheet__h">At its edge</h3>
+            <p className="tale-text">{d.edge}</p>
+            <p className="tale-omen"><span>In the town’s telling</span>{d.lore}</p>
+          </>
+        ) : null}
         {t.see.length ? (
           <p className="tale-termsheet__see">
             See also{' '}
@@ -52,7 +81,7 @@ export function TermSheet() {
             ))}
           </p>
         ) : null}
-        <button type="button" className="tale-termsheet__close" onClick={() => openTerm(null)} autoFocus>Close</button>
+        <button ref={close} type="button" className="tale-termsheet__close" onClick={() => openTerm(null)}>Close</button>
       </div>
     </div>
   );

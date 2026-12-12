@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { HORROR_FLIP, INSANITY_END, MADNESS, maxMind, mythosCost, taleActNeed, taleShadowThreshold } from '@es3/core';
 import type { Adventurer, AuroraDay, TaleState, TermId, Weather } from '@es3/core';
-import { Term } from './TaleTerms.js';
+import { Term, setTermNow } from './TaleTerms.js';
 
 interface Tile {
   term: TermId;
@@ -53,6 +53,12 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
     // The bar fills toward a Mythos card: steps are what you spend (play-test 2026-12-05, finding 5).
     { term: 'steps', label: 'Steps', value: a.steps.toLocaleString('en-GB'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--ark-ink)' },
   ];
+  setTermNow({
+    ...Object.fromEntries(tiles.map((t) => [t.term, { value: t.value, share: t.share }])),
+    horror: { value: `${a.horror}/${HORROR_FLIP}`, share: a.horror / HORROR_FLIP },
+    insanity: { value: `${a.insanity}/${INSANITY_END}`, share: a.insanity / INSANITY_END },
+    ...(a.mythos ? { mythos: { value: `×${a.mythos} free`, share: 1 } } : {}),
+  });
   const goals = a.madness.map((id) => MADNESS.find((m) => m.id === id)).filter((m) => m !== undefined);
 
   return (

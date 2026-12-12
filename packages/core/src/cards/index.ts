@@ -31,3 +31,4 @@ export * from './nemesis.js';
 export * from './retry.js';
 export { OMENS, omenOf } from './content/omens.js';
 export type { Then } from './content/thens.js';
+export { TERM_DETAILS, type TermDetail } from './content/termDetails.js';
