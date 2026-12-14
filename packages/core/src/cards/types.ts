@@ -162,6 +162,8 @@ export interface Chronicle {
   acts: number;
   levels: number;
   madness: string[];
+  /** Last monsters beaten (BRDC-HALL-004); absent on lines written before it was kept. */
+  beaten?: number;
   /** The item handed to the next adventurer, once chosen. */
   passed?: string;
 }

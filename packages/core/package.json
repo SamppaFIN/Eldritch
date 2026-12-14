@@ -13,6 +13,7 @@
     "./persist": "./src/persist/index.ts",
     "./sim": "./src/sim/index.ts",
     "./data": "./src/data/index.ts",
+    "./hall": "./src/cards/hall.ts",
     "./sim/fixtures/*": "./src/sim/fixtures/*",
     "./sim/routes/*": "./src/sim/routes/*"
   },

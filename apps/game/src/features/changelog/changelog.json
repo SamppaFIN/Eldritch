@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.40.0",
+    "date": "2026-12-14",
+    "notes": [
+      "The Hall of Fame: when a story is told, it stands at once among every walker’s, ranked by renown — an act 10, a tale 5, a level grown 15, a last monster 60. Open it any time from Character.",
+      "Told stories are shared through the game’s own server, once each; a walk offline sends them next time. Demo walks stay out."
+    ]
+  },
+  {
     "version": "0.39.0",
     "date": "2026-12-14",
     "notes": [

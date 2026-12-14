@@ -61,3 +61,14 @@
   border-radius: var(--radius-full);
   background: linear-gradient(90deg, var(--ark-ochre) var(--share), color-mix(in oklch, var(--ark-brass) 22%, transparent) var(--share));
 }
+
+/* Season 4's Hall of Fame (BRDC-HALL-004). */
+.hall-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.hall-row { display: grid; grid-template-columns: 2ch minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 6px 10px; border-left: 3px solid var(--calling); border-radius: 8px; background: color-mix(in oklch, var(--ark-night) 80%, transparent); }
+.hall-row__n { font-family: var(--font-gothic); color: var(--ark-ochre); text-align: right; }
+.hall-row__who { min-width: 0; font-size: 0.88rem; color: var(--ark-ink-dim); }
+.hall-row__who strong { display: block; color: var(--ark-ink); font-size: 1rem; overflow-wrap: anywhere; }
+.hall-row__renown { font-family: var(--font-gothic); font-size: 1.15rem; color: var(--sacred-gold); }
+.hall-row[data-mine] { outline: 1px solid color-mix(in oklch, var(--sacred-gold) 45%, transparent); }
+.hall-row[data-new] { box-shadow: 0 0 16px color-mix(in oklch, var(--sacred-gold) 35%, transparent); }
+.hall-gap { text-align: center; color: var(--ark-ink-dim); }

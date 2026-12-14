@@ -40,6 +40,7 @@ import { WORLD_PLAYER_TTL_MS } from '@es3/core/rules';
 import { craftChronicle, isKingdomFacts } from './chronicle.js';
 import { CLAN, type ClanRecord, clanCodexOf, handleClanRoute } from './clan.js';
 import { listSnapshotWeeks, maybeSnapshot, readSnapshot } from './history.js';
+import { handleTales } from './tales.js';
 import { ROUTE_CODEX, splitByMode } from './routeCodex.js';
 import { listLegacy, publishLegacy } from './legacy.js';
 import { listEnvoys, publishEnvoys } from './envoys.js';
@@ -331,6 +332,9 @@ export default {
       return entries.length === 0 ? bare(204) : send({ v: 1, generatedAt: Date.now(), entries });
     }
 
+    const tales = await handleTales(request, url, env.WORLD, send); // Season 4's Hall of Fame (BRDC-HALL-004)
+    if (tales) return tales;
+
     // Envoys to the villages (BRDC-SUZERAIN-001): each realm posts its own, everyone reads all.
     if (url.pathname === '/envoys') {
       if (request.method === 'POST') return (await publishEnvoys(env.WORLD, await request.json().catch(() => null), Date.now())) ? send({ ok: true }) : send({ fault: 'invalid' }, 400);
@@ -380,6 +384,7 @@ export default {
           'POST /kingdom-story',
           'POST /legacy',
           'GET /legacy',
+          'POST /tales', 'GET /tales?season=s4',
           'POST /clan',
           'GET /clan/<id>',
           'GET /clan/<id>/roster',

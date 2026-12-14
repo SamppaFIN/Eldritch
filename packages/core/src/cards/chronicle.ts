@@ -9,6 +9,7 @@
  */
 import { KEEP_CARDS } from './content/keep.js';
 import type { Adventurer, Chronicle } from './types.js';
+import { renownOf, type Legend } from './hall.js';
 
 /** The Chronicles keep the most recent stories; older ones fall off the end. */
 export const CHRONICLE_CAP = 40;
@@ -18,6 +19,7 @@ export function chronicleOf(a: Adventurer, day: string): Chronicle {
   return {
     name: a.name, cls: a.cls, born: a.born ?? a.restDay, ended: day,
     tales: a.tales, acts: a.acts ?? 0, levels: a.levels, madness: [...a.madness],
+    beaten: Object.values(a.bestiary ?? {}).reduce((n, b) => n + b.beaten, 0),
   };
 }
 
@@ -28,4 +30,10 @@ export const heirlooms = (a: Pick<Adventurer, 'items'>): string[] =>
 /** Write the story in, newest first, with the item passed on if one was chosen. */
 export function inscribe(chronicles: readonly Chronicle[], c: Chronicle, passed?: string): Chronicle[] {
   return [{ ...c, ...(passed ? { passed } : {}) }, ...chronicles].slice(0, CHRONICLE_CAP);
+}
+
+/** A told story as a legend for the Hall of Fame (`hall.ts`, BRDC-HALL-004). */
+export function legendOf(c: Chronicle, playerId: string, season = 's4'): Legend {
+  const base = { tales: c.tales, acts: c.acts, levels: c.levels, beaten: c.beaten ?? 0 };
+  return { id: `${playerId}:${c.born}:${c.cls}`, playerId, season, name: c.name, cls: c.cls, born: c.born, ended: c.ended, ...base, renown: renownOf(base) };
 }

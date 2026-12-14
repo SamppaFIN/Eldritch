@@ -42,6 +42,7 @@ import { lightOf, needsYou, sunElevation, type Light } from './ambient.js';
 import { useCardGestures } from './useCardGestures.js';
 import { TaleWalkKind } from './TaleWalkKind.js';
 import { TaleMonster, TaleStory } from './TaleIntro.js';
+import { useHallSync } from './useHall.js';
 
 export interface TaleLayerProps {
   distanceM: number;
@@ -90,6 +91,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
   const { sound, vibration, calmPace: calm } = settings;
   const pocket = usePocket();
   const api = useTale({ distanceM, ready, at, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket });
+  useHallSync(api.chronicles, !demo); // every told story goes to the shared Hall of Fame (BRDC-HALL-004)
   useEffect(() => onJournal?.(marksOf(api.journal, Date.now())), [api.journal, onJournal]);
   const placeHexes = useMemo(() => api.places.map((p) => p.h3), [api.places]);
   useEffect(() => onPlaces?.(placeHexes), [placeHexes, onPlaces]);
@@ -189,7 +191,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
         <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={closePack} view={packView ?? 'pack'} onView={setPackView} onRaise={tale?.current ? undefined : raise} journal={api.journal} />
       ) : null}
 
-      {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} /> : null}
+      {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} chronicles={api.chronicles} now={at} /> : null}
 
       {welcome && tale && !packOpen ? (
         <TaleWelcome adventurer={a} tale={tale} calm={calm} onReady={(name) => { if (name !== a.name) api.rename(name); saveNow(`${ns}tale-welcomed`, welcomeKey); setWelcomed(welcomeKey); }} />
