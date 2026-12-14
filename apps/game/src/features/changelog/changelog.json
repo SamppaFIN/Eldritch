@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.40.1",
+    "date": "2026-12-14",
+    "notes": [
+      "The Hall of Fame no longer draws over the card’s title.",
+      "The last monster’s countdown says what it means: it wakes for good in chapter 7, and before then it can cross your path after your second act on any walk.",
+      "Read aloud’s question comes into view above the buttons, so “Just this one” can be tapped."
+    ]
+  },
+  {
     "version": "0.40.0",
     "date": "2026-12-14",
     "notes": [

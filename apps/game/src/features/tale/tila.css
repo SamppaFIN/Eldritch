@@ -70,3 +70,4 @@
 .two-rolls__row[data-pass] { color: var(--awareness-green); }
 .two-rolls__row > span { flex: none; min-width: 6.5em; }
 .two-rolls__row:first-child { opacity: 0.75; }
+.past-ask { scroll-margin-block: 96px 140px; position: relative; z-index: 2; }

@@ -25,7 +25,7 @@ export function TaleHall({ chronicles, highlight }: { chronicles: readonly Chron
     );
   };
   return (
-    <section className="hall" aria-label="Hall of Fame">
+    <section className="tale-hall" aria-label="Hall of Fame">
       <h3 className="pack-head">Hall of Fame <span>{hall.status === 'shared' ? 'every walker, this season' : hall.status === 'loading' ? 'reaching the hall…' : 'your stories · the hall is out of reach'}</span></h3>
       {shown.length ? (
         <ol className="hall-list">

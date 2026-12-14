@@ -6,7 +6,7 @@
  * Opened from a map marker or a Journal row: the card's picture, words and ways, the way
  * taken and how it came out, and — for a test failed on this walk — one try again for clues.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { hush, lore, say } from '../sound/narrator.js';
 import { ATTRIBUTE_NAME, KEEP_CARDS, REPLAY_STEPS, omenOf, replayBlock, waysOf, RETRY_COST, retryBlock, taleCard, type Adventurer, type Retried, type TaleState } from '@es3/core';
 import { artFor } from './cardArt.js';
@@ -45,6 +45,11 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
   const read = () => card && say(lore(card, resultWord(entry), entry.line));
   // With the voice off, a Read aloud asks once whether every card should be read from now on.
   const [ask, setAsk] = useState(false);
+  // The question comes into view above the sticky buttons (play-test v0.40.0: "Just this one" sat under them).
+  const askRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ask) askRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [ask]);
   const readAsked = () => {
     read();
     if (!narrate && onNarrateAlways) setAsk(true);
@@ -116,7 +121,7 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
       ) : null}
 
       {ask ? (
-        <div className="tale-note past-ask" role="group" aria-label="Read every card aloud">
+        <div ref={askRef} className="tale-note past-ask" role="group" aria-label="Read every card aloud">
           <p>Read every card aloud from now on, as it comes and as it opens?</p>
           <div className="tale-actions">
             <Liquid small onClick={() => { onNarrateAlways?.(); setAsk(false); }}>Yes, read them all</Liquid>

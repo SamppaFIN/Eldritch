@@ -35,6 +35,7 @@ export function TaleMonster({ adventurer, onOpen }: { adventurer: Adventurer; on
       <p className="char-box__label">What waits · <span className="intro-monster__when">{m.when}</span></p>
       <h3 className="nem-name">{m.name}</h3>
       <p className="tale-text nem-epithet">{m.line}</p>
+      {m.prowls ? <p className="tale-note">{m.prowls}</p> : null}
       <p className="intro-monster__head">If it wakes</p>
       <p className="tale-text">{m.wakes}</p>
       <p className="tale-foot">{m.stakes}</p>

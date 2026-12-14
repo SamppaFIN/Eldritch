@@ -30,8 +30,10 @@ export interface WalkIntro {
     stakes: string;
     /** Walks until chapter 7: 0 means tonight. */
     walksLeft: number;
-    /** "Tonight", "Next walk", "In 3 walks". */
+    /** When it wakes for good, in chapter 7. */
     when: string;
+    /** Before then it prowls: it can cross the walk after the second act (`bossFor`). */
+    prowls: string | null;
   };
 }
 
@@ -52,7 +54,9 @@ export function walkIntro(a: Adventurer): WalkIntro {
       wakes: m.known >= 2 ? m.lore.wakes : WAKES_UNKNOWN,
       stakes: WAKE_STAKES,
       walksLeft,
-      when: walksLeft === 0 ? 'It wakes tonight' : walksLeft === 1 ? 'It wakes on your next walk' : `It wakes in ${walksLeft} walks`,
+      when: walksLeft === 0 ? 'It wakes for good tonight' : walksLeft === 1 ? 'It wakes for good on your next walk' : `It wakes for good in ${walksLeft} walks`,
+      // Play-test v0.40.0: the countdown said six walks, and it came on the first night's third card.
+      prowls: walksLeft === 0 ? null : 'Before then it prowls: after your second act it can cross your path on any walk.',
     },
   };
 }
