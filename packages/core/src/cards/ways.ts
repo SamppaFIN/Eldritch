@@ -6,7 +6,8 @@
  *
  * Pure.
  */
-import type { Attribute, EncounterCard, Foe, FoeSpecial } from './types.js';
+import { ATTRIBUTES, type Adventurer, type Attribute, type EncounterCard, type Foe, type FoeSpecial } from './types.js';
+import { isBoss } from './bosses.js';
 
 export type WayId = 'attack' | 'defend' | 'flee';
 export interface Way {
@@ -64,3 +65,14 @@ export const toughnessFor = (foe: Foe, _a: { levels: number }): number =>
 
 /** Hits to beat a last monster. */
 export const BOSS_HITS = 3;
+
+/**
+ * Every calling has its own way against a last monster (BRDC-COMBAT-010, Infinite 2026-12-14):
+ * the attack rolls the walker's best attribute, whatever the card names — the Librarian reads
+ * the Envoy's weak page, the Surveyor measures the Deep. Elsewhere a way rolls its own attribute.
+ */
+export function wayAttr(card: Pick<EncounterCard, 'id' | 'kind' | 'options' | 'foe'>, a: Pick<Adventurer, 'attrs'>, index: number): Attribute {
+  const attr = (card.kind === 'monster' ? waysOf(card)[index] : card.options[index])!.attr;
+  if (!isBoss(card.id) || waysOf(card)[index]?.id !== 'attack') return attr;
+  return ATTRIBUTES.reduce((best, x) => (a.attrs[x] > a.attrs[best] ? x : best), attr);
+}

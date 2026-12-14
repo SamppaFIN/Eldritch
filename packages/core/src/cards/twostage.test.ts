@@ -94,3 +94,30 @@ describe('detail pages behind the tiles (Infinite 2026-12-12)', () => {
     }
   });
 });
+
+describe('the second beat is a real choice (BRDC-STORY-005, 70 / 40)', () => {
+  it('steady ≈70 %, bold ≈40 %, for everyone', async () => {
+    const { thenChance, thenDice } = await import('./twostage.js');
+    const { chanceOf } = await import('./hints.js');
+    expect(thenChance(0)).toBe(70);
+    expect(thenChance(1)).toBe(41);
+    expect(thenDice(0)).toBe(3);
+    expect(thenDice(1)).toBe(4);
+    expect(chanceOf(1, 1)).toBeCloseTo(1 / 3);
+  });
+  it('a strong walker presses on no more surely than a weak one', () => {
+    const strong = { ...hero(), attrs: { courage: 5, attention: 5, composure: 5 } };
+    const first = choose(at('ticket-stub', { clues: 0 }), strong, 0, {}, fixed(SIX));
+    // three misses on the steady way's three dice: a strong walker can miss too
+    const missed = follow(first.tale, first.adventurer, 0, fixed(ONE));
+    expect(missed.tale.current!.message).toBe(thenOf(taleCard('ticket-stub')!, true).fail);
+    expect(missed.tale.current!.faces).toHaveLength(3);
+  });
+  it('only the bold way turns up a find', () => {
+    const first = choose(at('ticket-stub', { clues: 0 }), hero(), 0, {}, fixed(SIX));
+    const steady = follow(first.tale, first.adventurer, 0, fixed(SIX, SIX, SIX, 0));
+    expect(steady.tale.current!.gained).toBe(first.tale.current!.gained);
+    const bold = follow(first.tale, first.adventurer, 1, fixed(SIX, SIX, SIX, SIX, 0));
+    expect(bold.tale.current!.gained).toBeDefined();
+  });
+});

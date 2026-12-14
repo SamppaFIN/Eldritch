@@ -4,7 +4,8 @@
  * 1. **The choice.** The card's own test, as before. A pass pays at once. A miss holds its
  *    harm back.
  * 2. **What comes after** (`content/thens.ts`), two ways, the steady one needing 1 success
- *    and the bold one 2. After a pass: press on, for +1 or +2 clues and a chance of a find;
+ *    and the bold one 2, on fixed dice: ≈70 % and ≈41 % (BRDC-STORY-005). After a pass: press
+ *    on, for +1 clue (steady) or +2 clues and an even chance of a find (bold);
  *    a miss raises the Shadow by one, and the first reward stays. After a miss: put it right.
  *    A pass turns the harm away entirely (the bold way finds a clue too); a miss lets it land.
  * 3. **The outcome**, on its own side of the card, with the rising dark (`content/omens.ts`).
@@ -17,8 +18,9 @@ import { rollTest, type Roll } from '../rules/investigator.js';
 import { THENS, type Then, type ThenKind } from './content/thens.js';
 import { XP_TEST, earn } from './growth.js';
 import { grant } from './offer.js';
+import { chanceOf } from './hints.js';
 import { hashString } from './rng.js';
-import { PRESS_FIND, actsCheck, optionDice, settle, shadowCheck, taleCard, type Step } from './tale.js';
+import { actsCheck, settle, shadowCheck, taleCard, type Step } from './tale.js';
 import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './types.js';
 
 export const twoStage = (card: Pick<EncounterCard, 'kind' | 'options'>): boolean =>
@@ -38,9 +40,19 @@ export const thenCard = (card: EncounterCard, then: Then): EncounterCard => ({
   ...card, options: then.ways.map(([attr, label]) => ({ attr, label })),
 });
 
-/** Dice the second beat's way would roll now. */
-export const thenDice = (t: TaleState, a: Adventurer, card: EncounterCard, then: Then, index: number): number =>
-  optionDice(t, a, thenCard(card, then), index);
+/**
+ * The second beat is a real choice (BRDC-STORY-005, Infinite 2026-12-14: 70 / 40). Its dice are
+ * fixed, not the walker's attributes — with them the steady way passed 14 times in 14 — so the
+ * steady way is ≈70 % (3 dice, need 1) and the bold ≈41 % (4 dice, need 2), for everyone.
+ */
+export const THEN_DICE = [3, 4] as const;
+export const thenDice = (index: number): number => THEN_DICE[index === 0 ? 0 : 1];
+
+/** The second beat's chance, as a whole percent. */
+export const thenChance = (index: number): number => Math.round(chanceOf(thenDice(index), thenNeed(index)) * 100);
+
+/** Only the bold way can turn up a find: each way pays its own (BRDC-STORY-005). */
+export const BOLD_FIND = 0.5;
 
 /** The first roll is done: the card turns to its second beat (called from `settle`). */
 export function toThen(s: Step, card: EncounterCard, index: number, roll: Roll, events: string[], gained?: string): Step {
@@ -63,7 +75,7 @@ export function follow(t: TaleState, a: Adventurer, index: number, rng: () => nu
   if (!p || p.phase !== 'then' || !card || !first || index < 0 || index > 1) return { tale: t, adventurer: a };
   const then = thenOf(card, first.pass);
   const need = thenNeed(index);
-  const roll = rollTest(thenDice(t, a, card, then, index), need, 'normal', rng);
+  const roll = rollTest(thenDice(index), need, 'normal', rng);
   let events = [...p.events];
   let s: Step = { tale: t, adventurer: a };
   let gained: string | undefined;
@@ -71,7 +83,7 @@ export function follow(t: TaleState, a: Adventurer, index: number, rng: () => nu
     if (roll.pass) {
       s = earn({ ...s, tale: { ...s.tale, clues: s.tale.clues + need, gathered: (s.tale.gathered ?? 0) + need } }, XP_TEST);
       events.push(`+${need} clue${need > 1 ? 's' : ''}`);
-      if (rng() < PRESS_FIND) {
+      if (index === 1 && rng() < BOLD_FIND) {
         const got = grant(s.tale, s.adventurer, rng);
         s = { tale: got.tale, adventurer: got.adventurer };
         gained = got.gained;

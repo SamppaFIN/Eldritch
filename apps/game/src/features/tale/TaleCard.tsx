@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, ROUNDS, chanceOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, omenOf, taleActNeed, taleCard } from '@es3/core';
+import { ATTRIBUTE_NAME, ROUNDS, chanceOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, omenOf, taleActNeed, taleCard, wayAttr } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
@@ -145,7 +145,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
                 <button key={o.label} type="button" className="tale-option" data-risk={risk} data-attr={o.attr} data-primary={i === primary || undefined} disabled={risk === 'needs help' && !stuck} onClick={() => api.choose(i, extras)}>
                   <span className="tale-option__main">
                     <span className="tale-option__label">{o.label}</span>
-                    <span className="tale-option__odds"><span className="tale-option__attr">{ATTRIBUTE_NAME[o.attr]}</span> · {sub}{more}</span>
+                    <span className="tale-option__odds"><span className="tale-option__attr">{ATTRIBUTE_NAME[wayAttr(card, adventurer, i)]}</span> · {sub}{more}</span>
                   </span>
                   <strong className="tale-option__risk">{risk}</strong>
                 </button>

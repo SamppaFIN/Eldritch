@@ -208,3 +208,23 @@ describe('play-test 2026-12-09 fixes', () => {
     expect(s.adventurer.items).toContain('counting-staff');
   });
 });
+
+describe('every calling has a fair way against every last monster (BRDC-COMBAT-010)', () => {
+  it('the attack rolls the walker’s best attribute against a last monster, and only there', async () => {
+    const { CLASSES } = await import('./classes.js');
+    const { createAdventurer, baseDice } = await import('./adventurer.js');
+    const { BOSSES } = await import('./bosses.js');
+    const { wayAttr, waysOf } = await import('./ways.js');
+    const { riskOf } = await import('./hints.js');
+    for (const c of CLASSES) {
+      const a = createAdventurer('X', c.id, '2026-12-01');
+      const best = Math.max(...Object.values(a.attrs));
+      for (const b of BOSSES) {
+        const i = waysOf(b).findIndex((w) => w.id === 'attack');
+        expect(a.attrs[wayAttr(b, a, i)]).toBe(best);
+        expect(baseDice(a, wayAttr(b, a, i))).toBeGreaterThanOrEqual(3);
+        expect(riskOf(baseDice(a, wayAttr(b, a, i)), 1)).not.toMatch(/long shot|needs help/);
+      }
+    }
+  });
+});

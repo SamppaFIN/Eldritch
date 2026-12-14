@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.39.0",
+    "date": "2026-12-14",
+    "notes": [
+      "A card’s second beat is a real choice: the steady way is about 70 % for everyone, the bold about 41 %. The steady way pays a clue; the bold pays two and an even chance of a find.",
+      "Every calling has a fair way against the last monster: the attack rolls your best attribute, whatever the card names."
+    ]
+  },
+  {
     "version": "0.38.0",
     "date": "2026-12-14",
     "notes": [

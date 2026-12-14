@@ -4,7 +4,7 @@
  * miss you put it right before the harm lands.
  */
 import type { ReactNode } from 'react';
-import { ATTRIBUTE_NAME, load, riskOf, thenDice, thenNeed, thenOf } from '@es3/core';
+import { load, riskOf, thenChance, thenDice, thenNeed, thenOf } from '@es3/core';
 import type { Adventurer, EncounterCard, TaleState } from '@es3/core';
 import { Dice } from './TaleCard.js';
 import { Linked } from './TaleTerms.js';
@@ -27,13 +27,13 @@ const HARM: Readonly<Record<string, string>> = {
   gate: '−2 Mind and Shadow +1',
 };
 
-export function TaleThen({ tale, adventurer, card, acts, rest, tone, onFollow }: TaleThenProps): ReactNode {
+export function TaleThen({ tale, card, acts, rest, tone, onFollow }: TaleThenProps): ReactNode {
   const p = tale.current;
   const first = p?.first;
   if (!p || !first) return null;
   const then = thenOf(card, first.pass);
   const ways = then.ways.map(([attr, label], i) => {
-    const dice = thenDice(tale, adventurer, card, then, i);
+    const dice = thenDice(i);
     const need = thenNeed(i);
     return { attr, label, i, dice, need, risk: riskOf(dice, need) };
   });
@@ -48,7 +48,7 @@ export function TaleThen({ tale, adventurer, card, acts, rest, tone, onFollow }:
       <p className="tale-text tale-then">{then.text}</p>
       <p className="tale-note">
         {first.pass
-          ? 'Press on for more: the steady way +1 clue, the bold +2. A miss raises the Shadow, and you keep what you won.'
+          ? 'Press on for more: the steady way +1 clue, the bold +2 and an even chance of a find. A miss raises the Shadow, and you keep what you won.'
           : `The harm waits: ${HARM[card.kind] ?? 'Shadow +1'}. Put it right and it never lands; the bold way finds a clue too.`}
       </p>
       <div className="tale-options" role="group" aria-label="What now">
@@ -58,7 +58,7 @@ export function TaleThen({ tale, adventurer, card, acts, rest, tone, onFollow }:
             <span className="tale-option__main">
               <span className="tale-option__label">{w.label}</span>
               <span className="tale-option__odds">
-                <span className="tale-option__attr">{ATTRIBUTE_NAME[w.attr]}</span> · {w.dice} {w.dice === 1 ? 'die' : 'dice'} · need {w.need} · {first.pass ? `+${w.need} clue${w.need > 1 ? 's' : ''}` : w.i === 0 ? 'no harm' : 'no harm, +1 clue'}
+                {w.dice} dice, need {w.need} · ≈{thenChance(w.i)} % · {first.pass ? (w.i === 0 ? '+1 clue' : '+2 clues, maybe a find') : w.i === 0 ? 'no harm' : 'no harm, +1 clue'}
               </span>
             </span>
             <strong className="tale-option__risk">{w.risk}</strong>

@@ -29,7 +29,7 @@ import { spendExtras } from './extras.js';
 import { amuletWard, bagFirst, has, promised, torchFind } from './itemfx.js';
 import { BOSSES, bossFor, isBoss } from './bosses.js';
 import { PLACE_CARDS, applyBoon, placeCard, type TalePlaceKind } from './places.js';
-import { foeOf, waysOf } from './ways.js';
+import { foeOf, wayAttr } from './ways.js';
 import { toThen, twoStage } from './twostage.js';
 import type { TerrainKind } from '../types/domain.js';
 import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState } from './types.js';
@@ -249,7 +249,7 @@ export const optionNeed = (diff: number, index: number): number => (index === 0 
 
 /** Dice an option would roll now, before the player's extras. */
 export function optionDice(t: TaleState, a: Adventurer, card: EncounterCard, index: number): number {
-  const attr = (card.kind === 'monster' ? waysOf(card)[index] : card.options[index])!.attr;
+  const attr = wayAttr(card, a, index);
   const crowbar = card.kind === 'monster' && hasAbility(t.cls, 'crowbar') ? 1 : 0;
   const against = a.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind).length;
   const day = t.firstToday && t.encounters === 1 ? DAY_DICE : 0;
@@ -285,7 +285,7 @@ export function choose(t: TaleState, a: Adventurer, index: number, extras: Extra
 }
 
 export { acceptRoll, crossReference, rerollWithClue } from './reroll.js';
-export { follow, thenCard, thenDice, thenNeed, thenOf, twoStage } from './twostage.js';
+export { BOLD_FIND, THEN_DICE, follow, thenCard, thenChance, thenDice, thenNeed, thenOf, twoStage } from './twostage.js';
 
 /**
  * Settle a roll. A two-stage card's first roll (BRDC-STORY-004) turns to its second beat
