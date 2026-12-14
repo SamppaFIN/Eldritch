@@ -36,9 +36,12 @@ export function TaleMonster({ adventurer, onOpen }: { adventurer: Adventurer; on
       <h3 className="nem-name">{m.name}</h3>
       <p className="tale-text nem-epithet">{m.line}</p>
       {m.prowls ? <p className="tale-note">{m.prowls}</p> : null}
-      <p className="intro-monster__head">If it wakes</p>
-      <p className="tale-text">{m.wakes}</p>
-      <p className="tale-foot">{m.stakes}</p>
+      {/* Folded, so the prelude stays short (BRDC-UI2030-005); open on the night it wakes. */}
+      <details className="intro-monster__wake" open={m.walksLeft === 0 || undefined}>
+        <summary className="intro-monster__head">If it wakes</summary>
+        <p className="tale-text">{m.wakes}</p>
+        <p className="tale-foot">{m.stakes}</p>
+      </details>
       <button type="button" className="tale-link" onClick={onOpen}>Its own page ›</button>
     </section>
   );

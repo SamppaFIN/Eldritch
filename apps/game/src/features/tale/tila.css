@@ -71,3 +71,12 @@
 .two-rolls__row > span { flex: none; min-width: 6.5em; }
 .two-rolls__row:first-child { opacity: 0.75; }
 .past-ask { scroll-margin-block: 96px 140px; position: relative; z-index: 2; }
+/* Ele: a stroke across the card moves no selection (BRDC-UI2030-004, play-test v0.40.0). */
+.tale-sheet .tale-then, .tale-sheet .tale-outcome, .tale-sheet .two-rolls { -webkit-user-select: none; user-select: none; }
+/* The second beat, short and ways first (BRDC-STORY-010). */
+.tale-then__first { margin: 0; }
+.tale-then__said { margin: 0 0 4px; }
+.tale-then { margin: 2px 0 6px; }
+/* Every tap target at least 44 px (BRDC-UI-006, play-test v0.40.0: chips 43, See also 36). */
+:root[data-tale] button.tale-chip, .tale-termsheet__see button { min-height: 44px; box-sizing: border-box; }
+.tale-termsheet__see button { display: inline-flex; align-items: center; }

@@ -13,7 +13,8 @@ describe('Ele — strokes on a card (BRDC-UI2030-002)', () => {
   it('ignores a scroll, a tap, a slow drag and a short flick', () => {
     expect(readStroke(line(200, 600, 210, 200))).toBeNull();
     expect(readStroke(line(200, 400, 202, 401))).toBeNull();
-    expect(readStroke(line(60, 400, 260, 400, 1500))).toBeNull();
+    expect(readStroke(line(60, 400, 260, 400, 2500))).toBeNull();
+    expect(readStroke(line(60, 400, 260, 400, 1400))).toBe('right'); // a slow, gloved swipe still counts
     expect(readStroke(line(100, 400, 150, 400))).toBeNull();
     expect(readStroke([])).toBeNull();
   });

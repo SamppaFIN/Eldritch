@@ -200,6 +200,11 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
       {prelude && tale && !packOpen && !welcome ? (
         <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
           <TaleStory adventurer={a} />
+          {/* The kind of walk first, under the story (BRDC-UI2030-005, play-test v0.40.0). */}
+          <TaleWalkKind onPick={(k) => {
+            onSettings({ ...settings, calmPace: k.calm, narrator: k.narrator });
+            if (pocket.byHand !== k.pocket) pocket.toggle();
+          }} />
           <TaleChapter adventurer={a} />
           <TaleMonster adventurer={a} onOpen={() => setPackView('nemesis')} />
           <TaleSince adventurer={a} tale={tale} />
@@ -218,10 +223,6 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
               {[weather === 'storm' ? 'Snowstorm tonight: every test needs one more success.' : '', aurora?.spell ? `${aurora.name}: spells ${aurora.spell > 0 ? 'roll a die more' : 'roll a die fewer'}.` : ''].filter(Boolean).join(' ')}
             </p>
           ) : null}
-          <TaleWalkKind onPick={(k) => {
-            onSettings({ ...settings, calmPace: k.calm, narrator: k.narrator });
-            if (pocket.byHand !== k.pocket) pocket.toggle();
-          }} />
           <div className="tale-actions tale-actions--stick">
             <Liquid onClick={() => setPreludeRead(tale.id)}>Walk</Liquid>
           </div>

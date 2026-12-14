@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.41.0",
+    "date": "2026-12-15",
+    "notes": [
+      "Swipes work with a slow, gloved finger: a stroke may take up to 1.6 seconds, and it no longer selects the card’s text.",
+      "A card’s second beat is shorter, with the two ways first: the first roll on one line, what happens next, the ways, and what is at stake in a line under them.",
+      "The prelude asks What kind of walk? right under the story, and remembers your answer. The monster’s If it wakes folds away until the night it wakes.",
+      "A last monster you hurt flinches: on a round you hit it, its blow lands one softer.",
+      "The bold way, early in an act, opens it a clue wider.",
+      "A past card has one gold button, and a two-beat card in the Journal shows both beats and both rolls.",
+      "More acts than Shadow turns: the epilogue says you won this tale."
+    ]
+  },
+  {
     "version": "0.40.1",
     "date": "2026-12-14",
     "notes": [

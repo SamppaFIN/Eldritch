@@ -53,6 +53,8 @@ export function verdictOf(t: Pick<TaleState, 'actsDone' | 'agendas' | 'bossBeate
   if (t.bossBeaten) return { won: true, line: `You beat ${t.bossBeaten}. Whatever the Shadow did, this tale is yours.` };
   const acts = `${t.actsDone} act${t.actsDone === 1 ? '' : 's'}`;
   if (t.agendas > t.actsDone) return { won: false, line: `The Shadow turned ${t.agendas}× to your ${acts}: it wins this tale.` };
+  // More acts than turns is a win, and says so (BRDC-LORE-009); level is holding.
+  if (t.actsDone > t.agendas) return { won: true, line: `${acts} to the Shadow’s ${t.agendas}: you won this tale.` };
   if (t.actsDone > 0) return { won: true, line: `${acts} to the Shadow’s ${t.agendas}: you held.` };
   return { won: false, line: 'A short tale: no act finished, and the Shadow never turned.' };
 }

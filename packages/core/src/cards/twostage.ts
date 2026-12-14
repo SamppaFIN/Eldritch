@@ -20,7 +20,7 @@ import { XP_TEST, earn } from './growth.js';
 import { grant } from './offer.js';
 import { chanceOf } from './hints.js';
 import { hashString } from './rng.js';
-import { actsCheck, settle, shadowCheck, taleCard, type Step } from './tale.js';
+import { actsCheck, settle, shadowCheck, taleActNeed, taleCard, type Step } from './tale.js';
 import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './types.js';
 
 export const twoStage = (card: Pick<EncounterCard, 'kind' | 'options'>): boolean =>
@@ -81,8 +81,12 @@ export function follow(t: TaleState, a: Adventurer, index: number, rng: () => nu
   let gained: string | undefined;
   if (first.pass) {
     if (roll.pass) {
-      s = earn({ ...s, tale: { ...s.tale, clues: s.tale.clues + need, gathered: (s.tale.gathered ?? 0) + need } }, XP_TEST);
-      events.push(`+${need} clue${need > 1 ? 's' : ''}`);
+      // A bold night is not a thin one (BRDC-FAST-005, play-test v0.40.0: one act in ten cards):
+      // the bold way, early in an act, opens it a clue wider.
+      const early = index === 1 && t.clues * 2 < taleActNeed(t) ? 1 : 0;
+      const won = need + early;
+      s = earn({ ...s, tale: { ...s.tale, clues: s.tale.clues + won, gathered: (s.tale.gathered ?? 0) + won } }, XP_TEST);
+      events.push(`+${won} clue${won > 1 ? 's' : ''}${early ? ' (the bold way opens the act)' : ''}`);
       if (index === 1 && rng() < BOLD_FIND) {
         const got = grant(s.tale, s.adventurer, rng);
         s = { tale: got.tale, adventurer: got.adventurer };

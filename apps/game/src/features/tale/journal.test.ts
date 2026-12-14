@@ -65,3 +65,12 @@ describe('a past card goes back where it was opened (BRDC-JOURNAL-001)', () => {
     expect(closePast()).toBe(false);
   });
 });
+
+describe('a two-beat card keeps both beats (BRDC-JOURNAL-004)', () => {
+  it('the first roll, the second, and the second beat’s way', () => {
+    const drawn: JournalEntry = { key: `${tale.id}:4`, cardId: scene.id, at: null, time: 0 };
+    const settled = { ...tale, encounters: 4, current: { cardId: scene.id, phase: 'result' as const, diff: 1, events: [], pass: true, message: 'Pressed on.', optionIndex: 0, thenIndex: 1, successes: 1, need: 2, first: { pass: true, faces: [6], successes: 1, need: 1, message: 'Yes.', optionIndex: 0 } } };
+    const [after] = noteResult([drawn], settled as never);
+    expect(after!.then).toEqual({ first: true, second: false, way: 1 });
+  });
+});

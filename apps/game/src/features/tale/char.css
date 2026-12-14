@@ -144,3 +144,7 @@
 .intro-monster__when { color: var(--ark-ochre); }
 .intro-monster[data-tonight] { border-color: var(--ark-blood); box-shadow: 0 0 18px color-mix(in oklch, var(--ark-blood) 35%, transparent); }
 .intro-monster .tale-link { align-self: flex-start; }
+.intro-monster__wake summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; list-style: none; }
+.intro-monster__wake summary::after { content: ' ›'; margin-left: 4px; }
+.intro-monster__wake[open] summary::after { content: ' ⌄'; }
+.intro-monster__wake p { margin: 0 0 4px; }

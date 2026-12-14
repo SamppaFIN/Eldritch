@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { hush, lore, say } from '../sound/narrator.js';
-import { ATTRIBUTE_NAME, KEEP_CARDS, REPLAY_STEPS, omenOf, replayBlock, waysOf, RETRY_COST, retryBlock, taleCard, type Adventurer, type Retried, type TaleState } from '@es3/core';
+import { ATTRIBUTE_NAME, KEEP_CARDS, REPLAY_STEPS, omenOf, replayBlock, thenOf, waysOf, RETRY_COST, retryBlock, taleCard, type Adventurer, type Retried, type TaleState } from '@es3/core';
 import { artFor } from './cardArt.js';
 import { Dice } from './TaleCard.js';
 import { Liquid, TaleFrame } from './parts.js';
@@ -90,7 +90,21 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
           ))}
         </ol>
       ) : null}
-      <p className={`tale-outcome tale-outcome--${entry.result === 'pass' || entry.result === 'beaten' ? 'pass' : entry.result === 'escaped' || !entry.result ? 'even' : 'fail'}`}>
+      {entry.then ? (
+        <>
+          <p className="tale-text tale-then">{thenOf(card, entry.then.first).text}</p>
+          <ol className="past-ways" aria-label="The second beat">
+            {thenOf(card, entry.then.first).ways.map(([attr, label], i) => (
+              <li key={label} data-attr={attr} data-taken={i === entry.then!.way || undefined}>
+                <span>{label}</span>
+                <small>{i === 0 ? 'steady' : 'bold'}{i === entry.then!.way ? ' · your way' : ''}</small>
+              </li>
+            ))}
+          </ol>
+          <p className="tale-foot">1st · {entry.then.first ? 'passed' : 'missed'} · 2nd · {entry.then.second ? 'passed' : 'missed'}</p>
+        </>
+      ) : null}
+      <p className={`tale-outcome tale-outcome--${entry.then ? (entry.then.first && entry.then.second ? 'pass' : entry.then.first || entry.then.second ? 'even' : 'fail') : entry.result === 'pass' || entry.result === 'beaten' ? 'pass' : entry.result === 'escaped' || !entry.result ? 'even' : 'fail'}`}>
         {result}{entry.retried ? (entry.retried === 'pass' ? ' · on the second try' : entry.retried === 'replay' ? ' · played again' : ' · tried again, missed') : ''}
       </p>
       {entry.line ? <p className="tale-note">{entry.line}</p> : null}
@@ -131,14 +145,15 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
       ) : null}
 
       <div className="tale-actions tale-actions--stick">
+        {/* One gold button a screen (BRDC-HUD-021): the cheaper second chance leads. */}
         {canReplay && !again && !replayNo ? (
-          <Liquid onClick={() => onReplay!(entry.key) && onClose()}>Play it again · −{REPLAY_STEPS} steps</Liquid>
+          <Liquid metal={can && !again && !block ? 'steel' : 'gold'} onClick={() => onReplay!(entry.key) && onClose()}>Replay · {REPLAY_STEPS} steps</Liquid>
         ) : null}
         {can && !again && !block ? (
-          <Liquid onClick={() => setAgain(onRetry(entry.key))}>Try again · −{RETRY_COST} clues</Liquid>
+          <Liquid onClick={() => setAgain(onRetry(entry.key))}>Try again · {RETRY_COST} clues</Liquid>
         ) : null}
         <Liquid metal="steel" small onClick={readAsked} aria-label="Read this card aloud">Read aloud</Liquid>
-        <Liquid metal={can && !again && !block ? 'steel' : 'gold'} onClick={onClose}>Back to the walk</Liquid>
+        <Liquid metal={(can && !again && !block) || (canReplay && !again && !replayNo) ? 'steel' : 'gold'} onClick={onClose}>Back to the walk</Liquid>
       </div>
     </TaleFrame>
   );

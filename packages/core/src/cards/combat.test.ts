@@ -228,3 +228,18 @@ describe('every calling has a fair way against every last monster (BRDC-COMBAT-0
     }
   });
 });
+
+describe('a last monster you hurt flinches (BRDC-COMBAT-011)', () => {
+  it('on a round you hit it, its blow lands one softer; on a miss, in full', () => {
+    const walker = hero({ attrs: { courage: 2, attention: 4, composure: 1 } });
+    const hit = choose(fightAt('boss-envoy'), walker, 0, {}, fixed(SIX));
+    const miss = choose(fightAt('boss-envoy'), walker, 0, {}, fixed(ONE));
+    expect(hit.tale.current!.events.join(' ')).toMatch(/flinches/);
+    expect(miss.tale.current!.events.join(' ')).not.toMatch(/flinches/);
+    expect(walker.mind - hit.adventurer.mind).toBeLessThan(walker.mind - miss.adventurer.mind);
+  });
+  it('an ordinary monster does not flinch', () => {
+    const s = choose(fightAt('ghoul'), hero(), 0, {}, fixed(SIX));
+    expect((s.tale.current?.events ?? []).join(' ')).not.toMatch(/flinches/);
+  });
+});

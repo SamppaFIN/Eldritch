@@ -41,16 +41,12 @@ export function TaleThen({ tale, card, acts, rest, tone, onFollow }: TaleThenPro
   const primary = first.pass && ways[1]!.risk !== 'long shot' && ways[1]!.risk !== 'needs help' ? 1 : 0;
   return (
     <>
-      <Dice faces={first.faces} />
-      <p className={first.pass ? 'tale-outcome tale-outcome--pass' : 'tale-outcome tale-outcome--fail'}>{first.message}</p>
+      {/* Short and ways first (BRDC-STORY-010, play-test v0.40.0): the first roll on one line, the
+          follow-up, then the two ways; what is at stake in one line under them. */}
+      <p className="two-rolls__row tale-then__first" data-pass={first.pass || undefined}><span>1st · {first.pass ? 'passed' : 'missed'}</span><Dice faces={first.faces} /></p>
+      <p className="tale-foot tale-then__said">{first.message}</p>
       {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
-      {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
       <p className="tale-text tale-then">{then.text}</p>
-      <p className="tale-note">
-        {first.pass
-          ? 'Press on for more: the steady way +1 clue, the bold +2 and an even chance of a find. A miss raises the Shadow, and you keep what you won.'
-          : `The harm waits: ${HARM[card.kind] ?? 'Shadow +1'}. Put it right and it never lands; the bold way finds a clue too.`}
-      </p>
       <div className="tale-options" role="group" aria-label="What now">
         <p className="tale-options__head" aria-hidden="true">What now <span className="tale-swipe" data-teach={!load<boolean>(SWIPED_KEY, false) || undefined}>swipe ← steady · bold →</span></p>
         {ways.map((w) => (
@@ -65,6 +61,8 @@ export function TaleThen({ tale, card, acts, rest, tone, onFollow }: TaleThenPro
           </button>
         ))}
       </div>
+      <p className="tale-foot">{first.pass ? 'A miss raises the Shadow; you keep what you won.' : `A miss: ${HARM[card.kind] ?? 'Shadow +1'}.`}</p>
+      {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
     </>
   );
 }

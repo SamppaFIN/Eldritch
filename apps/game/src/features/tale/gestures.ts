@@ -16,7 +16,8 @@ export type Gesture = 'left' | 'right' | 'circle';
 /** A swipe travels at least this far sideways (px) … */
 export const SWIPE_MIN = 70;
 /** … mostly sideways, and quickly (ms). */
-export const SWIPE_MS = 700;
+/** Long enough for a slow, gloved stroke (play-test v0.40.0, BRDC-UI2030-004): straightness, not speed, tells a swipe. */
+export const SWIPE_MS = 1600;
 
 /**
  * A card settles before it listens (Sammon takomo 9, BRDC-UI2030-003): a stroke that begins

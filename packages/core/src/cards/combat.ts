@@ -20,6 +20,7 @@ import { noteNemesis } from './nemesis.js';
 import { KEEP_CARDS } from './content/keep.js';
 import { actsCheck, hurt, optionDice, shadowCheck, taleCard, type Extras, type Step } from './tale.js';
 import { spendExtras } from './extras.js';
+import { isBoss } from './bosses.js';
 import { ROUNDS, SPOILS, foeOf, toughnessFor, wayNeed, waysOf } from './ways.js';
 import { mythosCost } from './pace.js';
 import { foeAgainst } from './itemfx.js';
@@ -101,6 +102,7 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   const dice = optionDice(t, a, card, index) + spent.bonus + dream + (way.id === 'attack' && f.braced ? 1 : 0);
   const roll = rollTest(dice, wayNeed(way.id, p.diff), 'normal', rng);
   let blocked = false;
+  let landed = 0;
   if (extras.sacrifice && hasAbility(t.cls, 'crowbar') && t.cls === 'soldier' && s.adventurer.items.length) {
     const gone = s.adventurer.items[s.adventurer.items.length - 1]!;
     s = { ...s, adventurer: { ...s.adventurer, items: s.adventurer.items.slice(0, -1) } };
@@ -136,6 +138,7 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     if (foe.special === 'shifts' && !armed && !held && roll.successes) events.push('It changes shape under your blows: half of them miss.');
     if (foe.special === 'mist') events.push('Your blow passes straight through. It is fog.');
     else events.push(hits ? `${hits} hit${hits === 1 ? '' : 's'}.` : 'You miss.');
+    landed = hits;
     const blow = foe.special === 'mist' ? { s, fired: false } : once(s, 'sure-blow', events);
     s = blow.s;
     f = { ...f, wounds: f.wounds + hits + (blow.fired ? 1 : 0), braced: false };
@@ -165,7 +168,11 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   }
   const halved = foeAgainst(s, card.id).halved;
   if (halved && !blocked) events.push(halved);
-  const might = halved ? Math.floor(foe.might / 2) : foe.might;
+  // A last monster you have just hurt flinches: its blow lands one softer (BRDC-COMBAT-011,
+  // play-test v0.40.0 — the Envoy took 5 Mind from a Librarian who hit it twice).
+  const flinch = isBoss(card.id) && landed > 0 && !blocked && foe.might > 1 ? 1 : 0;
+  if (flinch) events.push('You hurt it. It flinches, and its blow lands softer.');
+  const might = (halved ? Math.floor(foe.might / 2) : foe.might) - flinch;
   if (!blocked && might) s = hurt(s, might, rng, events, 'its blow');
   if (foe.special === 'deep') s = hurt(s, 1, rng, events, 'the cold water');
   // Fog is one round and a joke, not three rounds of nothing (play-test 2026-12-09, finding 4).

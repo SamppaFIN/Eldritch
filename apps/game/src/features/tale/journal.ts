@@ -31,6 +31,8 @@ export interface JournalEntry {
   diff?: number;
   /** Tried again from the map or the Journal: how that went. Once a card. */
   retried?: 'pass' | 'fail' | 'replay';
+  /** A two-beat card: how each roll went and the second beat's way (BRDC-JOURNAL-004). */
+  then?: { first: boolean; second: boolean; way: number };
 }
 
 /** Enough for a season of evening walks; the oldest go first. */
@@ -71,10 +73,11 @@ export function noteResult(journal: readonly JournalEntry[], tale: TaleState | n
   const gained = tale.offer?.gained ?? p.gained;
   const line = p.message ? firstSentence(p.message) : '';
   const old = journal[i]!;
-  if (old.result === result && old.line === line && old.gained === gained) return journal;
+  const then = p.first && p.thenIndex !== undefined ? { first: p.first.pass, second: (p.successes ?? 0) >= (p.need ?? 1), way: p.thenIndex } : undefined;
+  if (old.result === result && old.line === line && old.gained === gained && old.then?.way === then?.way) return journal;
   const next = [...journal];
   const how = { ...(p.optionIndex !== undefined ? { way: p.optionIndex } : {}), diff: p.diff };
-  next[i] = { ...old, ...how, result, ...(line ? { line } : {}), ...(gained ? { gained } : {}) };
+  next[i] = { ...old, ...how, result, ...(line ? { line } : {}), ...(gained ? { gained } : {}), ...(then ? { then } : {}) };
   return next;
 }
 

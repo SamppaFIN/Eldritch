@@ -184,7 +184,7 @@ describe('pressing on and ending', () => {
     expect(won.epilogue.won).toBe(true);
     expect(won.gained).toBe('counting-steps');
     expect(won.adventurer.tales).toBe(2);
-    expect(won.verdict).toBe('1 act to the Shadow’s 0: you held.');
+    expect(won.verdict).toBe('1 act to the Shadow’s 0: you won this tale.');
     const lost = endTale(tale({ agendas: 2, actsDone: 0 }), hero(), fixed(0));
     expect(lost.epilogue.won).toBe(false);
     expect(lost.verdict).toBe('The Shadow turned 2× to your 0 acts: it wins this tale.');

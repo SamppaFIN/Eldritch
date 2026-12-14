@@ -5,7 +5,7 @@ import { ANCHOR_CARDS } from './content/anchors.js';
 import { OMENS, omenOf } from './content/omens.js';
 import { THENS } from './content/thens.js';
 import { PLACE_CARDS } from './places.js';
-import { beginTale, choose, taleCard } from './tale.js';
+import { beginTale, choose, taleActNeed, taleCard } from './tale.js';
 import { follow, thenNeed, thenOf, twoStage } from './twostage.js';
 import type { Adventurer, TaleState } from './types.js';
 
@@ -119,5 +119,24 @@ describe('the second beat is a real choice (BRDC-STORY-005, 70 / 40)', () => {
     expect(steady.tale.current!.gained).toBe(first.tale.current!.gained);
     const bold = follow(first.tale, first.adventurer, 1, fixed(SIX, SIX, SIX, SIX, 0));
     expect(bold.tale.current!.gained).toBeDefined();
+  });
+});
+
+describe('a bold night is not a thin one (BRDC-FAST-005)', () => {
+  it('the bold way, early in an act, opens it a clue wider; later, as before', () => {
+    const early = choose(at('ticket-stub', { clues: 0 }), hero(), 0, {}, fixed(SIX));
+    const bold = follow(early.tale, early.adventurer, 1, fixed(SIX, SIX, SIX, SIX, 0.9));
+    const opens = early.tale.clues * 2 < taleActNeed(early.tale);
+    expect((bold.tale.gathered ?? 0) - (early.tale.gathered ?? 0)).toBe(opens ? 3 : 2);
+    // Late in an act: the bold way pays its two, no more.
+    const late = { ...early.tale, clues: taleActNeed(early.tale) - 1 };
+    const boldLate = follow(late, early.adventurer, 1, fixed(SIX, SIX, SIX, SIX, 0.9));
+    expect((boldLate.tale.gathered ?? 0) - (late.gathered ?? 0)).toBe(2);
+    // At the very start of an act: three.
+    const fresh = { ...early.tale, clues: 0 };
+    const boldFresh = follow(fresh, early.adventurer, 1, fixed(SIX, SIX, SIX, SIX, 0.9));
+    expect((boldFresh.tale.gathered ?? 0) - (fresh.gathered ?? 0)).toBe(3);
+    const steady = follow(early.tale, early.adventurer, 0, fixed(SIX, SIX, SIX, 0.9));
+    expect((steady.tale.gathered ?? 0) - (early.tale.gathered ?? 0)).toBe(1);
   });
 });

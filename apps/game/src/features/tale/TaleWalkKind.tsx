@@ -23,7 +23,7 @@ export function TaleWalkKind({ onPick }: WalkKindProps): ReactNode {
       {(Object.keys(WALK_KINDS) as WalkKind[]).map((k) => (
         <button key={k} type="button" role="radio" aria-checked={kind === k} className="walk-kind__item" onClick={() => pick(k)}>
           <strong>{WALK_KINDS[k].label}</strong>
-          <span>{WALK_KINDS[k].note}</span>
+          {kind === k || kind === null ? <span>{WALK_KINDS[k].note}</span> : null}
         </button>
       ))}
     </div>
