@@ -18,6 +18,17 @@ export const SWIPE_MIN = 70;
 /** … mostly sideways, and quickly (ms). */
 export const SWIPE_MS = 700;
 
+/**
+ * A card settles before it listens (Sammon takomo 9, BRDC-UI2030-003): a stroke that begins
+ * within this long of the card changing — the hand still taking the phone out of a pocket —
+ * is not read.
+ */
+export const SETTLE_MS = 500;
+export const settled = (strokeAt: number, changedAt: number): boolean => strokeAt - changedAt >= SETTLE_MS;
+
+/** Taught once: until the first swipe is read, the hint on the card moves (`tale-swipe[data-teach]`). */
+export const SWIPED_KEY = 'tale-swiped';
+
 export function readStroke(pts: readonly Pt[]): Gesture | null {
   if (pts.length < 2) return null;
   const a = pts[0]!;

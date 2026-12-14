@@ -41,3 +41,27 @@ describe('the journal, whole cards (play-test v0.25.0, Infinite 2026-12-11)', ()
     expect(tally(['Lamp', 'Coin', 'Lamp'])).toBe('Lamp ×2, Coin');
   });
 });
+
+describe('a past card goes back where it was opened (BRDC-JOURNAL-001)', () => {
+  it('from the map: back to the map', async () => {
+    const { openPast, closePast, peekResume } = await import('./journal.js');
+    openPast('k1');
+    expect(closePast()).toBe(false);
+    expect(peekResume()).toBeNull();
+  });
+  it('from the Journal: back to the Journal, the Memory stays shut', async () => {
+    const { openPast, closePast, peekResume } = await import('./journal.js');
+    openPast('k1', { memoryAt: null });
+    expect(closePast()).toBe(true);
+    expect(peekResume()).toBeNull();
+  });
+  it('from the Memory: back to the same moment, once', async () => {
+    const { openPast, closePast, peekResume, clearResume } = await import('./journal.js');
+    openPast('k1', { memoryAt: 4 });
+    expect(closePast()).toBe(true);
+    expect(peekResume()).toBe(4);
+    clearResume();
+    expect(peekResume()).toBeNull();
+    expect(closePast()).toBe(false);
+  });
+});

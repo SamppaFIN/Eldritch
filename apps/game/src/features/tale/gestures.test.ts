@@ -26,3 +26,11 @@ describe('Ele — strokes on a card (BRDC-UI2030-002)', () => {
     expect(WALK_KINDS.evening.pocket).toBe(false);
   });
 });
+
+describe('a card settles before it listens (BRDC-UI2030-003)', () => {
+  it('a stroke in the first half second is not read', async () => {
+    const { settled, SETTLE_MS } = await import('./gestures.js');
+    expect(settled(1000 + SETTLE_MS - 1, 1000)).toBe(false);
+    expect(settled(1000 + SETTLE_MS, 1000)).toBe(true);
+  });
+});

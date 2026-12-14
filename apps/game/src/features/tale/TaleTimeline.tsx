@@ -21,12 +21,12 @@ const AHEAD = 6;
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function TaleTimeline({ journal, now, onClose }: { journal: readonly JournalEntry[]; now: number; onClose: () => void }): ReactNode {
+export function TaleTimeline({ journal, now, start = 0, onClose }: { journal: readonly JournalEntry[]; now: number; start?: number; onClose: () => void }): ReactNode {
   const moments = useMemo(() => momentsOf(journal), [journal]);
   const stops = useMemo(() => dayStops(moments, now), [moments, now]);
   const last = Math.max(0, moments.length - 1);
-  const [t, setT] = useState(0);
-  const target = useRef(0);
+  const [t, setT] = useState(start);
+  const target = useRef(start);
   const [hit, setHit] = useState(-1);
   const [answer, setAnswer] = useState('Ask in your own words — the view flies to the moment.');
   const [q, setQ] = useState('');
@@ -129,7 +129,7 @@ export function TaleTimeline({ journal, now, onClose }: { journal: readonly Jour
               data-result={m.entry.result ?? 'open'}
               style={{ transform: `translate(-50%, -50%) translate3d(${x}%, ${-rel * 10}%, ${z}px)`, opacity, zIndex: 100 - i, pointerEvents: front ? 'auto' : 'none' } as CSSProperties}
             >
-              <button type="button" onClick={() => { if (!dragged.current) openPast(m.entry.key); }} tabIndex={front ? 0 : -1} aria-label={`${m.title}, ${m.result}. Open the card`}>
+              <button type="button" onClick={() => { if (!dragged.current) openPast(m.entry.key, { memoryAt: near }); }} tabIndex={front ? 0 : -1} aria-label={`${m.title}, ${m.result}. Open the card`}>
                 <img src={artFor(m.entry.cardId, card?.kind ?? 'scene')} alt="" width={267} height={120} decoding="async" />
                 <span className="memory__top">
                   <span className="memory__tag">{m.kind}</span>

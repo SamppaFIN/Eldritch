@@ -3,12 +3,12 @@
  * day — its picture, what it was, how it came out and what was kept. The same cards stay
  * on the map as markers (`useJournalMarks.ts`).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KEEP_CARDS, taleCard } from '@es3/core';
 import { TaleTimeline } from './TaleTimeline.js';
 import { artFor } from './cardArt.js';
 import { localDay } from './taleStore.js';
-import { kindWord, openPast, resultWord, type JournalEntry } from './journal.js';
+import { kindWord, openPast, resultWord, clearResume, peekResume, type JournalEntry } from './journal.js';
 
 
 const hhmm = (t: number) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -16,7 +16,10 @@ const dayName = (day: string, today: string) => (day === today ? 'Today' : new D
 
 export function TaleJournal({ journal, now }: { journal: readonly JournalEntry[]; now: number }) {
   // The memory: the same cards as a tunnel through time (TaleTimeline).
-  const [memory, setMemory] = useState(false);
+  // Back from a card opened in the Memory: the tunnel reopens at the same moment.
+  const [resumeAt] = useState(() => peekResume());
+  useEffect(clearResume, []);
+  const [memory, setMemory] = useState(resumeAt !== null);
   if (!journal.length) return <p className="tale-note">No cards yet. Every card you meet is written here, with how it went, and marked on your map where it came.</p>;
   const today = localDay(now);
   const days = new Map<string, JournalEntry[]>();
@@ -31,7 +34,7 @@ export function TaleJournal({ journal, now }: { journal: readonly JournalEntry[]
         <strong>Walk back in time</strong>
         <span>The newest near, the old walks down the tunnel. Ask it what you met.</span>
       </button>
-      {memory ? <TaleTimeline journal={journal} now={now} onClose={() => setMemory(false)} /> : null}
+      {memory ? <TaleTimeline journal={journal} now={now} start={resumeAt ?? 0} onClose={() => setMemory(false)} /> : null}
       {[...days].map(([day, list]) => (
         <section key={day} aria-label={dayName(day, today)}>
           <h3 className="pack-head">{dayName(day, today)}<span>{list.length} card{list.length === 1 ? '' : 's'}</span></h3>
@@ -41,7 +44,7 @@ export function TaleJournal({ journal, now }: { journal: readonly JournalEntry[]
               const kept = e.gained && e.gained !== 'mind' ? KEEP_CARDS.find((k) => k.id === e.gained)?.title : undefined;
               return (
                 <li key={e.key}>
-                  <button type="button" className="journal-row" data-result={e.result ?? 'open'} onClick={() => openPast(e.key)}>
+                  <button type="button" className="journal-row" data-result={e.result ?? 'open'} onClick={() => openPast(e.key, { memoryAt: null })}>
                   <img src={artFor(e.cardId, card?.kind ?? 'scene')} alt="" width={64} height={40} loading="lazy" decoding="async" />
                   <span className="journal-row__main">
                     <span className="journal-row__top"><span>{kindWord(e.cardId)} · {hhmm(e.time)}{e.chapter ? ` · ch. ${e.chapter}` : ''}</span><strong className="journal-row__result">{resultWord(e)}</strong></span>

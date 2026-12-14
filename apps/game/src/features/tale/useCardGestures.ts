@@ -5,7 +5,8 @@
  */
 import { useEffect, useRef } from 'react';
 import type { TaleState } from '@es3/core';
-import { readStroke, type Pt } from './gestures.js';
+import { load, saveNow } from '@es3/core';
+import { SWIPED_KEY, readStroke, settled, type Pt } from './gestures.js';
 import { passage, say } from '../sound/narrator.js';
 
 export interface CardMoves {
@@ -16,11 +17,18 @@ export interface CardMoves {
 export function useCardGestures(tale: TaleState | null, moves: CardMoves): void {
   const live = useRef({ tale, moves });
   live.current = { tale, moves };
+  // When the card in front last changed: strokes are read only once it has settled.
+  const beat = `${tale?.id ?? ''}:${tale?.current?.cardId ?? ''}:${tale?.current?.phase ?? ''}`;
+  const changedAt = useRef(0);
+  useEffect(() => {
+    changedAt.current = performance.now();
+  }, [beat]);
   useEffect(() => {
     let pts: Pt[] | null = null;
     const down = (e: PointerEvent) => {
       const el = e.target as Element | null;
       if (e.button > 0 || !el?.closest?.('.tale-sheet') || el.closest('button, a, input, textarea, select, label')) return;
+      if (!settled(e.timeStamp, changedAt.current)) return;
       pts = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
     };
     const move = (e: PointerEvent) => {
@@ -40,6 +48,7 @@ export function useCardGestures(tale: TaleState | null, moves: CardMoves): void 
         say(passage(t));
       } else if (p.phase === 'then') {
         buzz();
+        if (!load<boolean>(SWIPED_KEY, false)) saveNow(SWIPED_KEY, true);
         m.follow(g === 'left' ? 0 : 1);
       } else if (p.phase === 'result' && !t.offer) {
         buzz();

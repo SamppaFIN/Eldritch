@@ -60,3 +60,13 @@
 .tale-termsheet__now strong { font-family: var(--font-numeric, inherit); font-size: 1.5rem; color: var(--ark-bone); }
 .tale-termsheet__h { margin: 12px 0 4px; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ark-gold); }
 .tale-termsheet__list { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; }
+/* Taught once (BRDC-UI2030-003): until the first swipe, the hint sways the way the hand should. */
+.tale-swipe[data-teach] { display: inline-block; color: var(--ark-ochre); animation: tale-swipe-teach 1.6s ease-in-out 3; }
+@keyframes tale-swipe-teach { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .tale-swipe[data-teach] { animation: none; } }
+/* Both rolls on the outcome (BRDC-HUD-019). */
+.two-rolls { display: flex; flex-direction: column; gap: 2px; }
+.two-rolls__row { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.82rem; color: var(--ark-blood); }
+.two-rolls__row[data-pass] { color: var(--awareness-green); }
+.two-rolls__row > span { flex: none; min-width: 6.5em; }
+.two-rolls__row:first-child { opacity: 0.75; }

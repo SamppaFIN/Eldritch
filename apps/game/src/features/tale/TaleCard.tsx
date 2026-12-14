@@ -19,7 +19,7 @@ import { Linked } from './TaleTerms.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
 import { artFor } from './cardArt.js';
-import { TaleThen } from './TaleThen.js';
+import { TaleThen, TwoRolls, outcomeTone } from './TaleThen.js';
 
 /** What each way of a fight does, beside its dice. */
 const WAY_NOTE: Readonly<Record<string, string>> = { attack: 'each 5–6 hits', defend: 'no blow, +1 die next', flee: 'away, no clue' };
@@ -173,8 +173,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
 
       {p.phase === 'result' ? (
         <>
-          {p.faces ? <Dice faces={p.faces} /> : null}
-          <p className={p.pass ? 'tale-outcome tale-outcome--pass' : 'tale-outcome tale-outcome--fail'}>{p.message}</p>
+          {p.first && p.thenIndex !== undefined && p.faces ? <TwoRolls first={p.first} faces={p.faces} second={(p.successes ?? 0) >= (p.need ?? 1)} /> : p.faces ? <Dice faces={p.faces} /> : null}
+          <p className={`tale-outcome tale-outcome--${outcomeTone(p)}`}>{p.message}</p>
           {/* The choice right under the outcome, so it stays above Walk on after an act or a fight (finding 3). */}
           {tale.offer ? <TaleChoice offer={tale.offer} onTake={api.take} /> : gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
           {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}

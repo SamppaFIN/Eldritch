@@ -4,10 +4,11 @@
  * miss you put it right before the harm lands.
  */
 import type { ReactNode } from 'react';
-import { ATTRIBUTE_NAME, riskOf, thenDice, thenNeed, thenOf } from '@es3/core';
+import { ATTRIBUTE_NAME, load, riskOf, thenDice, thenNeed, thenOf } from '@es3/core';
 import type { Adventurer, EncounterCard, TaleState } from '@es3/core';
 import { Dice } from './TaleCard.js';
 import { Linked } from './TaleTerms.js';
+import { SWIPED_KEY } from './gestures.js';
 
 export interface TaleThenProps {
   tale: TaleState;
@@ -51,7 +52,7 @@ export function TaleThen({ tale, adventurer, card, acts, rest, tone, onFollow }:
           : `The harm waits: ${HARM[card.kind] ?? 'Shadow +1'}. Put it right and it never lands; the bold way finds a clue too.`}
       </p>
       <div className="tale-options" role="group" aria-label="What now">
-        <p className="tale-options__head" aria-hidden="true">What now <span className="tale-swipe">swipe ← steady · bold →</span></p>
+        <p className="tale-options__head" aria-hidden="true">What now <span className="tale-swipe" data-teach={!load<boolean>(SWIPED_KEY, false) || undefined}>swipe ← steady · bold →</span></p>
         {ways.map((w) => (
           <button key={w.label} type="button" className="tale-option" data-risk={w.risk} data-attr={w.attr} data-primary={w.i === primary || undefined} onClick={() => onFollow(w.i)}>
             <span className="tale-option__main">
@@ -66,4 +67,24 @@ export function TaleThen({ tale, adventurer, card, acts, rest, tone, onFollow }:
       </div>
     </>
   );
+}
+
+/**
+ * Both rolls on the outcome (Sammon takomo 9, BRDC-HUD-019): the first is no longer lost when
+ * the second beat replaces it, and the outcome's colour is the whole card's, not the last die's.
+ */
+export function TwoRolls({ first, faces, second }: { first: { pass: boolean; faces: number[] }; faces: number[]; second: boolean }): ReactNode {
+  return (
+    <div className="two-rolls">
+      <p className="two-rolls__row" data-pass={first.pass || undefined}><span>1st · {first.pass ? 'passed' : 'missed'}</span><Dice faces={first.faces} /></p>
+      <p className="two-rolls__row" data-pass={second || undefined}><span>2nd · {second ? 'passed' : 'missed'}</span><Dice faces={faces} /></p>
+    </div>
+  );
+}
+
+/** pass · even · fail: both beats passed, one of the two, neither. */
+export function outcomeTone(p: { pass?: boolean; first?: { pass: boolean }; thenIndex?: number; successes?: number; need?: number }): 'pass' | 'even' | 'fail' {
+  if (!p.first || p.thenIndex === undefined) return p.pass ? 'pass' : 'fail';
+  const second = (p.successes ?? 0) >= (p.need ?? 1);
+  return p.first.pass && second ? 'pass' : p.first.pass || second ? 'even' : 'fail';
 }

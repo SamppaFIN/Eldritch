@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.38.0",
+    "date": "2026-12-14",
+    "notes": [
+      "A two-beat card’s outcome shows both rolls — 1st passed, 2nd missed — and its colour is the whole card’s: both, one of the two, or neither.",
+      "A card opened from the Journal goes back to the Journal when closed, and one opened from the Memory to the same moment in the tunnel.",
+      "A card settles before it listens: a swipe in its first half second is not read, so taking the phone out of a pocket cannot choose a way. Until your first swipe, the hint sways to show how."
+    ]
+  },
+  {
     "version": "0.37.0",
     "date": "2026-12-14",
     "notes": [

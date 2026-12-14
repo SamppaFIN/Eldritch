@@ -22,7 +22,7 @@ import { TaleWelcome } from './TaleWelcome.js';
 import { TaleLevel } from './TaleLevel.js';
 import { TaleGrown } from './TaleGrown.js';
 import { usePocket } from './usePocket.js';
-import { OPEN_PAST, marksOf } from './journal.js';
+import { OPEN_PAST, closePast, marksOf } from './journal.js';
 import type { JournalMark } from './useJournalMarks.js';
 import { NightLedger, TaleChapter, TaleSince } from './TaleSince.js';
 import './tale-choice.css';
@@ -118,7 +118,12 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
     return () => window.removeEventListener(OPEN_PAST, open);
   }, []);
   const past = pastKey ? api.journal.find((e) => e.key === pastKey) : undefined;
-  useBackClose(!!past, () => setPastKey(null));
+  // Closed, it goes back where it was opened: the map, the Journal, or the Memory (BRDC-JOURNAL-001).
+  const closePastCard = () => {
+    setPastKey(null);
+    if (closePast()) setPackView('journal');
+  };
+  useBackClose(!!past, closePastCard);
   const packOpen = packView !== null;
   const closePack = () => setPackView(null);
   useBackClose(packOpen, closePack); // issue #15
@@ -222,7 +227,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
       ) : null}
 
       {past ? (
-        <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={() => setPastKey(null)} narrate={settings.narrator} onNarrateAlways={() => onSettings({ ...settings, narrator: true })} adventurer={a} onReplay={api.replay} />
+        <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={closePastCard} narrate={settings.narrator} onNarrateAlways={() => onSettings({ ...settings, narrator: true })} adventurer={a} onReplay={api.replay} />
       ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
 
       {ending && !packOpen ? (

@@ -99,8 +99,29 @@ export const noteReplay = (journal: readonly JournalEntry[], key: string): Journ
 
 /** Ask the tale layer to open a past card (from a map marker or a Journal row). */
 export const OPEN_PAST = 'es3:journal-open';
-export const openPast = (key: string): void => {
-  window.dispatchEvent(new CustomEvent<string>(OPEN_PAST, { detail: key }));
+/**
+ * Where an opened past card goes back to (Sammon takomo 9, BRDC-JOURNAL-001): a card opened
+ * from the Journal returns to it, and one opened from the Memory to the same moment in the
+ * tunnel. A map marker passes nothing, and the card returns to the map.
+ */
+export interface PastReturn { memoryAt: number | null }
+let back: PastReturn | null = null;
+let resume: number | null = null;
+/** On close: true when the card should return to the Journal (and the Memory, if it came from there). */
+export const closePast = (): boolean => {
+  const r = back;
+  back = null;
+  if (r && r.memoryAt !== null) resume = r.memoryAt;
+  return r !== null;
+};
+/** The Memory's moment to reopen at; read on mount, then cleared (`clearResume`). */
+export const peekResume = (): number | null => resume;
+export const clearResume = (): void => {
+  resume = null;
+};
+export const openPast = (key: string, from?: PastReturn): void => {
+  back = from ?? null;
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<string>(OPEN_PAST, { detail: key }));
 };
 
 
