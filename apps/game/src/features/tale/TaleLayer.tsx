@@ -41,6 +41,7 @@ import { useSoundscape } from '../sound/useSoundscape.js';
 import { lightOf, needsYou, sunElevation, type Light } from './ambient.js';
 import { useCardGestures } from './useCardGestures.js';
 import { TaleWalkKind } from './TaleWalkKind.js';
+import { TaleMonster, TaleStory } from './TaleIntro.js';
 
 export interface TaleLayerProps {
   distanceM: number;
@@ -191,7 +192,9 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
 
       {prelude && tale && !packOpen && !welcome ? (
         <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
+          <TaleStory adventurer={a} />
           <TaleChapter adventurer={a} />
+          <TaleMonster adventurer={a} onOpen={() => setPackView('nemesis')} />
           <TaleSince adventurer={a} tale={tale} />
           <h2 id="tale-prelude-title" className="tale-title">{prelude.title}</h2>
           <p className="tale-text">{prelude.text}</p>

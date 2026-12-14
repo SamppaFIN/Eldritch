@@ -129,3 +129,18 @@
 .journal-memory { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; inline-size: 100%; min-block-size: var(--touch-min); margin: 4px 0 10px; padding: 10px 14px; border: 1px solid var(--ark-gold); border-radius: 14px; background: color-mix(in oklch, var(--ark-gold) 10%, var(--ark-night)); color: var(--ark-ink); text-align: start; font: inherit; cursor: pointer; }
 .journal-memory strong { font-family: var(--font-gothic); font-weight: 400; font-size: 1.25rem; color: var(--ark-bone); }
 .journal-memory span { font-size: 0.9rem; color: var(--ark-ink-dim); }
+
+/* BRDC-STORY-006: the walk opens with the story and the monster. */
+.intro-story { display: flex; flex-direction: column; gap: 4px; }
+.intro-story__premise { margin: 0; }
+.intro-road { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 0.82rem; color: var(--ark-ink-dim); }
+.intro-road li { padding: 2px 8px; border: 1px solid color-mix(in oklch, var(--ark-brass) 35%, transparent); border-radius: 999px; }
+.intro-road li[aria-current] { border-color: var(--ark-ochre); color: var(--ark-ochre); }
+.intro-monster { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 8px; border: 1px solid var(--ark-blood-deep); border-radius: 14px; background: var(--ark-night); }
+.intro-monster__art img { display: block; width: 100%; height: auto; max-height: 120px; object-fit: cover; border-radius: 8px; filter: brightness(var(--light)) saturate(var(--light)); }
+.intro-monster .nem-name { margin: 0; }
+.intro-monster .tale-text, .intro-monster .tale-foot { margin: 0; }
+.intro-monster__head { margin: 6px 0 0; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ark-blood); }
+.intro-monster__when { color: var(--ark-ochre); }
+.intro-monster[data-tonight] { border-color: var(--ark-blood); box-shadow: 0 0 18px color-mix(in oklch, var(--ark-blood) 35%, transparent); }
+.intro-monster .tale-link { align-self: flex-start; }

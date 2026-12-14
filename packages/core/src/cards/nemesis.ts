@@ -10,7 +10,7 @@ import { chapterOf } from './story.js';
 import { foeOf } from './ways.js';
 import type { Adventurer, EncounterCard } from './types.js';
 
-export { NEMESIS_LORE, type NemesisLore } from './content/nemeses.js';
+export { NEMESIS_LORE, WAKES_UNKNOWN, WAKE_STAKES, type NemesisLore } from './content/nemeses.js';
 
 const hash = (s: string): number => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 17);
 

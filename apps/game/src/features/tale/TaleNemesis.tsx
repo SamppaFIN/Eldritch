@@ -4,7 +4,7 @@
  * Its picture comes out of the dark a layer at a time; each locked layer says what opens it.
  */
 import type { CSSProperties } from 'react';
-import { SPECIAL_TEXT, foeOf, nemesis, toughnessFor } from '@es3/core';
+import { SPECIAL_TEXT, WAKES_UNKNOWN, WAKE_STAKES, foeOf, nemesis, toughnessFor } from '@es3/core';
 import type { Adventurer } from '@es3/core';
 import { artFor } from './cardArt.js';
 
@@ -38,6 +38,10 @@ export function TaleNemesis({ adventurer }: { adventurer: Adventurer }) {
 
       <p className="char-label">Its nature</p>
       {n.known >= 2 ? <p className="tale-text">{n.lore.nature}</p> : <Locked what="Its nature" when="chapter 4, or when you meet it" />}
+
+      <p className="char-label">If it wakes</p>
+      <p className="tale-text">{n.known >= 2 ? n.lore.wakes : WAKES_UNKNOWN}</p>
+      <p className="tale-foot">{WAKE_STAKES}</p>
 
       <p className="char-label">Its numbers</p>
       {n.known >= 3 ? (

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.37.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Every walk now opens with the story and the monster: the season in one breath, the chapters told so far, and the last monster lit as far as you know it — what happens if it wakes, and how many walks until it does.",
+      "The last monster’s own page has an If it wakes section."
+    ]
+  },
+  {
     "version": "0.36.0",
     "date": "2026-12-12",
     "notes": [
