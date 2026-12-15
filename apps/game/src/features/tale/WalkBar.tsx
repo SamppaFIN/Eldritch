@@ -120,7 +120,7 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
       ) : null}
       <div className="walk-bar__do">
         {/* With cards stacked, the stack is the one card button (play-test v0.25.0). */}
-        {a.ended || (tale && !canSkip) || (stacked > 0 && !tale?.current) ? null : walk?.done && !tale ? (
+        {a.ended || (tale && !canSkip) || (tale && stacked > 0 && !tale.current) ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
         ) : (
           <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : 'Begin now'}</Liquid>

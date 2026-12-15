@@ -208,7 +208,9 @@ export function useTale({ distanceM, ready = true, at, point, sound, vibration, 
       const a = cur.adventurer;
       if (!a || !cur.saved.tale) return cur;
       const e = endTale(cur.saved.tale, a, Math.random);
-      return { ...cur, adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null }, idleFrom: cur.saved.walkedM };
+      // The pocket's stack ends with its walk (Infinite 2026-12-15: cards left waiting kept
+      // the next walk's button from coming back).
+      return { ...cur, adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null, queue: [] }, idleFrom: cur.saved.walkedM };
     });
   }, []);
 

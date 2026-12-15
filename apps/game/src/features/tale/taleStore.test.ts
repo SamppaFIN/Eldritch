@@ -20,3 +20,18 @@ describe('the tale’s own distance and clock', () => {
     expect(localDay(new Date(2026, 11, 2, 0, 1).getTime())).toBe('2026-12-02');
   });
 });
+
+describe('the pocket’s stack ends with its walk (Infinite 2026-12-15)', () => {
+  it('a save with no tale loads with no stacked cards', async () => {
+    const { loadTale, saveTale } = await import('./taleStore.js');
+    const store = new Map<string, string>();
+    Object.assign(globalThis, { localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) } });
+    saveTale({ ...loadTale(0, 0, 't1:'), tale: null, queue: [{ cardId: 'ghoul', at: 0 } as never] }, 't1:');
+    expect(loadTale(0, 0, 't1:').queue).toEqual([]);
+    // …while a tale still running keeps its stack.
+    const { beginTale } = await import('@es3/core');
+    const tale = beginTale({ cls: 'medium', seed: 's', day: '2026-12-15', zone: 'northern', fast: true, now: 0, distanceM: 0 });
+    saveTale({ ...loadTale(0, 0, 't1:'), tale, queue: [{ cardId: 'ghoul', at: 0 } as never] }, 't1:');
+    expect(loadTale(0, 0, 't1:').queue).toHaveLength(1);
+  });
+});

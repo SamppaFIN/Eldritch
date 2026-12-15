@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.41.1",
+    "date": "2026-12-15",
+    "notes": [
+      "Ending a walk while cards waited in your pocket no longer leaves the next walk without its Begin button. The waiting cards end with their walk, and a phone already stuck this way is put right when the game opens."
+    ]
+  },
+  {
     "version": "0.41.0",
     "date": "2026-12-15",
     "notes": [
