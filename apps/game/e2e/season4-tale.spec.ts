@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openMap } from './hearth.js';
+import { openMap, wakeUp } from './hearth.js';
 import { playRoute } from './playback.js';
 
 /**
@@ -41,7 +41,7 @@ function gpxVisit(to: { lat: number; lng: number }): string {
 }
 
 /** Answer whatever the card asks, then walk on. */
-async function resolve(page: Page): Promise<void> {
+async function resolve(page: Page, onResult?: () => Promise<void>): Promise<void> {
   // A monster is a fight of up to three rounds (combat.ts): keep choosing until it ends.
   const walkOn = page.getByRole('button', { name: 'Walk on' });
   for (let round = 0; round < 4 && !(await walkOn.isVisible().catch(() => false)); round += 1) {
@@ -52,6 +52,7 @@ async function resolve(page: Page): Promise<void> {
     await page.waitForTimeout(300);
     if (await keep.isVisible().catch(() => false)) await keep.click();
   }
+  await onResult?.();
   await walkOn.click();
 }
 
@@ -70,7 +71,7 @@ test('Season 4 preview: a story begins, a card arrives on the walk, the tale end
   await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toHaveCount(0);
   await expect(page.locator('.tale-sheet[data-kind="prelude"]')).toBeVisible();
   await shot(page, 'tale-prelude');
-  await page.getByRole('button', { name: 'I am awake' }).click(); // the welcome (TaleWelcome)
+  await wakeUp(page);
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
 
   // Six and a half minutes of walking at ×60: the first card comes after a minute and 50 m.
@@ -98,7 +99,7 @@ test('the demo walk: tap a calling, the phone walks the lake, cards come (Infini
   await expect(page.getByRole('button', { name: '← Exit demo' })).toBeVisible();
   await page.getByRole('button', { name: /The Medium/ }).click();
   await expect(page.getByRole('group', { name: 'Demo walk' })).toBeVisible();
-  await page.getByRole('button', { name: 'I am awake' }).click(); // the welcome (TaleWelcome)
+  await wakeUp(page);
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
   await page.getByRole('button', { name: /Speed ×8/ }).click(); // ×16
 
@@ -130,7 +131,7 @@ test('a landmark deals its own card: the healing shrine mends (BRDC-ANCHOR-001)'
   await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
   await openMap(page, HERE);
   await page.getByRole('button', { name: /The Medium/ }).click();
-  await page.getByRole('button', { name: 'I am awake' }).click(); // the welcome (TaleWelcome)
+  await wakeUp(page);
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
 
   // Walk to the shrine and linger: once a minute and 50 m have passed, the place's own card
@@ -157,7 +158,7 @@ test('the pack: who you are, what you carry, and the calm pace (BRDC-ADVENTURER-
   await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
   await openMap(page, HERE);
   await page.getByRole('button', { name: /The Dockworker/ }).click();
-  await page.getByRole('button', { name: 'I am awake' }).click(); // the welcome (TaleWelcome)
+  await wakeUp(page);
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
   await page.getByRole('button', { name: 'Pack', exact: true }).click();
   const pack = page.locator('.tale-sheet[data-kind="landmark"]');
@@ -210,7 +211,7 @@ test('a story told: into the Chronicles, one item handed on (SEASON4-RULES §4)'
   await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toBeVisible();
   await expect(page.getByText(/You will carry Ice Pick, left to you by Mara/)).toBeVisible();
   await page.getByRole('button', { name: /The Medium/ }).click();
-  await page.getByRole('button', { name: 'I am awake' }).click(); // the welcome (TaleWelcome)
+  await wakeUp(page);
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
   await page.getByRole('button', { name: 'Pack', exact: true }).click();
   const pack = page.locator('.tale-sheet[data-kind="landmark"]');
@@ -225,7 +226,7 @@ test('Season 4 maps only the ground: a hex is not a button, and there is no Keep
   await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
   await openMap(page, HERE);
   await page.getByRole('button', { name: /The Surveyor/ }).click();
-  await page.getByRole('button', { name: 'I am awake' }).click(); // the welcome (TaleWelcome)
+  await wakeUp(page);
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
   // Where the player stands — the Hearth's own hex — and two beside it.
   const view = page.viewportSize()!;
@@ -236,4 +237,42 @@ test('Season 4 maps only the ground: a hex is not a button, and there is no Keep
   await expect(page.locator('.cell-panel')).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await shot(page, 'tale-ground-only');
+});
+
+test('a new adventurer is welcomed in three pages; a card keeps its numbers behind Details (BRDC-ONBOARD-010, BRDC-UI2030-006)', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.addInitScript(() => window.localStorage.setItem('es3:preview-s4', JSON.stringify({ v: 1, d: true })));
+  await openMap(page, HERE);
+  await expect(page.getByText(/^Welcome, adventurer\./)).toBeVisible();
+  await page.getByRole('button', { name: /demo walk/ }).click();
+  await page.getByRole('button', { name: /The Librarian/ }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome, Librarian' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'How a walk goes' })).toBeFocused();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByText('Chapter 1 of 7')).toBeVisible();
+  await expect(page.getByText(/^Act 1 · 0\/2 clues$/)).toBeVisible();
+  await expect(page.getByText(/^Level 0 · 0\/\d+ XP$/)).toBeVisible();
+  await page.getByRole('button', { name: 'I am awake' }).click();
+
+  // The prelude: the monster on one line, its story behind it.
+  await expect(page.getByText('Something waits')).toBeVisible();
+  await expect(page.getByText('If it wakes.')).toBeHidden();
+  await page.getByText('Something waits').click();
+  await expect(page.getByText('If it wakes.')).toBeVisible();
+  await page.getByRole('button', { name: 'Walk', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Next card →' }).click();
+  const card = page.locator('.tale-sheet');
+  await expect(card.locator('.tale-option').first()).toBeVisible();
+  await expect(card.getByText(/ · need \d/)).toHaveCount(0);
+  await card.getByRole('button', { name: 'Details' }).click();
+  await expect(card.getByText(/ · need \d/).first()).toBeVisible();
+  await card.getByRole('button', { name: 'Details' }).click();
+  await resolve(page, async () => {
+    // Nothing is lost: the lines the sum was made of are one tap away.
+    await expect(card.locator('.tale-more .tale-events')).toBeHidden();
+    await card.getByText('What happened').click();
+    await expect(card.locator('.tale-more .tale-events')).toBeVisible();
+  });
 });

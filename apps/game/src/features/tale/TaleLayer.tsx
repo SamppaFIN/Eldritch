@@ -7,8 +7,7 @@
  * walker of its own and keeps its own save; the story underneath is the same code.
  */
 import { useEffect, useMemo, useState } from 'react';
-import type { CSSProperties } from 'react';
-import { HORROR_FLIP, INSANITY_END, auroraOn, classOf, load, saveNow, mythosFor, preludeOf, taleActNeed, taleShadowThreshold, winterWeather } from '@es3/core';
+import { HORROR_FLIP, INSANITY_END, auroraOn, load, saveNow, mythosFor, preludeOf, winterWeather } from '@es3/core';
 import type { Adventurer, GameRepository, LatLng, LevelChoice } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
@@ -16,7 +15,7 @@ import { TaleHud } from './TaleHud.js';
 import { TalePack, type PackView } from './TalePack.js';
 import { TaleSuccession } from './TaleSuccession.js';
 import { WalkBar } from './WalkBar.js';
-import { CALLING, TaleOpening } from './TaleOpening.js';
+import { TaleOpening } from './TaleOpening.js';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleWelcome } from './TaleWelcome.js';
 import { TaleLevel } from './TaleLevel.js';
@@ -24,7 +23,7 @@ import { TaleGrown } from './TaleGrown.js';
 import { usePocket } from './usePocket.js';
 import { OPEN_PAST, closePast, marksOf } from './journal.js';
 import type { JournalMark } from './useJournalMarks.js';
-import { NightLedger, TaleChapter, TaleSince } from './TaleSince.js';
+import { NightLedger } from './TaleSince.js';
 import './tale-choice.css';
 import { TermSheet } from './TaleTerms.js';
 import { useBackClose } from '../../lib/useBackClose.js';
@@ -36,12 +35,12 @@ import './arkham.css';
 import './ark-design.css';
 import './small-screens.css';
 import './tila.css';
+import './essentials.css';
 import { TalePastCard } from './TalePastCard.js';
 import { useSoundscape } from '../sound/useSoundscape.js';
 import { lightOf, needsYou, sunElevation, type Light } from './ambient.js';
 import { useCardGestures } from './useCardGestures.js';
-import { TaleWalkKind } from './TaleWalkKind.js';
-import { TaleMonster, TaleStory } from './TaleIntro.js';
+import { TalePrelude } from './TalePrelude.js';
 import { useHallSync } from './useHall.js';
 
 export interface TaleLayerProps {
@@ -168,7 +167,6 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
   }, [focused, light]);
 
   if (!a) return <TaleOpening demo={demo} heirloom={api.heirloom} from={api.chronicles[0]?.name} onPick={(cls) => api.create('', cls)} onDemo={onDemo} onExit={onExit} />;
-  const cls = classOf(a.cls);
   const weather = sky.winter ? winterWeather(sky.seed, at) : null;
   const aurora = sky.winter ? auroraOn(sky.seed, at) : null;
   // Tomorrow's paper: the season's own, or the coming one's from its seed (play-test finding 7).
@@ -194,39 +192,18 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} chronicles={api.chronicles} now={at} /> : null}
 
       {welcome && tale && !packOpen ? (
-        <TaleWelcome adventurer={a} tale={tale} calm={calm} onReady={(name) => { if (name !== a.name) api.rename(name); saveNow(`${ns}tale-welcomed`, welcomeKey); setWelcomed(welcomeKey); }} />
+        <TaleWelcome adventurer={a} tale={tale} calm={calm} seasoned={api.chronicles.length > 0} onReady={(name) => { if (name !== a.name) api.rename(name); saveNow(`${ns}tale-welcomed`, welcomeKey); setWelcomed(welcomeKey); }} />
       ) : null}
 
       {prelude && tale && !packOpen && !welcome ? (
-        <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}>{cls.name}</span>}>
-          <TaleStory adventurer={a} />
-          {/* The kind of walk first, under the story (BRDC-UI2030-005, play-test v0.40.0). */}
-          <TaleWalkKind onPick={(k) => {
+        <TalePrelude
+          prelude={prelude} tale={tale} adventurer={a} weather={weather} aurora={aurora}
+          onKind={(k) => {
             onSettings({ ...settings, calmPace: k.calm, narrator: k.narrator });
             if (pocket.byHand !== k.pocket) pocket.toggle();
-          }} />
-          <TaleChapter adventurer={a} />
-          <TaleMonster adventurer={a} onOpen={() => setPackView('nemesis')} />
-          <TaleSince adventurer={a} tale={tale} />
-          <h2 id="tale-prelude-title" className="tale-title">{prelude.title}</h2>
-          <p className="tale-text">{prelude.text}</p>
-          {prelude.footnote ? <p className="tale-foot">¹ {prelude.footnote}</p> : null}
-          {a.tales < 2 ? (
-            <>
-              <p className="tale-note tale-gift" style={{ '--calling': CALLING[a.cls].colour } as CSSProperties}><strong>{cls.ability.name}.</strong> {cls.ability.text}</p>
-              <p className="tale-foot"><strong>{cls.weakness.name}.</strong> {cls.weakness.text}</p>
-            </>
-          ) : null}
-          <p className="tale-note">Act 1 needs {taleActNeed(tale)} clues; the Shadow turns at {taleShadowThreshold(tale)}. Finish acts before it turns: every card moves the Shadow one step, and a missed test one more — a monster you miss follows you instead. A 5 or 6 on a die is a success. The first card comes in about a minute.</p>
-          {weather === 'storm' || aurora?.spell ? (
-            <p className="tale-note pack-sky">
-              {[weather === 'storm' ? 'Snowstorm tonight: every test needs one more success.' : '', aurora?.spell ? `${aurora.name}: spells ${aurora.spell > 0 ? 'roll a die more' : 'roll a die fewer'}.` : ''].filter(Boolean).join(' ')}
-            </p>
-          ) : null}
-          <div className="tale-actions tale-actions--stick">
-            <Liquid onClick={() => setPreludeRead(tale.id)}>Walk</Liquid>
-          </div>
-        </TaleFrame>
+          }}
+          onMonster={() => setPackView('nemesis')} onWalk={() => setPreludeRead(tale.id)}
+        />
       ) : null}
 
       {past ? (

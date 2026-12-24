@@ -9,6 +9,7 @@ import type { Adventurer, EncounterCard, TaleState } from '@es3/core';
 import { Dice } from './TaleCard.js';
 import { Linked } from './TaleTerms.js';
 import { SWIPED_KEY } from './gestures.js';
+import { Changes, WaysHead } from './TaleDetails.js';
 
 export interface TaleThenProps {
   tale: TaleState;
@@ -18,6 +19,8 @@ export interface TaleThenProps {
   rest: readonly string[];
   tone: (e: string) => 'bad' | undefined;
   onFollow: (index: number) => void;
+  details: boolean;
+  onDetails: () => void;
 }
 
 /** What a miss in the first roll would cost, said before the second beat is rolled. */
@@ -27,7 +30,7 @@ const HARM: Readonly<Record<string, string>> = {
   gate: '−2 Mind and Shadow +1',
 };
 
-export function TaleThen({ tale, card, acts, rest, tone, onFollow }: TaleThenProps): ReactNode {
+export function TaleThen({ tale, card, acts, rest, tone, onFollow, details, onDetails }: TaleThenProps): ReactNode {
   const p = tale.current;
   const first = p?.first;
   if (!p || !first) return null;
@@ -48,21 +51,21 @@ export function TaleThen({ tale, card, acts, rest, tone, onFollow }: TaleThenPro
       {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
       <p className="tale-text tale-then">{then.text}</p>
       <div className="tale-options" role="group" aria-label="What now">
-        <p className="tale-options__head" aria-hidden="true">What now <span className="tale-swipe" data-teach={!load<boolean>(SWIPED_KEY, false) || undefined}>swipe ← steady · bold →</span></p>
+        <WaysHead details={details} onDetails={onDetails}>What now <span className="tale-swipe" data-teach={!load<boolean>(SWIPED_KEY, false) || undefined}>swipe ← steady · bold →</span></WaysHead>
         {ways.map((w) => (
           <button key={w.label} type="button" className="tale-option" data-risk={w.risk} data-attr={w.attr} data-primary={w.i === primary || undefined} onClick={() => onFollow(w.i)}>
             <span className="tale-option__main">
               <span className="tale-option__label">{w.label}</span>
-              <span className="tale-option__odds">
-                {w.dice} dice, need {w.need} · ≈{thenChance(w.i)} % · {first.pass ? (w.i === 0 ? '+1 clue' : '+2 clues, maybe a find') : w.i === 0 ? 'no harm' : 'no harm, +1 clue'}
-              </span>
+              <span className="tale-option__odds">{first.pass ? (w.i === 0 ? '+1 clue' : '+2 clues, maybe a find') : w.i === 0 ? 'no harm' : 'no harm, +1 clue'}</span>
+              {details ? <span className="tale-option__odds">{w.dice} dice · need {w.need} · ≈{thenChance(w.i)} %</span> : null}
             </span>
             <strong className="tale-option__risk">{w.risk}</strong>
           </button>
         ))}
       </div>
       <p className="tale-foot">{first.pass ? 'A miss raises the Shadow; you keep what you won.' : `A miss: ${HARM[card.kind] ?? 'Shadow +1'}.`}</p>
-      {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
+      <Changes events={rest} />
+      {details && rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
     </>
   );
 }

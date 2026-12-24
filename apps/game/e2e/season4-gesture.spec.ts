@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { CDPSession, Page } from '@playwright/test';
-import { openMap } from './hearth.js';
+import { openMap, wakeUp } from './hearth.js';
 
 /**
  * BRDC-UI2030-004 — Ele with a finger, not a mouse: on a card's second beat a touch swipe
@@ -50,7 +50,7 @@ test('a touch swipe chooses the second beat’s way, and another walks on', asyn
   await openMap(page, HERE);
   await page.getByRole('button', { name: /demo walk/ }).click();
   await page.getByRole('button', { name: /The Medium/ }).click();
-  await page.getByRole('button', { name: 'I am awake' }).click();
+  await wakeUp(page);
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
   await page.getByRole('button', { name: /Speed ×8/ }).click();
   expect(await untilSecondBeat(page)).toBe(true);

@@ -29,20 +29,21 @@ export function TaleStory({ adventurer }: { adventurer: Adventurer }) {
 
 export function TaleMonster({ adventurer, onOpen }: { adventurer: Adventurer; onOpen: () => void }) {
   const m = walkIntro(adventurer).monster;
+  // One line until it is asked for (BRDC-UI2030-006); open on the night it wakes.
   return (
-    <section className="intro-monster" aria-label="The last monster" style={{ '--light': LIGHT[m.known] } as CSSProperties} data-tonight={m.walksLeft === 0 || undefined}>
-      <div className="intro-monster__art"><img src={artFor(m.id, 'monster')} alt="" width={552} height={200} decoding="async" /></div>
-      <p className="char-box__label">What waits · <span className="intro-monster__when">{m.when}</span></p>
-      <h3 className="nem-name">{m.name}</h3>
+    <details className="intro-monster" style={{ '--light': LIGHT[m.known] } as CSSProperties} data-tonight={m.walksLeft === 0 || undefined} open={m.walksLeft === 0 || undefined}>
+      <summary className="intro-monster__row">
+        <img className="intro-monster__thumb" src={artFor(m.id, 'monster')} alt="" width={552} height={200} decoding="async" />
+        <span className="intro-monster__what">
+          <strong className="nem-name">{m.name}</strong>
+          <span className="intro-monster__when">{m.when}</span>
+        </span>
+      </summary>
       <p className="tale-text nem-epithet">{m.line}</p>
       {m.prowls ? <p className="tale-note">{m.prowls}</p> : null}
-      {/* Folded, so the prelude stays short (BRDC-UI2030-005); open on the night it wakes. */}
-      <details className="intro-monster__wake" open={m.walksLeft === 0 || undefined}>
-        <summary className="intro-monster__head">If it wakes</summary>
-        <p className="tale-text">{m.wakes}</p>
-        <p className="tale-foot">{m.stakes}</p>
-      </details>
+      <p className="tale-text"><strong>If it wakes.</strong> {m.wakes}</p>
+      <p className="tale-foot">{m.stakes}</p>
       <button type="button" className="tale-link" onClick={onOpen}>Its own page ›</button>
-    </section>
+    </details>
   );
 }

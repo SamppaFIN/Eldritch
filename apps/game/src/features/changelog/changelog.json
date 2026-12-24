@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.42.0",
+    "date": "2026-12-24",
+    "notes": [
+      "A new adventurer is welcomed in three short pages: who you are, how a walk goes, and how far there is to go — the chapter, tonight’s act and your level.",
+      "Cards show what matters: each way, what it pays and its chance in a word. Tap Details for the dice and what each way needs; the game remembers your choice.",
+      "After a card, what changed is added up in one row, such as −2 Mind and Shadow +1. The rest waits under What happened.",
+      "The prelude is shorter: tonight’s chapter, what kind of walk, and the monster on one line. Tap the monster, or More about tonight, to read on.",
+      "Coming back, you are greeted by name and shown your level, your walking days and your last walk. The epilogue names the next chapter."
+    ]
+  },
+  {
     "version": "0.41.1",
     "date": "2026-12-15",
     "notes": [

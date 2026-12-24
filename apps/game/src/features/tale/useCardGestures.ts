@@ -27,7 +27,7 @@ export function useCardGestures(tale: TaleState | null, moves: CardMoves): void 
     let pts: Pt[] | null = null;
     const down = (e: PointerEvent) => {
       const el = e.target as Element | null;
-      if (e.button > 0 || !el?.closest?.('.tale-sheet') || el.closest('button, a, input, textarea, select, label')) return;
+      if (e.button > 0 || !el?.closest?.('.tale-sheet') || el.closest('button, a, input, textarea, select, label, summary')) return;
       if (!settled(e.timeStamp, changedAt.current)) return;
       pts = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
     };

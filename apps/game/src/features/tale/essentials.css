@@ -1,0 +1,77 @@
+/*
+ * Only what matters, the rest on a tap (BRDC-UI2030-006), and the welcome's three pages
+ * (BRDC-ONBOARD-010). Tokens only; touch targets 44 px.
+ */
+
+/* The fold: one quiet line with a chevron, the same everywhere. */
+.tale-more { border-top: 1px solid var(--ark-line); }
+.tale-more summary, .ways-head__more { font-family: var(--font-serif); font-size: 0.95rem; color: var(--ark-ink-dim); cursor: pointer; }
+.tale-more summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--touch-min); list-style: none; }
+.tale-more summary::-webkit-details-marker, .intro-monster__row::-webkit-details-marker { display: none; }
+.tale-more summary::after, .intro-monster__row::after, .ways-head__more::after { content: '›'; content: '›' / ''; margin-left: 6px; transition: rotate var(--dur-fast) var(--ease); }
+.tale-more[open] summary::after, .intro-monster[open] .intro-monster__row::after, .ways-head__more[aria-expanded='true']::after { rotate: 90deg; }
+.tale-more summary:focus-visible, .intro-monster__row:focus-visible, .ways-head__more:focus-visible { outline: 2px solid var(--sacred-gold); outline-offset: 2px; border-radius: var(--radius-sm); }
+.tale-more__body { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-2); font-size: 0.98rem; line-height: 1.34; color: var(--ark-ink); }
+.tale-more__body p { margin: 0; }
+.tale-more__title { margin: var(--space-1) 0 0; font-family: var(--font-gothic); font-weight: 400; font-size: 1.35rem; color: var(--ark-bone); }
+
+/* The ways' head, with Details at its right. */
+.ways-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.ways-head__more { flex: none; display: inline-flex; align-items: center; min-height: var(--touch-min); min-width: var(--touch-min); padding: 0 4px; border: 0; background: none; }
+
+/* What changed: the sum, as chips. The sign says it too, so colour is never alone. */
+.tale-changes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tale-changes li { padding: 4px 10px; border: 1px solid currentcolor; border-radius: 10px; background: var(--ark-night); font-size: 0.95rem; font-weight: 600; color: var(--ark-clue); }
+.tale-changes li[data-tone='bad'] { color: var(--ark-blood); }
+
+/* The monster on one line, until it is asked for. */
+.intro-monster { display: block; padding: 0 12px; }
+.intro-monster > p.tale-text, .intro-monster > p.tale-note, .intro-monster > p.tale-foot { margin-top: 8px; }
+.intro-monster__row { display: flex; align-items: center; gap: 12px; min-height: 64px; cursor: pointer; list-style: none; }
+.intro-monster__thumb { flex: none; width: 72px; height: 44px; object-fit: cover; border-radius: 8px; filter: brightness(var(--light)) saturate(var(--light)); }
+.intro-monster__what { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 0.95rem; }
+.intro-monster__what .nem-name { font-size: 1.35rem; line-height: 1.1; }
+
+/* Since your last walk: a greeting and where you stand. */
+.tale-since__back { margin: 0; font-family: var(--font-gothic); font-size: 1.35rem; color: var(--ark-bone); }
+.tale-since__level { display: flex; justify-content: space-between; margin: 0; font-size: var(--text-sm); color: var(--ark-ink); }
+.night-ledger .night-ledger__next { margin-top: 8px; }
+
+/* The welcome. */
+.tale-steps { gap: var(--space-2); font-size: 1.06rem; line-height: 1.34; }
+.road { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.road__track { display: flex; flex-direction: column; gap: 4px; }
+.road__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); margin: 0; color: var(--ark-ink-dim); }
+.road__head strong { font-family: var(--font-gothic); font-weight: 400; font-size: 1.35rem; color: var(--ark-bone); }
+.road__what { margin: 0; line-height: 1.34; color: var(--ark-ink); }
+.welcome-turn { flex-wrap: nowrap; }
+.welcome-turn > .liquid { flex: 1 1 0; padding-inline: var(--space-2); white-space: nowrap; }
+.welcome-turn > .liquid:last-child { flex-grow: 1.6; }
+.road .tale-chapter__dots { display: flex; }
+.road .tale-chapter__dots i { flex: 1; height: 8px; border-radius: 4px; }
+
+/* The prelude's picture gives its room to the question under it. */
+.tale-chapter__art { max-height: 14vh; }
+
+/* The rolls on one line each: hits are ringed in gold, and the row says how it went. */
+.two-rolls__row .tale-dice { flex-wrap: nowrap; gap: 4px; }
+.two-rolls__row .tale-die { width: 26px; height: 26px; border-radius: 6px; }
+.two-rolls__row .tale-die--hit { box-shadow: 0 0 0 2px var(--ark-gold); }
+.two-rolls__row .tale-dice__sum { display: none; }
+
+/* A first-time note is a full touch target (BRDC-UI-006). */
+details.tale-new { padding-block: 0; }
+details.tale-new summary { display: flex; align-items: center; flex-wrap: wrap; gap: 0 5px; min-height: var(--touch-min); }
+
+/* A card in front covers the chips under the tiles on a phone: put them away whole, never cut in half. */
+@media (max-width: 719px) {
+  :root[data-tale]:has(.tale-sheet) .tale-hud__row { visibility: hidden; }
+}
+/* Short phones: in the second beat the picture gives way, so both ways fit. */
+@media (max-height: 640px) {
+  :root[data-tale] .tale-sheet:has(.tale-then) .tale-art img { max-height: 8vh; }
+  .tale-sheet:has(.tale-then) .tale-face { gap: var(--space-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tale-more summary::after, .intro-monster__row::after, .ways-head__more::after { transition: none; }
+}

@@ -115,3 +115,11 @@ export async function enableLoopClosure(page: Page): Promise<void> {
     window.localStorage.setItem('es3:settings', JSON.stringify(envelope));
   });
 }
+
+/** Season 4's welcome: three short pages for a new walker, one after a story told (BRDC-ONBOARD-010). */
+export async function wakeUp(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { name: /^Welcome, / })).toBeVisible();
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  while (await next.isVisible()) await next.click();
+  await page.getByRole('button', { name: 'I am awake' }).click();
+}

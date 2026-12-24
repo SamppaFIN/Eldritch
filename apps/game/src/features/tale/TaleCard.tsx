@@ -20,6 +20,7 @@ import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
 import { artFor } from './cardArt.js';
 import { TaleThen, TwoRolls, outcomeTone } from './TaleThen.js';
+import { Changes, TaleMore, WaysHead, useDetails } from './TaleDetails.js';
 
 /** What each way of a fight does, beside its dice. */
 const WAY_NOTE: Readonly<Record<string, string>> = { attack: 'each 5–6 hits', defend: 'no blow, +1 die next', flee: 'away, no clue' };
@@ -28,9 +29,8 @@ const KIND: Readonly<Record<string, string>> = { scene: 'Scene', monster: 'Monst
 
 export const gainedLabel = (id: string | undefined): string | null => (!id ? null : id === 'mind' ? '+1 Mind' : `Gained: ${gainedWithEffect(id)}`);
 
-/** What an option needs and pays, in the row's own words (play-test 2026-12-05, finding 4). */
-const odds = (dice: number, need: number, clues: number): string =>
-  `${dice} ${dice === 1 ? 'die' : 'dice'} · need ${need} · ${clues ? `+${clues} clue${clues === 1 ? '' : 's'}` : 'no clue'}`;
+/** What an option pays: always on its row. What it needs is behind Details (BRDC-UI2030-006). */
+const pays = (clues: number): string => (clues ? `+${clues} clue${clues === 1 ? '' : 's'}` : 'no clue');
 
 /** Pips on a bone die (Claude Design board 3), as a 3×3 grid of places. */
 const PIPS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
@@ -61,6 +61,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const p = tale.current;
   const card = p ? taleCard(p.cardId) : undefined;
   const [extras, setExtras] = useState<Extras>({});
+  const [details, toggleDetails] = useDetails();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     setExtras({});
@@ -117,46 +118,48 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
       artTone={foe && p.phase === 'result' ? (p.pass ? 'good' : p.message?.startsWith('You get away') ? 'away' : 'bad') : undefined}
       artNote={foe ? (p.phase === 'result' ? (p.pass ? 'Beaten' : p.message?.startsWith('You get away') ? 'Left behind' : 'Still standing') : `Might ${foe.might} · ${left} hit${left === 1 ? '' : 's'} left`) : undefined}>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
-      {tale.encounters === 1 && p.phase === 'choose' ? (
+      {details && tale.encounters === 1 && p.phase === 'choose' ? (
         // The prelude, folded into the first card's top line, in case it went unread (findings 7, 10).
         <p className="tale-note tale-first">{[`Chapter ${chapterOf(adventurer).n} of ${chapterOf(adventurer).of} · ${chapterOf(adventurer).chapter.title}`, tale.firstToday ? '+1 die: first walk today' : '', ...(tale.news ?? [])].filter(Boolean).join(' · ')}</p>
       ) : null}
-      {/* With a reward to choose, the scene steps aside so the choice sits above Walk on (play-test v0.25.0, finding 3). */}
-      {(p.phase === 'result' && tale.offer) || p.phase === 'then' ? null : <p className="tale-text">{card.text}</p>}
-      {p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
+      {/* Read once, when the card comes; after the roll it waits in What happened (BRDC-UI2030-006). */}
+      {p.phase === 'choose' && !p.fight ? <p className="tale-text">{card.text}</p> : null}
+      {p.phase === 'choose' && !p.fight ? <Changes events={p.events} /> : null}
+      {details && p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
 
       {p.phase === 'choose' ? (
         <>
           {monster ? <FirstTip id="fight" short="fights go in rounds.">Attack hits on each 5–6 until it falls; hold your ground to take no blow and gain a die; or flee. A miss lets it strike.</FirstTip> : null}
           {special ? <p className="tale-foe"><strong>Special.</strong> {SPECIAL_TEXT[special]}{special === 'deep' ? ` You hold ${adventurer.mythos ?? 0} Mythos card${adventurer.mythos === 1 ? '' : 's'}${adventurer.mythos ? '.' : ' — the steps can buy one.'}` : ''}</p> : null}
           {p.fight && p.faces ? <Dice faces={p.faces} /> : null}
-          {p.fight && after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
-          {tale.encounters === 1 || tale.streak >= 2 ? (
+          {p.fight ? <Changes events={after} /> : null}
+          {details && p.fight && after.length ? <ul className="tale-events">{after.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
+          {details && (tale.encounters === 1 || tale.streak >= 2) ? (
             <p className="tale-note">
               {[tale.encounters === 1 ? 'A 5 or 6 on a die is a success.' : '', tale.streak >= 2 ? 'Second wind: +1 die after two misses.' : ''].filter(Boolean).join(' ')}
             </p>
           ) : null}
           <div className="tale-options" role="group" aria-label="Choose a way">
-            <p className="tale-options__head" aria-hidden="true">Choose a way</p>
+            <WaysHead details={details} onDetails={toggleDetails}>Choose a way</WaysHead>
             {ways.map(({ o, i, dice, need, risk, way }) => {
-              const sub = way === 'attack' ? `${dice} ${dice === 1 ? 'die' : 'dice'} · ≈${Math.round(dice / 3)} hit${Math.round(dice / 3) === 1 ? '' : 's'} of ${hitsLeft}` : way ? `${dice} ${dice === 1 ? 'die' : 'dice'} · ${WAY_NOTE[way]}` : odds(dice, need, clueReward(card, need));
-              const more = !way && i > 0 && clueReward(card, need) > clueReward(card, optionNeed(p.diff, 0)) ? ' · pays more' : '';
+              const sub = way === 'attack' ? `≈${Math.round(dice / 3)} hit${Math.round(dice / 3) === 1 ? '' : 's'} of ${hitsLeft}` : way ? WAY_NOTE[way] : pays(clueReward(card, need));
               return (
                 <button key={o.label} type="button" className="tale-option" data-risk={risk} data-attr={o.attr} data-primary={i === primary || undefined} disabled={risk === 'needs help' && !stuck} onClick={() => api.choose(i, extras)}>
                   <span className="tale-option__main">
                     <span className="tale-option__label">{o.label}</span>
-                    <span className="tale-option__odds"><span className="tale-option__attr">{ATTRIBUTE_NAME[wayAttr(card, adventurer, i)]}</span> · {sub}{more}</span>
+                    <span className="tale-option__odds">{sub}</span>
+                    {details ? <span className="tale-option__odds"><span className="tale-option__attr">{ATTRIBUTE_NAME[wayAttr(card, adventurer, i)]}</span> · {dice} {dice === 1 ? 'die' : 'dice'}{way ? '' : ` · need ${need}`}</span> : null}
                   </span>
                   <strong className="tale-option__risk">{risk}</strong>
                 </button>
               );
             })}
           </div>
-          <TaleHand tale={tale} adventurer={adventurer} card={card} extras={extras} spellDice={spellDice} canMythos={canMythos(tale, adventurer)} onToggle={toggle} />
+          <TaleHand tale={tale} adventurer={adventurer} card={card} extras={extras} spellDice={spellDice} canMythos={canMythos(tale, adventurer)} details={details} onToggle={toggle} />
         </>
       ) : null}
 
-      {p.phase === 'then' ? <TaleThen tale={tale} adventurer={adventurer} card={card} acts={acts} rest={rest} tone={tone} onFollow={api.follow} /> : null}
+      {p.phase === 'then' ? <TaleThen tale={tale} adventurer={adventurer} card={card} acts={acts} rest={rest} tone={tone} onFollow={api.follow} details={details} onDetails={toggleDetails} /> : null}
 
       {p.phase === 'rolled' && p.faces ? (
         <>
@@ -178,16 +181,15 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           {/* The choice right under the outcome, so it stays above Walk on after an act or a fight (finding 3). */}
           {tale.offer ? <TaleChoice offer={tale.offer} onTake={api.take} /> : gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
           {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
-          {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
+          <Changes events={rest} />
           {/* The rising dark (BRDC-STORY-004): every card says a little more of what is coming. */}
           <p className="tale-omen"><span>The rising dark</span>{omenOf(card.id)}</p>
-          {card.footnote ? <p className="tale-foot">¹ {card.footnote}</p> : null}
-          {card.truth ? (
-            <details className="tale-truth">
-              <summary><strong>True thing</strong></summary>
-              {card.truth}
-            </details>
-          ) : null}
+          <TaleMore label="What happened" open={details}>
+            <p>{card.text}</p>
+            {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
+            {card.footnote ? <p className="tale-foot">¹ {card.footnote}</p> : null}
+            {card.truth ? <p className="tale-truth"><strong>True thing.</strong> {card.truth}</p> : null}
+          </TaleMore>
           <div className="tale-actions tale-actions--stick">
             {canPress(tale) ? <Liquid metal="steel" onClick={api.press} aria-label={`Deeper: need 2, +1 clue${deepPockets ? '' : ', a miss costs 1 Mind'}`}>Deeper? need 2</Liquid> : null}
             <Liquid onClick={api.walkOn}>Walk on</Liquid>

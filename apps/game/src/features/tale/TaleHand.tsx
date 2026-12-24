@@ -34,10 +34,12 @@ export interface TaleHandProps {
   extras: Extras;
   spellDice: number;
   canMythos: boolean;
+  /** The gift's line shows with the card's details (BRDC-UI2030-006). */
+  details: boolean;
   onToggle: (k: keyof Extras) => void;
 }
 
-export function TaleHand({ tale, adventurer: a, card, extras, spellDice, canMythos, onToggle }: TaleHandProps) {
+export function TaleHand({ tale, adventurer: a, card, extras, spellDice, canMythos, details, onToggle }: TaleHandProps) {
   const cls = classOf(tale.cls);
   const gift = giftHere(tale, card, extras);
   const spell = a.spells.find((id) => spellSuits(a, card) && KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind) ?? a.spells[0];
@@ -50,13 +52,14 @@ export function TaleHand({ tale, adventurer: a, card, extras, spellDice, canMyth
     tale.cls === 'soldier' && card.kind === 'monster' && a.items.length ? { k: 'sacrifice' as const, on: !!extras.sacrifice, name: `Give up ${title(a.items[a.items.length - 1]!)}`, what: 'blow misses', aria: `Give up ${title(a.items[a.items.length - 1]!)}: its next blow misses` } : null,
     canMythos ? { k: 'mythos' as const, on: !!extras.mythos, name: 'Mythos', what: `+2 · ${free ? 'free' : mythosCost(tale.fast)} · Shadow +1`, aria: `Mythos card: +2 dice, ${free ? 'free' : `${mythosCost(tale.fast)} steps`}, Shadow +1` } : null,
   ].filter((c) => c !== null);
-  if (!chips.length && !gift.on) return null;
+  const showGift = details && gift.on;
+  if (!chips.length && !showGift) return null;
 
   // One short row under the ways (play-test 2026-12-09, finding 1): the gift only when it works
   // here, items not at all (their dice are already in the ways), and what you can add as chips.
   return (
     <section className="tale-hand" aria-label="Your hand">
-      {gift.on ? <p className="tale-hand__gift tale-hand__gift--on"><strong>{cls.ability.name}</strong> — {gift.why}</p> : null}
+      {showGift ? <p className="tale-hand__gift tale-hand__gift--on"><strong>{cls.ability.name}</strong> — {gift.why}</p> : null}
       {chips.length ? (
         <div className="tale-hand__spend">
           <span className="tale-hand__head">Add</span>

@@ -48,7 +48,7 @@ export function TaleOpening({ demo, onPick, onDemo, onExit, heirloom, from }: Ta
   return (
     <TaleFrame kind="prelude" id="opening" titleId="tale-open-title" head={demo ? 'Demo walk' : 'Season 4'} side="The Call of the Aurora">
       <h2 id="tale-open-title" className="tale-title">Who walks tonight?</h2>
-      <p className="tale-text">The aurora has come down to the streetlights, and the queue in the old terminal is moving again. Somebody has to walk.</p>
+      <p className="tale-text">{from ? '' : 'Welcome, adventurer. '}The aurora has come down to the streetlights, and the queue in the old terminal is moving again. Somebody has to walk.</p>
       {handed ? <p className="tale-note">You will carry <strong>{handed}</strong>{from ? `, left to you by ${from}` : ''}.</p> : null}
       {GROUPS.map((g) => (
         <section key={g.head} aria-label={g.head}>
