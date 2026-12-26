@@ -8,12 +8,14 @@
  */
 import { useRef, useState } from 'react';
 import { EmptyState, GlassPanel, HexMandala, RitualButton } from '@es3/ui';
+import { fallbackChronicle } from '@es3/core';
 import type { GameRepository, HallOfFameEntry } from '@es3/core';
 import type { LegacyEntry } from '../../data/legacy.js';
 import { useEscape } from '../hud/useEscape.js';
 import { relativeTime } from '../log/describe.js';
 import { formatArea } from '../codex/figures.js';
-import { useHallOfFame } from './useHallOfFame.js';
+import { STORYTELLER_MB } from '../../data/localStoryteller.js';
+import { useHallOfFame, type HallOfFame } from './useHallOfFame.js';
 import { useLegacy } from './useLegacy.js';
 import { KingdomPicture } from './KingdomPicture.js';
 import './hall-of-fame.css';
@@ -33,6 +35,8 @@ function row(
   sharing: boolean,
   onShare: (id: string) => void,
   repository: GameRepository | null,
+  telling: HallOfFame['telling'],
+  onTell: (id: string) => void,
 ) {
   return (
     <li key={entry.id} className="hall__row">
@@ -92,6 +96,20 @@ function row(
           {revealing ? 'Writing the chronicle…' : 'Reveal the chronicle'}
         </RitualButton>
       )}
+      {/* BRDC-HALL-005: the plain record can be told anew by a small model on this device. */}
+      {telling?.id === entry.id ? (
+        <p className="hall__shared" role="status">{telling.note}</p>
+      ) : null}
+      {entry.story === fallbackChronicle(entry) ? (
+        <RitualButton
+          variant="ghost"
+          className="hall__reveal"
+          disabled={telling !== null && !telling.failed}
+          onClick={() => onTell(entry.id)}
+        >
+          Have it told on this device ({STORYTELLER_MB} MB, once)
+        </RitualButton>
+      ) : null}
       {/* BRDC-HALL-003: a kingdom retired before the Chronicles existed (or on a device
           that was offline at the time) gets a manual way in, not a silent backfill. */}
       {entry.sharedAt ? (
@@ -149,7 +167,7 @@ function legacyRow(entry: LegacyEntry, now: number) {
 export function HallOfFamePanel({ open, repository, now, onClose }: HallOfFamePanelProps) {
   const panelRef = useRef<HTMLElement>(null);
   const [tab, setTab] = useState<'mine' | 'shared'>('mine');
-  const { entries, loading, revealing, reveal, sharing, share } = useHallOfFame(repository, open);
+  const { entries, loading, revealing, reveal, sharing, share, telling, tell } = useHallOfFame(repository, open);
   const { state: legacy, reload: reloadLegacy } = useLegacy(open && tab === 'shared');
   useEscape(open, onClose);
 
@@ -197,7 +215,7 @@ export function HallOfFamePanel({ open, repository, now, onClose }: HallOfFamePa
           {entries.length > 0 ? (
             <ul className="hall__list">
               {entries.map((e) =>
-                row(e, now(), revealing.has(e.id), reveal, sharing.has(e.id), share, repository),
+                row(e, now(), revealing.has(e.id), reveal, sharing.has(e.id), share, repository, telling, tell),
               )}
             </ul>
           ) : null}

@@ -593,6 +593,7 @@ Kausi jatkuu: ei `SAVE_VERSION`-nostoa, kaikki tallennusmuutokset lisääviä. P
 | [BRDC-LEDGER-004](BRDC-LEDGER-004.md) | Anomaliat ja rauniot -välilehdet | S | LEDGER-001 |
 | [BRDC-BUGREPORT-002](BRDC-BUGREPORT-002.md) | Raportti suoraan GitHub-issueksi | S | BUGREPORT-001 |
 | [BRDC-HALL-004](BRDC-HALL-004.md) | Eläköityessä kuva Chroniclesiin | M | HALL-001 |
+| [BRDC-HALL-005](BRDC-HALL-005.md) | Kronikka omalla laitteella: pieni malli selaimessa | S | HALL-002, RAGPlayground |
 | [BRDC-INVEST-001](BRDC-INVEST-001.md) | Tutkija valitaan: muotokuva, tarina, arvot, kyky | L | DOOM-002 |
 | [BRDC-QUEST-009](BRDC-QUEST-009.md) | Tehtävät ja mysteerit: moottori ja sisältö | L | QUEST-008, INVEST-001 |
 | [BRDC-ART-007](BRDC-ART-007.md) | Ikonien ja korttien visuaalinen nosto | M | — |

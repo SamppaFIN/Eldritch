@@ -13,6 +13,7 @@ import { fallbackChronicle } from '@es3/core';
 import type { GameRepository, HallOfFameEntry } from '@es3/core';
 import { fetchKingdomStory } from '../../data/kingdomStory.js';
 import { publishLegacy } from '../../data/legacy.js';
+import { tellKingdomStory } from '../../data/localStoryteller.js';
 
 export interface HallOfFame {
   entries: readonly HallOfFameEntry[];
@@ -23,6 +24,9 @@ export interface HallOfFame {
   /** Ids currently publishing to the Chronicles (BRDC-HALL-003). */
   sharing: ReadonlySet<string>;
   share: (id: string) => void;
+  /** The storyteller on this device (BRDC-HALL-005): which kingdom, and how it goes. */
+  telling: { id: string; note: string; failed?: boolean } | null;
+  tell: (id: string) => void;
 }
 
 export function useHallOfFame(repository: GameRepository | null, open: boolean): HallOfFame {
@@ -30,6 +34,7 @@ export function useHallOfFame(repository: GameRepository | null, open: boolean):
   const [loading, setLoading] = useState(false);
   const [revealing, setRevealing] = useState<ReadonlySet<string>>(new Set());
   const [sharing, setSharing] = useState<ReadonlySet<string>>(new Set());
+  const [telling, setTelling] = useState<HallOfFame['telling']>(null);
 
   useEffect(() => {
     if (!repository || !open) return;
@@ -85,5 +90,25 @@ export function useHallOfFame(repository: GameRepository | null, open: boolean):
     })();
   };
 
-  return { entries, loading, revealing, reveal, sharing, share };
+  /** Asked for by the player only, because the first time downloads the model. */
+  const tell = (id: string) => {
+    const entry = entries.find((e) => e.id === id);
+    if (!repository || !entry || (telling && !telling.failed)) return;
+    setTelling({ id, note: 'Waking the storyteller…' });
+
+    void tellKingdomStory(entry, (share) =>
+      setTelling({ id, note: share < 1 ? `Downloading ${Math.round(share * 100)} %` : 'Writing the chronicle…' }),
+    ).then(
+      async (story) => {
+        if (story) {
+          await repository.setKingdomStory(id, story);
+          setEntries((list) => list.map((e) => (e.id === id ? { ...e, story } : e)));
+        }
+        setTelling(null);
+      },
+      () => setTelling({ id, note: 'The storyteller could not be woken. Your chronicle stays as it is.', failed: true }),
+    );
+  };
+
+  return { entries, loading, revealing, reveal, sharing, share, telling, tell };
 }
