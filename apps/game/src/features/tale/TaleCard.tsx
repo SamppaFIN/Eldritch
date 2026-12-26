@@ -52,6 +52,17 @@ export function Dice({ faces }: { faces: readonly number[] }) {
   );
 }
 
+/** The Shadow turning: the evening's worst moment, said on its own line, not among the chips. */
+const TURN = /^The Shadow turns a page/;
+export function Milestones({ acts, turned, tale }: { acts: readonly string[]; turned: boolean; tale: TaleState }) {
+  return (
+    <>
+      {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
+      {turned ? <p className="tale-act tale-act--dark">The Shadow turns: {tale.agendas}× to your {tale.actsDone} act{tale.actsDone === 1 ? '' : 's'}. Something follows you.</p> : null}
+    </>
+  );
+}
+
 /** A bad line gets a coral bullet, a good one green (play-test v0.21.1, finding 8). */
 const tone = (e: string): 'bad' | undefined => (/−|\blost\b|wins this tale|follows|turns a page|breaks|misses you not|You miss|Shadow \+|face down|madness|wakes something/.test(e) ? 'bad' : undefined);
 
@@ -72,6 +83,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const after = p.events.slice(p.arrived ?? 0);
   // A finished act is the evening's best moment: its own line, in gold (re-test finding 8).
   const acts = after.filter((e) => /^Act \d+ complete/.test(e));
+  // So is the Shadow turning, on its own line beside it (BRDC-HUD-022).
+  const turns = after.filter((e) => TURN.test(e));
   const rest = after.filter((e) => !acts.includes(e));
   const toggle = (k: keyof Extras) => setExtras((e) => ({ ...e, [k]: !e[k] }));
   const spellDice = spellDiceOf(tale, adventurer, card);
@@ -159,7 +172,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
         </>
       ) : null}
 
-      {p.phase === 'then' ? <TaleThen tale={tale} adventurer={adventurer} card={card} acts={acts} rest={rest} tone={tone} onFollow={api.follow} details={details} onDetails={toggleDetails} /> : null}
+      {p.phase === 'then' ? <TaleThen tale={tale} adventurer={adventurer} card={card} acts={acts} turned={turns.length > 0} rest={rest} tone={tone} onFollow={api.follow} details={details} onDetails={toggleDetails} /> : null}
 
       {p.phase === 'rolled' && p.faces ? (
         <>
@@ -177,11 +190,11 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
       {p.phase === 'result' ? (
         <>
           {p.first && p.thenIndex !== undefined && p.faces ? <TwoRolls first={p.first} faces={p.faces} second={(p.successes ?? 0) >= (p.need ?? 1)} /> : p.faces ? <Dice faces={p.faces} /> : null}
+          {/* An act or a turn of the Shadow comes first, right under the dice: it was under Walk on 23 times of 23 (BRDC-HUD-022). */}
+          <Milestones acts={acts} turned={turns.length > 0} tale={tale} />
           <p className={`tale-outcome tale-outcome--${outcomeTone(p)}`}>{p.message}</p>
-          {/* The choice right under the outcome, so it stays above Walk on after an act or a fight (finding 3). */}
           {tale.offer ? <TaleChoice offer={tale.offer} onTake={api.take} /> : gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
-          {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
-          <Changes events={rest} />
+          <Changes events={rest.filter((e) => !TURN.test(e))} />
           {/* The rising dark (BRDC-STORY-004): every card says a little more of what is coming. */}
           <p className="tale-omen"><span>The rising dark</span>{omenOf(card.id)}</p>
           <TaleMore label="What happened" open={details}>

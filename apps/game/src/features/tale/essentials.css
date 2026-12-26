@@ -75,3 +75,8 @@ details.tale-new summary { display: flex; align-items: center; flex-wrap: wrap; 
 @media (prefers-reduced-motion: reduce) {
   .tale-more summary::after, .intro-monster__row::after, .ways-head__more::after { transition: none; }
 }
+
+/* What a day is, under the chapter (BRDC-LORE-010). */
+.tale-chapter__day { margin: 0; color: var(--ark-gold); font-size: var(--text-sm); }
+/* The Shadow turning, on its own line beside a finished act (BRDC-HUD-022). */
+.tale-act--dark { color: var(--danger); border-color: var(--danger); background: color-mix(in oklch, var(--danger) 10%, var(--ark-night)); }

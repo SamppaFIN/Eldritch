@@ -268,6 +268,8 @@ export function SettingsMenu({
                 {onOpenClanCodex
                   ? link('Clan Codex', 'Clans measured against each other', onOpenClanCodex)
                   : null}
+                {/* Start over, in sight (BRDC-PERSIST-004): old walks from many versions, or another calling. */}
+                {cards ? link('New game', 'Choose who walks', onDeleteProgress, 'var(--sacred-gold)') : null}
               </div>
             </div>
 
@@ -340,13 +342,11 @@ export function SettingsMenu({
                     Empty the pouch
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  className="settings__action settings__action--danger"
-                  onClick={() => run(onDeleteProgress)}
-                >
-                  Delete progress
-                </button>
+                {cards ? null : (
+                  <button type="button" className="settings__action settings__action--danger" onClick={() => run(onDeleteProgress)}>
+                    Delete progress
+                  </button>
+                )}
                 {import.meta.env.DEV && onOpenEditor ? (
                   <button
                     type="button"

@@ -122,7 +122,8 @@ export const healMind = (a: Adventurer, n: number): Adventurer => ({ ...a, mind:
 /** The night's rest, once per calendar day. Horror and insanity never heal. */
 export function rest(a: Adventurer, day: string): Adventurer {
   if (day === a.restDay) return a;
-  return { ...healMind(a, OVERNIGHT_MIND - (hasWeakness(a.cls, 'insomnia') ? 1 : 0)), restDay: day };
+  const slept = healMind(a, OVERNIGHT_MIND - (hasWeakness(a.cls, 'insomnia') ? 1 : 0));
+  return { ...slept, restDay: day, rested: { day, mind: slept.mind - a.mind } };
 }
 
 export interface Reward {

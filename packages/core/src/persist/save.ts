@@ -82,11 +82,17 @@ export function load<T>(name: string, fallback: T): T {
 
 export type WriteOutcome = 'written' | 'quota' | 'unavailable';
 
+/** Set once a wipe has begun: the page is about to reload, and nothing may bring the old save back. */
+let sealed = false;
+/** For tests: storage opens again, as it does when the page reloads. */
+export const unsealSaves = (): void => void (sealed = false);
+
 /**
  * Writes immediately. Prefer `createSaver()` for anything on a hot path —
  * one write per GPS tick is how you flatten a battery.
  */
 export function saveNow<T>(name: string, data: T): WriteOutcome {
+  if (sealed) return 'unavailable';
   const env: Envelope<T> = { v: SAVE_VERSION, d: data };
   try {
     localStorage.setItem(key(name), JSON.stringify(env));
@@ -105,13 +111,19 @@ export function remove(name: string): void {
   }
 }
 
-/** Clears every `es3:` key and nothing else. */
-export function clearAll(): void {
+/**
+ * Clears every `es3:` key but those in `keep`, and nothing else — then takes no more writes
+ * until the page reloads: a GPS fix between the wipe and the reload would otherwise save the
+ * old walker again (BRDC-PERSIST-004).
+ */
+export function clearAll(keep: readonly string[] = []): void {
+  sealed = true;
+  const kept = new Set(keep.map(key));
   try {
     const doomed: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k !== null && k.startsWith(NS)) doomed.push(k);
+      if (k !== null && k.startsWith(NS) && !kept.has(k)) doomed.push(k);
     }
     for (const k of doomed) localStorage.removeItem(k);
   } catch {

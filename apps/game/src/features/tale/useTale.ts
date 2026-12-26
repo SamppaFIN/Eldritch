@@ -52,6 +52,8 @@ export interface UseTaleInput {
   repository?: GameRepository | null;
   /** The phone is in the pocket: due cards stack (`pocket.ts`). */
   pocket?: boolean;
+  /** Test mode (BRDC-SIM-004): a chapter for every tale. */
+  test?: boolean;
 }
 
 const NO_PLACES: readonly TalePlace[] = [];
@@ -113,7 +115,7 @@ export function skyOf(season: Season | null): Sky {
   return { ...QUIET_SKY, seed: PREVIEW_SEED, winter: true, doom: season?.phase === 'open' ? season.doom : 0 };
 }
 
-export function useTale({ distanceM, ready = true, at, point, sound, vibration, calm = false, ns = '', repository = null, pocket = false }: UseTaleInput): TaleApi {
+export function useTale({ distanceM, ready = true, at, point, sound, vibration, calm = false, ns = '', repository = null, pocket = false, test = false }: UseTaleInput): TaleApi {
   const [story, setStory] = useState<Story>(() => {
     const a = loadAdventurer(ns);
     const saved = loadTale(distanceM, at, ns);
@@ -123,7 +125,7 @@ export function useTale({ distanceM, ready = true, at, point, sound, vibration, 
     };
   });
   const [season, setSeason] = useState<Season | null>(null);
-  const sky = skyOf(season);
+  const sky = { ...skyOf(season), test };
   const here = useRef({ at, point, sky });
   here.current = { at, point, sky };
 
@@ -151,8 +153,8 @@ export function useTale({ distanceM, ready = true, at, point, sound, vibration, 
   const { seed, doom, winter, reckoning } = sky;
   useEffect(() => {
     if (!ready) return;
-    setStory((cur) => advance(cur, { distanceM, at, point, calm, pocket, sky: { seed, doom, winter, reckoning } }));
-  }, [ready, distanceM, at, point, calm, pocket, seed, doom, winter, reckoning]);
+    setStory((cur) => advance(cur, { distanceM, at, point, calm, pocket, sky: { seed, doom, winter, reckoning, test } }));
+  }, [ready, distanceM, at, point, calm, pocket, seed, doom, winter, reckoning, test]);
 
   // A card stacked in the pocket: one short buzz, so the walker knows one waits.
   const stacked = story.saved.queue?.length ?? 0;

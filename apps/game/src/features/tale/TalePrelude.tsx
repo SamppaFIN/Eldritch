@@ -9,7 +9,7 @@ import type { Adventurer, AuroraDay, TaleState, Weather } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { CALLING } from './TaleOpening.js';
 import { TaleMore } from './TaleDetails.js';
-import { TaleChapter, TaleSince } from './TaleSince.js';
+import { TaleChapter, TaleSince, TaleStreak } from './TaleSince.js';
 import { TaleMonster, TaleStory } from './TaleIntro.js';
 import { TaleWalkKind, type WalkKindProps } from './TaleWalkKind.js';
 
@@ -22,9 +22,11 @@ export interface TalePreludeProps {
   onKind: WalkKindProps['onPick'];
   onMonster: () => void;
   onWalk: () => void;
+  /** Test mode: a chapter for every tale (BRDC-SIM-004). */
+  test?: boolean;
 }
 
-export function TalePrelude({ prelude, tale, adventurer: a, weather, aurora, onKind, onMonster, onWalk }: TalePreludeProps) {
+export function TalePrelude({ prelude, tale, adventurer: a, weather, aurora, onKind, onMonster, onWalk, test = false }: TalePreludeProps) {
   const cls = classOf(a.cls);
   const colour = { '--calling': CALLING[a.cls].colour } as CSSProperties;
   const sky = [
@@ -35,13 +37,14 @@ export function TalePrelude({ prelude, tale, adventurer: a, weather, aurora, onK
     <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={colour}>{cls.name}</span>}>
       {/* A returning walker is greeted first; the kind of walk stays right under the story (BRDC-UI2030-005). */}
       {a.tales > 0 ? <TaleSince adventurer={a} tale={tale} /> : null}
-      <TaleChapter adventurer={a} titleId="tale-prelude-title" />
+      <TaleChapter adventurer={a} tale={tale} titleId="tale-prelude-title" test={test} />
       <TaleWalkKind onPick={onKind} />
       {a.tales > 0 ? null : <TaleSince adventurer={a} tale={tale} />}
       <TaleMonster adventurer={a} onOpen={onMonster} />
       {sky ? <p className="tale-note pack-sky">{sky}</p> : null}
       <TaleMore label="More about tonight">
         <TaleStory adventurer={a} />
+        <TaleStreak adventurer={a} />
         <h3 className="tale-more__title">{prelude.title}</h3>
         <p>{prelude.text}</p>
         {prelude.footnote ? <p className="tale-foot">¹ {prelude.footnote}</p> : null}

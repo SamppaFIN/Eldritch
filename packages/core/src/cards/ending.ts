@@ -70,7 +70,7 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
   }
   const kept = [...(t.kept ?? []), ...(gained ? [gained] : [])].filter((id) => id !== 'mind');
   events.unshift(`Tonight: +${xp} XP · ${t.actsDone} act${t.actsDone === 1 ? '' : 's'}${kept.length ? ` · kept ${kept.map((id) => KEEP_CARDS.find((k) => k.id === id)?.title ?? id).join(', ')}` : ''}.`);
-  adventurer = { ...adventurer, lastNight: { day: t.id.slice(0, 10), xp, acts: t.actsDone, kept, won: verdictOf(t).won } };
+  adventurer = { ...adventurer, lastNight: { day: t.id.slice(0, 10), xp, acts: t.actsDone, kept, won: verdictOf(t).won, line: verdictOf(t).line } };
   const levelReady = canLevel(adventurer);
   if (levelReady) events.push('A level is ready: choose what grows.');
   if (t.dealt) events.push(`This tale dealt the Ancient One ${t.dealt}.`);
@@ -80,7 +80,7 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
   // The campaign's last chapter ends as a finale, won or lost, and says the next round begins (BRDC-STORY-002).
   const finale = t.chapter === 7 && !unmet ? (t.bossBeaten ? FINALE_WON : FINALE_LOST) : null;
   const epilogue = finale ?? pool[Math.floor(seeded(`${t.id}:epilogue`)() * pool.length)] ?? EPILOGUES[0]!;
-  if (unmet) events.push('The last monster did not come tonight. Chapter 7 is told again on your next walk.');
+  if (unmet) events.push('The last monster did not come tonight. Chapter 7 waits for your next walk.');
   if (finale) events.push('The campaign is told. Round 2 begins with your next walk: the same town, the Shadow a step sooner.');
   const storyOver = adventurer.ended;
   if (storyOver) events.push('Insanity has reached its end. The story goes to the Chronicles.');

@@ -11,7 +11,7 @@ describe('the walk opens with the story and the monster (BRDC-STORY-006)', () =>
   it('every monster has its own way of waking', () => {
     for (const b of BOSSES) expect(NEMESIS_LORE[b.id]?.wakes.length).toBeGreaterThan(40);
   });
-  it('the first walk: the premise, nothing told yet, a rumour, and six walks to go', () => {
+  it('the first walk: the premise, nothing told yet, a rumour, and six days to go', () => {
     const i = walkIntro(hero());
     expect(i.premise).toBe(STORY_PREMISE);
     expect(i.told).toEqual([]);
@@ -20,7 +20,7 @@ describe('the walk opens with the story and the monster (BRDC-STORY-006)', () =>
     expect(i.monster.line).toBe(NEMESIS_LORE[i.monster.id]!.whisper);
     expect(i.monster.wakes).toBe(WAKES_UNKNOWN);
     expect(i.monster.walksLeft).toBe(6);
-    expect(i.monster.when).toBe('It wakes for good in 6 walks');
+    expect(i.monster.when).toBe('It wakes in 6 walking days');
   });
   it('chapter 2 names it; chapter 4 says how it wakes', () => {
     const a = hero({ tales: 1 });
@@ -42,7 +42,7 @@ describe('the walk opens with the story and the monster (BRDC-STORY-006)', () =>
     expect(i.monster.walksLeft).toBe(0);
     expect(i.monster.prowls).toBeNull();
     expect(walkIntro(hero()).monster.prowls).toMatch(/second act/);
-    expect(i.monster.when).toBe('It wakes for good tonight');
-    expect(walkIntro(hero({ tales: 5 })).monster.when).toBe('It wakes for good on your next walk');
+    expect(i.monster.when).toBe('It wakes tonight');
+    expect(walkIntro(hero({ tales: 5 })).monster.when).toBe('It wakes on your next walking day');
   });
 });

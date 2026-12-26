@@ -6,7 +6,7 @@
 | **Effort** | S |
 | **Lähde** | Infinite 2026-12-26 (puhe): *"vois ehkä piilottaa noin seasonit 1-3 tai laittaa ei-aktiiviseksi"* |
 | **Riippuvuudet** | BRDC-PLAT-001 |
-| **Status** | `todo` |
+| **Status** | `done` 2026-12-26 — kentällä kokeilematta |
 
 ## 🔴 RED
 
@@ -15,6 +15,6 @@ lataa pelin uudelleen siihen.
 
 ## 🟢 GREEN
 
-- [ ] Settings ei näytä kausia 1–3 eikä kausivalintaa, kun pelataan livekautta
-- [ ] Laite, jolla on valittuna vanha kausi, näkee napin takaisin livekauteen eikä jää jumiin
-- [ ] Suora linkki `?season=1`…`3` toimii yhä: koodi ja tallennus säilyvät (S4-000: tauolla, ei poistettu)
+- [x] Settings ei näytä kausia 1–3 eikä kausivalintaa, kun pelataan livekautta
+- [x] Laite, jolla on valittuna vanha kausi, näkee napin takaisin livekauteen eikä jää jumiin
+- [x] Suora linkki `?season=1`…`3` toimii yhä: koodi ja tallennus säilyvät (S4-000: tauolla, ei poistettu)

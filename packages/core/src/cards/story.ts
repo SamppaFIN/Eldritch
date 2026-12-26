@@ -15,10 +15,32 @@ export interface ChapterLine {
   since: string;
 }
 
-/** The chapter the adventurer's next (or current) tale tells: one per tale told so far. */
+/** Chapters told so far, all rounds together. */
+export const toldOf = (a: Pick<Adventurer, 'tales' | 'retold'>): number => a.tales - (a.retold ?? 0);
+
+/**
+ * One walking day, one chapter (BRDC-LORE-010, Infinite 2026-12-26: *"miten noi päivät
+ * menee"*). The day's first walk opens the next chapter; a second walk on the same day goes on
+ * with the same one. A told finale does not come back: the next round may begin at once.
+ * `free` (test mode) opens a chapter for every tale.
+ */
+export function openChapter(a: Adventurer, day: string, free = false): { adventurer: Adventurer; again: boolean } {
+  const told = toldOf(a);
+  const on = a.chapterOn;
+  if (!free && on?.day === day && told > on.told && told % CHAPTERS.length !== 0) {
+    return { adventurer: { ...a, retold: a.tales - on.told }, again: true };
+  }
+  return { adventurer: { ...a, chapterOn: { day, told } }, again: false };
+}
+
+/** Between walks: today's chapter is told, so the next one waits for another day. */
+export const nextIsTomorrow = (a: Pick<Adventurer, 'tales' | 'retold' | 'chapterOn'>): boolean =>
+  !!a.chapterOn && toldOf(a) > a.chapterOn.told && toldOf(a) % CHAPTERS.length !== 0;
+
+/** The chapter the adventurer's next (or current) tale tells: one per walking day (`openChapter`). */
 export function chapterOf(a: Pick<Adventurer, 'tales' | 'lastNight' | 'retold'>): ChapterLine {
   // A chapter 7 that ended before its last monster came is told again (`ending.ts`).
-  const told = a.tales - (a.retold ?? 0);
+  const told = toldOf(a);
   const i = told % CHAPTERS.length;
   const chapter = CHAPTERS[i]!;
   const since = a.lastNight ? (a.lastNight.won ? chapter.held : chapter.lost) : '';

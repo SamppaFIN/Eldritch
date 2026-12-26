@@ -7,7 +7,7 @@
  * winter's snowstorms and aurora (BRDC-WINTER-001), and the Reckoning (BRDC-DOOM-004).
  */
 import {
-  addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chapterOf, nemesisOf, walkDay, chronicleOf, createAdventurer, drawEncounter, encounterDue,
+  addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chapterOf, nemesisOf, openChapter, walkDay, chronicleOf, createAdventurer, drawEncounter, encounterDue,
   PLACE_NAME, discoverPlace, familiarDays, inscribe, placeNear, remember, rest, routeKey, terrainAt, toneZone, visitPlace, winterWeather,
 } from '@es3/core';
 import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Step, Where } from '@es3/core';
@@ -40,6 +40,8 @@ export interface Sky {
   doom: number;
   winter: boolean;
   reckoning: boolean;
+  /** Test mode: a chapter for every tale, not one a walking day (BRDC-SIM-004). */
+  test?: boolean;
 }
 
 export const QUIET_SKY: Sky = { seed: PREVIEW_SEED, doom: 0, winter: false, reckoning: false };
@@ -81,8 +83,9 @@ function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story
   const day = localDay(at);
   // The day's rhythm (BRDC-GROW-004): the first walk brings a clue, the seventh day a relic.
   const w = walkDay(rest(a0, day), day);
-  const a = w.adventurer;
-  const tale = beginTale({
+  // One walking day, one chapter (BRDC-LORE-010).
+  const { adventurer: a, again } = openChapter(w.adventurer, day, sky.test);
+  const tale = beginTale({ again, told: cur.chronicles.reduce((n, c) => n + c.tales, a.tales),
     relics: a.relics ?? [], firstToday: w.firstToday, news: w.events, chapter: chapterOf(a).n, cycle: chapterOf(a).cycle, nemesis: nemesisOf(a).id,
     cls: a.cls, seed: sky.seed, day, zone: point ? toneZone(point.lat) : 'northern', fast: true, now: cur.saved.clockMs, distanceM: cur.saved.walkedM,
     ...(sky.winter ? { aurora: auroraOn(sky.seed, at).spell } : {}), ...(sky.reckoning ? { reckoning: true } : {}),

@@ -9,7 +9,7 @@ import { chapterOf } from './story.js';
 import type { Adventurer } from './types.js';
 
 /** The season in one breath. */
-export const STORY_PREMISE = 'Something in Tampere has been waiting a very long time, behind a counter, at the front of a queue nobody remembers joining. This winter the queue has started to move. Seven walks tell the story, a chapter each, and at the end of the seventh it wakes.';
+export const STORY_PREMISE = 'Something in Tampere has been waiting a very long time, behind a counter, at the front of a queue nobody remembers joining. This winter the queue has started to move. Seven days of walking tell the story, a chapter a day, and at the end of the seventh it wakes.';
 
 export interface WalkIntro {
   premise: string;
@@ -28,7 +28,7 @@ export interface WalkIntro {
     /** What happens when it wakes. */
     wakes: string;
     stakes: string;
-    /** Walks until chapter 7: 0 means tonight. */
+    /** Walking days until chapter 7: 0 means tonight. */
     walksLeft: number;
     /** When it wakes for good, in chapter 7. */
     when: string;
@@ -54,7 +54,7 @@ export function walkIntro(a: Adventurer): WalkIntro {
       wakes: m.known >= 2 ? m.lore.wakes : WAKES_UNKNOWN,
       stakes: WAKE_STAKES,
       walksLeft,
-      when: walksLeft === 0 ? 'It wakes for good tonight' : walksLeft === 1 ? 'It wakes for good on your next walk' : `It wakes for good in ${walksLeft} walks`,
+      when: walksLeft === 0 ? 'It wakes tonight' : walksLeft === 1 ? 'It wakes on your next walking day' : `It wakes in ${walksLeft} walking days`,
       // Play-test v0.40.0: the countdown said six walks, and it came on the first night's third card.
       prowls: walksLeft === 0 ? null : 'Before then it prowls: after your second act it can cross your path on any walk.',
     },

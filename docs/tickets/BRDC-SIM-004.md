@@ -6,7 +6,7 @@
 | **Effort** | S |
 | **Lähde** | Infinite 2026-12-26 (puhe): tätä alkuvaihetta varten nappi, jolla saa nostettua kortin kävelemättä, testausta varten |
 | **Riippuvuudet** | — |
-| **Status** | `todo` |
+| **Status** | `done` 2026-12-26 — kentällä kokeilematta |
 
 ## 🔴 RED
 
@@ -16,8 +16,13 @@ osoitteella `?s4` (`TaleLayer`: `canSkip={demo || previewOn()}`). Muuten ensimm�
 
 ## 🟢 GREEN
 
-- [ ] Settingsissä kytkin **Test mode: cards without walking**, oletuksena pois
-- [ ] Päällä: *Next card →* näkyy oikealla kävelyllä, ja luku saa vaihtua joka tarinassa, jotta
+- [x] Settingsissä kytkin **Test mode: cards without walking**, oletuksena pois
+- [x] Päällä: *Next card →* näkyy oikealla kävelyllä, ja luku saa vaihtua joka tarinassa, jotta
       koko kaaren voi testata yhdeltä istumalta (FAST-006 rajaa sen muuten kerran päivään)
-- [ ] Palkissa lukee *Test mode*, ettei testiä luulla kävelyksi
-- [ ] Pois päältä mikään ei muutu
+- [x] Palkissa lukee *Test mode*, ettei testiä luulla kävelyksi
+- [x] Pois päältä mikään ei muutu
+
+## Sivulöydös
+
+Kaksi paikallaan aloitettua tarinaa sai saman tunnuksen, joten toisen illan esiluku jäi näyttämättä.
+Tunnus sisältää nyt myös kerrottujen tarinoiden määrän (`begin.ts`).

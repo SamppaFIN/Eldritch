@@ -99,6 +99,12 @@ export function PouchResetDialog({ open, onConfirm, onCancel }: ResetDialogProps
   );
 }
 
+/**
+ * What a new game of Season 4 leaves alone (BRDC-PERSIST-004): the settings, which season is
+ * played, and this device's name in the shared Hall. Everything walked and told goes.
+ */
+const KEEP_ON_NEW_GAME: readonly string[] = ['settings', 'play-module', 'preview-s4', 'season-ruleset', 'tale-hall-id'];
+
 export interface SanctumDialogsProps {
   confirming: 'withdraw' | 'reset' | 'retire' | null;
   setConfirming: (v: 'withdraw' | 'reset' | 'retire' | null) => void;
@@ -125,6 +131,7 @@ export function SanctumDialogs({
   distanceM,
   now,
 }: SanctumDialogsProps) {
+  const tale = useTaleOn();
   return (
     <>
       <WithdrawDialog
@@ -141,8 +148,8 @@ export function SanctumDialogs({
             await repository.resetAll();
             // A full reload rather than clearing React state by hand: after a wipe there
             // is nothing to preserve, and rebuilding from boot is the one path already
-            // tested a hundred times over.
-            clearAll();
+            // tested a hundred times over. A new tale keeps how the player likes to play.
+            clearAll(tale ? KEEP_ON_NEW_GAME : []);
             window.location.reload();
           })();
         }}
@@ -227,6 +234,25 @@ export function RetireDialog({ open, onConfirm, onCancel }: RetireDialogProps) {
 export function ResetDialog({ open, onConfirm, onCancel }: ResetDialogProps) {
   // Season 4 is a card game: the dialog names what it would unmake (play-test 2026-12-05).
   const tale = useTaleOn();
+  if (tale) {
+    return (
+      <Modal
+        open={open}
+        title="Start a new game?"
+        onClose={onCancel}
+        footer={
+          <>
+            <RitualButton variant="danger" className="es-btn--quiet" onClick={onConfirm}>Start again</RitualButton>
+            <RitualButton onClick={onCancel}>Keep my tale</RitualButton>
+          </>
+        }
+      >
+        <p><strong>Goes:</strong> your walker, the tale, the Journal, the Chronicles, the places and every walk on the map. Also a kingdom from Seasons 1–3, if this phone has one.</p>
+        <p><strong>Stays:</strong> your settings.</p>
+        <p>Then you choose who walks: anyone, the same walker too. This cannot be undone.</p>
+      </Modal>
+    );
+  }
   return (
     <Modal
       open={open}
@@ -240,15 +266,12 @@ export function ResetDialog({ open, onConfirm, onCancel }: ResetDialogProps) {
           <RitualButton variant="danger" className="es-btn--quiet" onClick={onConfirm}>
             Return it all
           </RitualButton>
-          <RitualButton onClick={onCancel}>{tale ? 'Keep my tale' : 'Keep my sanctuary'}</RitualButton>
+          <RitualButton onClick={onCancel}>Keep my sanctuary</RitualButton>
         </>
       }
     >
       <p>
-        {tale
-          ? 'Your adventurer, the Chronicles and every tale will be unmade.'
-          : 'Every warded cell, every ley-line and all consciousness gained will be unmade.'}
-        This cannot be undone, and nothing is kept anywhere else.
+        Every warded cell, every ley-line and all consciousness gained will be unmade. This cannot be undone, and nothing is kept anywhere else.
       </p>
       <p className="sanctum__meta es-numeric">Save format v{SAVE_VERSION}</p>
     </Modal>

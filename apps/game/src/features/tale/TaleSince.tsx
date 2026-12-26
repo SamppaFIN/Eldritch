@@ -3,21 +3,25 @@
  * night's ledger, the streak, the day's first clue, a relic, a level waiting.
  */
 import type { CSSProperties } from 'react';
-import { KEEP_CARDS, canLevel, chapterOf, gainedWithEffect, relicOf, streakDots, xpForNext } from '@es3/core';
+import { KEEP_CARDS, STREAK_WEEK, canLevel, chapterOf, dayWord, gainedWithEffect, nextIsTomorrow, relicOf, streakDots, xpForNext } from '@es3/core';
 import { artUrl } from './cardArt.js';
 import type { Adventurer, TaleState } from '@es3/core';
 
 export function TaleSince({ adventurer: a, tale }: { adventurer: Adventurer; tale: TaleState }) {
   const n = a.lastNight;
   const back = a.tales > 0;
+  const today = tale.id.slice(0, 10);
+  const streak = a.streak?.count ?? 0;
   const lines = [
-    n ? `Last walk (${n.day}): ${n.won ? 'you held' : 'the Shadow won'} · +${n.xp} XP · ${n.acts} act${n.acts === 1 ? '' : 's'}${n.kept.length ? ` · kept ${n.kept.map(gainedWithEffect).join(', ')}` : ''}.` : '',
+    // The epilogue's own words again, so the two never disagree (BRDC-LORE-010).
+    n ? `${dayWord(n.day, today)} · ${n.line ?? `${n.acts} act${n.acts === 1 ? '' : 's'}: ${n.won ? 'you held' : 'the Shadow won'}.`} +${n.xp} XP${n.kept.length ? ` · kept ${n.kept.map(gainedWithEffect).join(', ')}` : ''}.` : '',
+    a.rested?.day === today && a.rested.mind > 0 ? `The night gave back ${a.rested.mind} Mind.` : '',
+    streak % STREAK_WEEK === STREAK_WEEK - 1 ? 'Walk tomorrow too: the seventh day in a row brings a relic.' : '',
     canLevel(a) ? 'A level waits: open Character to choose what grows.' : '',
     tale.firstToday ? 'First walk today: your first card gets a die more.' : '',
     ...(tale.news ?? []),
   ].filter(Boolean);
-  const streak = a.streak?.count ?? 0;
-  if (!lines.length && streak < 2 && !back) return null;
+  if (!lines.length && !back) return null;
   const need = xpForNext(a);
   const relics = (a.relics ?? []).map((id) => relicOf(id)).filter((r) => r !== undefined);
   return (
@@ -30,11 +34,6 @@ export function TaleSince({ adventurer: a, tale }: { adventurer: Adventurer; tal
           <div className="pack-xp" aria-hidden="true" style={{ '--share': `${Math.min(100, Math.round((a.xp / need) * 100))}%` } as CSSProperties} />
         </>
       ) : null}
-      {streak > 1 ? (
-        <p className="tale-since__streak">
-          <span aria-hidden="true">{streakDots(streak)}</span> {streak} walking day{streak === 1 ? '' : 's'} in a row · the seventh brings a relic
-        </p>
-      ) : null}
       {lines.map((l) => (l.startsWith('A relic') ? <p key={l} className="char-relic"><span className="char-box__label">Relic</span> {l.replace(/^A relic: /, '')}</p> : <p key={l} className="tale-since__line">{l}</p>))}
       {relics.length && !(tale.news ?? []).some((l) => l.startsWith('A relic')) ? <p className="tale-since__line">Relics: {relics.map((r) => `${r.title} (${r.rule.replace(/\.$/, '').toLowerCase()})`).join(' · ')}</p> : null}
     </section>
@@ -46,8 +45,27 @@ export function ChapterDots({ n, of }: { n: number; of: number }) {
   return <span className="tale-chapter__dots" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} data-on={i < n || undefined} />)}</span>;
 }
 
+/** Days in a row, behind More: a second count of seven beside the chapters' only confused (BRDC-LORE-010). */
+export function TaleStreak({ adventurer: a }: { adventurer: Adventurer }) {
+  const n = a.streak?.count ?? 0;
+  if (!n) return null;
+  return (
+    <p className="tale-since__streak">
+      <span aria-hidden="true">{streakDots(n)}</span> {n} day{n === 1 ? '' : 's'} walked in a row. One day off is forgiven; every seventh brings a relic.
+    </p>
+  );
+}
+
+/** What a day is, in one line under the chapter (BRDC-LORE-010). */
+function dayRule(n: number, of: number, again: boolean, test: boolean): string {
+  if (test) return 'Test mode: every tale opens a new chapter.';
+  if (n === of) return 'The last day. Tonight it wakes.';
+  if (again) return 'Same day, same chapter. The next opens tomorrow.';
+  return 'One chapter for each day you walk. The next opens tomorrow.';
+}
+
 /** The campaign's chapter, over the prelude (BRDC-STORY-001). */
-export function TaleChapter({ adventurer: a, titleId }: { adventurer: Adventurer; titleId: string }) {
+export function TaleChapter({ adventurer: a, tale, titleId, test = false }: { adventurer: Adventurer; tale: TaleState; titleId: string; test?: boolean }) {
   const c = chapterOf(a);
   return (
     <section className="tale-chapter" aria-label={`Chapter ${c.n} of ${c.of}`}>
@@ -57,7 +75,8 @@ export function TaleChapter({ adventurer: a, titleId }: { adventurer: Adventurer
         <ChapterDots n={c.n} of={c.of} />
       </p>
       <h2 id={titleId} className="tale-chapter__title">{c.chapter.title}</h2>
-      <p className="tale-text">{c.chapter.text}{c.since ? ` ${c.since}` : ''}</p>
+      <p className="tale-chapter__day">{dayRule(c.n, c.of, !!tale.again, test)}</p>
+      <p className="tale-text">{c.chapter.text}{c.since && !tale.again ? ` ${c.since}` : ''}</p>
     </section>
   );
 }
@@ -70,7 +89,7 @@ export function tally(names: readonly string[]): string {
 }
 
 /** The night's ledger (Claude Design board 5): what the walk paid, and the level bar. */
-export function NightLedger({ adventurer: a }: { adventurer: Adventurer }) {
+export function NightLedger({ adventurer: a, test = false }: { adventurer: Adventurer; test?: boolean }) {
   const n = a.lastNight;
   if (!n) return null;
   const need = xpForNext(a);
@@ -85,7 +104,7 @@ export function NightLedger({ adventurer: a }: { adventurer: Adventurer }) {
       {n.kept.length ? <p><span>Kept tonight</span><strong className="night-ledger__gold">{tally(n.kept.map(title))}</strong></p> : null}
       <p className="night-ledger__level"><span>Level {a.levels}</span><strong className="night-ledger__gold">{a.xp} / {need} XP{a.xp >= need ? ' · a level waits' : ''}</strong></p>
       <div className="pack-xp" aria-hidden="true" style={{ '--share': `${Math.min(100, Math.round((a.xp / need) * 100))}%` } as CSSProperties} />
-      {a.ended ? null : <p className="night-ledger__next"><span>Next walk</span><strong>Chapter {next.n} of {next.of} · {next.chapter.title}</strong></p>}
+      {a.ended ? null : <p className="night-ledger__next"><span>{!test && nextIsTomorrow(a) ? 'Tomorrow' : 'Next walk'}</span><strong>Chapter {next.n} of {next.of} · {next.chapter.title}</strong></p>}
     </section>
   );
 }

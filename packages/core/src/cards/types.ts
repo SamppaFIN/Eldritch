@@ -124,6 +124,10 @@ export interface Adventurer {
   tales: number;
   /** Chapter 7 walks that ended before the last monster came: told again (play-test v0.25.0). */
   retold?: number;
+  /** The walking day a chapter was last opened on, and how many were told before it: one chapter a day (BRDC-LORE-010). */
+  chapterOn?: { day: string; told: number };
+  /** What the last night's rest gave back, for the prelude (BRDC-LORE-010). */
+  rested?: { day: string; mind: number };
   /** Insanity reached its end: the story goes to the Chronicles. */
   ended: boolean;
   /** Anchor site → the local day its card was last drawn: once a day each (BRDC-ANCHOR-001). */
@@ -149,7 +153,7 @@ export interface Adventurer {
   /** The last monsters met and beaten (`nemesis.ts`). */
   bestiary?: Record<string, { met: number; beaten: number }>;
   /** The last night's card, for the next prelude (BRDC-ONBOARD-008). */
-  lastNight?: { day: string; xp: number; acts: number; kept: string[]; won: boolean };
+  lastNight?: { day: string; xp: number; acts: number; kept: string[]; won: boolean; /** The epilogue's own verdict, said again word for word (BRDC-LORE-010). */ line?: string };
 }
 
 /** An adventurer whose story is over: one line in the Chronicles (SEASON4-RULES §4). */
@@ -263,6 +267,8 @@ export interface TaleState {
   relics?: string[];
   /** The first walk of the day: it began with a clue (`rhythm.ts`). */
   firstToday?: boolean;
+  /** A second walk on the same day: it goes on with the day's chapter (`story.ts` openChapter). */
+  again?: boolean;
   /** The campaign's chapter, 1–7, and its round: the seventh wakes the last monster after one act, a later round turns the Shadow sooner. */
   chapter?: number;
   cycle?: number;

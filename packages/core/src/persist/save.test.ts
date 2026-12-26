@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NS, SAVE_VERSION, clearAll, createSaver, load, loadWith, saveNow } from './save.js';
+import { NS, SAVE_VERSION, clearAll, createSaver, load, loadWith, saveNow, unsealSaves } from './save.js';
 
 /** Minimal in-memory localStorage. Node has none, and jsdom is overkill here. */
 class MemoryStorage {
@@ -146,6 +146,25 @@ describe('createSaver debounce', () => {
 });
 
 describe('clearAll', () => {
+  afterEach(unsealSaves);
+
+  it('keeps what it is told to keep (BRDC-PERSIST-004)', () => {
+    saveNow('settings', { sound: false });
+    saveNow('tale-adventurer', { name: 'Rourke' });
+
+    clearAll(['settings']);
+
+    expect(load('settings', null)).toEqual({ sound: false });
+    expect(load('tale-adventurer', null)).toBeNull();
+  });
+
+  it('takes no writes after the wipe: a late GPS fix cannot bring the old walker back', () => {
+    saveNow('tale-adventurer', { name: 'Rourke' });
+    clearAll();
+    expect(saveNow('tale-adventurer', { name: 'Rourke' })).toBe('unavailable');
+    expect(load('tale-adventurer', null)).toBeNull();
+  });
+
   it('removes es3 keys and leaves everything else alone', () => {
     saveNow('a', 1);
     saveNow('b', 2);

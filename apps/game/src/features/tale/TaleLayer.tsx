@@ -87,9 +87,9 @@ interface StageProps {
 function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight, onJournal }: StageProps) {
   const demo = walk !== null;
   const demoDone = walk?.done ?? false;
-  const { sound, vibration, calmPace: calm } = settings;
+  const { sound, vibration, calmPace: calm, testMode } = settings;
   const pocket = usePocket();
-  const api = useTale({ distanceM, ready, at, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket });
+  const api = useTale({ distanceM, ready, at, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket, test: testMode });
   useHallSync(api.chronicles, !demo); // every told story goes to the shared Hall of Fame (BRDC-HALL-004)
   useEffect(() => onJournal?.(marksOf(api.journal, Date.now())), [api.journal, onJournal]);
   const placeHexes = useMemo(() => api.places.map((p) => p.h3), [api.places]);
@@ -181,7 +181,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
       <WalkBar
         adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
         onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} walk={walk} onAgain={onAgain} onExit={onExit}
-        canSkip={demo || previewOn()} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
+        canSkip={demo || settings.testMode || previewOn()} testing={settings.testMode && !demo} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
         needs={needsYou(tale, api.queue.length)} light={light}
       />
 
@@ -197,7 +197,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
 
       {prelude && tale && !packOpen && !welcome ? (
         <TalePrelude
-          prelude={prelude} tale={tale} adventurer={a} weather={weather} aurora={aurora}
+          prelude={prelude} tale={tale} adventurer={a} weather={weather} aurora={aurora} test={testMode}
           onKind={(k) => {
             onSettings({ ...settings, calmPace: k.calm, narrator: k.narrator });
             if (pocket.byHand !== k.pocket) pocket.toggle();
@@ -216,7 +216,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
           <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
-          <NightLedger adventurer={a} />
+          <NightLedger adventurer={a} test={testMode} />
           {ending.events.some((e) => !e.startsWith('Tonight:')) ? <ul className="tale-events">{ending.events.filter((e) => !e.startsWith('Tonight:')).map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           <TaleLevel adventurer={a} onRaise={raise} />
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>

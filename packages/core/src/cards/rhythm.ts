@@ -34,6 +34,16 @@ export function walkDay(a: Adventurer, day: string): WalkDay {
   return { adventurer: next, firstToday: true, events };
 }
 
+const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** A past day in words: "Earlier today", "Yesterday", "On Monday", "12 days ago" (BRDC-LORE-010). */
+export function dayWord(day: string, today: string): string {
+  const gap = walkGap(day, today);
+  if (!Number.isFinite(gap) || gap < 0) return 'Last walk';
+  if (gap === 0) return 'Earlier today';
+  if (gap === 1) return 'Yesterday';
+  return gap < 7 ? `On ${WEEKDAY[new Date(`${day}T00:00:00Z`).getUTCDay()]}` : `${gap} days ago`;
+}
+
 /** The streak as dots for the week: ●●●○○○○. */
 export const streakDots = (count: number): string => {
   const inWeek = count === 0 ? 0 : ((count - 1) % STREAK_WEEK) + 1;

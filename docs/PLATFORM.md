@@ -28,7 +28,7 @@ Ticket: `docs/tickets/BRDC-PLAT-001.md`.
 interface GameModule {
   id: string;        // 's5' — saved as the pick, used in ?season=
   n: number;         // its number
-  name: string;      // shown in the Season picker
+  name: string;      // shown in Settings when it is not the live one
   tagline: string;   // one line under the name
   ruleset: Ruleset;  // which layer the app mounts: 'civ' (realm) or 'cards' (tale)
   played: string;    // small print: versions and dates
@@ -40,8 +40,9 @@ The app asks `usePlayedModule()` which module is in play, and `useFeature('citiz
 `<On f="citizens">…</On>`) whether a part of the screen belongs to it. Components never ask
 for a season number.
 
-The player picks a season in the menu (**Season**), or a link picks it: `?season=2`.
-Without a pick the live season decides.
+A link picks a season: `?season=2`. Seasons 1–3 are at rest since 2026-12-26 (`BRDC-PLAT-002`):
+Settings no longer offers them, but shows the way back to whoever is in one. Without a pick the
+live season decides.
 
 ## Add a game, step by step
 

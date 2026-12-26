@@ -18,6 +18,7 @@ export const CARD_WALKING: [keyof Settings, string][] = [
   ['vibration', 'Vibration'],
   ['calmPace', 'Calm pace · 80\u00a0m a card'],
   ['daylight', 'Daylight mode'],
+  ['testMode', 'Test mode · cards without walking'],
 ];
 
 export const MAP: [keyof Settings, string][] = [

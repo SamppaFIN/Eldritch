@@ -87,7 +87,7 @@ export function TaleWelcome({ adventurer: a, tale, calm, seasoned, onReady }: { 
       {page === 2 ? (
         <>
           <ul className="road">
-            <Track head="The story" now={`Chapter ${chapter.n} of ${chapter.of}`} share={<ChapterDots n={chapter.n} of={chapter.of} />}>One walk tells one chapter. On the seventh, it wakes.</Track>
+            <Track head="The story" now={`Chapter ${chapter.n} of ${chapter.of}`} share={<ChapterDots n={chapter.n} of={chapter.of} />}>One chapter for each day you walk. On the seventh, it wakes.</Track>
             <Track head="Tonight" now={`Act 1 · ${tale.clues}/${taleActNeed(tale)} clues`} share={tale.clues / taleActNeed(tale)}>Clues finish acts. Finish them before the Shadow reaches {taleShadowThreshold(tale)}.</Track>
             <Track head="You" now={`Level ${a.levels} · ${a.xp}/${need} XP`} share={a.xp / need}>Every walk pays, won or lost. You choose what a level raises.</Track>
           </ul>

@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import { load, riskOf, thenChance, thenDice, thenNeed, thenOf } from '@es3/core';
 import type { Adventurer, EncounterCard, TaleState } from '@es3/core';
-import { Dice } from './TaleCard.js';
+import { Dice, Milestones } from './TaleCard.js';
 import { Linked } from './TaleTerms.js';
 import { SWIPED_KEY } from './gestures.js';
 import { Changes, WaysHead } from './TaleDetails.js';
@@ -16,6 +16,8 @@ export interface TaleThenProps {
   adventurer: Adventurer;
   card: EncounterCard;
   acts: readonly string[];
+  /** The Shadow turned on the first roll. */
+  turned: boolean;
   rest: readonly string[];
   tone: (e: string) => 'bad' | undefined;
   onFollow: (index: number) => void;
@@ -30,7 +32,7 @@ const HARM: Readonly<Record<string, string>> = {
   gate: '−2 Mind and Shadow +1',
 };
 
-export function TaleThen({ tale, card, acts, rest, tone, onFollow, details, onDetails }: TaleThenProps): ReactNode {
+export function TaleThen({ tale, card, acts, turned, rest, tone, onFollow, details, onDetails }: TaleThenProps): ReactNode {
   const p = tale.current;
   const first = p?.first;
   if (!p || !first) return null;
@@ -48,7 +50,7 @@ export function TaleThen({ tale, card, acts, rest, tone, onFollow, details, onDe
           follow-up, then the two ways; what is at stake in one line under them. */}
       <p className="two-rolls__row tale-then__first" data-pass={first.pass || undefined}><span>1st · {first.pass ? 'passed' : 'missed'}</span><Dice faces={first.faces} /></p>
       <p className="tale-foot tale-then__said">{first.message}</p>
-      {acts.map((e) => <p key={e} className="tale-act">{e}</p>)}
+      <Milestones acts={acts} turned={turned} tale={tale} />
       <p className="tale-text tale-then">{then.text}</p>
       <div className="tale-options" role="group" aria-label="What now">
         <WaysHead details={details} onDetails={onDetails}>What now <span className="tale-swipe" data-teach={!load<boolean>(SWIPED_KEY, false) || undefined}>swipe ← steady · bold →</span></WaysHead>
@@ -64,7 +66,7 @@ export function TaleThen({ tale, card, acts, rest, tone, onFollow, details, onDe
         ))}
       </div>
       <p className="tale-foot">{first.pass ? 'A miss raises the Shadow; you keep what you won.' : `A miss: ${HARM[card.kind] ?? 'Shadow +1'}.`}</p>
-      <Changes events={rest} />
+      <Changes events={rest.filter((e) => !e.startsWith('The Shadow turns a page'))} />
       {details && rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
     </>
   );

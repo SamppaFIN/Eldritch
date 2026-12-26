@@ -692,11 +692,11 @@ iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
 
 | Kierros | Tiketti | Mitä | Effort | Riippuu |
 |---|---|---|---|---|
-| 1 | [BRDC-PERSIST-004](BRDC-PERSIST-004.md) | Uusi peli valikosta, hahmon voi valita uudestaan | S | — |
-| 1 | [BRDC-SIM-004](BRDC-SIM-004.md) | Testitila: kortti ilman kävelyä | S | — |
-| 1 | [BRDC-PLAT-002](BRDC-PLAT-002.md) | Kaudet 1–3 pois edestä | S | PLAT-001 |
-| 1 | [BRDC-LORE-010](BRDC-LORE-010.md) | Päivät selviksi: yksi kävelypäivä, yksi luku (sis. FAST-006) | S–M | SIM-004 |
-| 1 | [BRDC-HUD-022](BRDC-HUD-022.md) | Akti ja Varjon kääntyminen ensin | S | UI2030-006 |
+| 1 | [BRDC-PERSIST-004](BRDC-PERSIST-004.md) | ✅ Uusi peli valikosta, hahmon voi valita uudestaan | S | — |
+| 1 | [BRDC-SIM-004](BRDC-SIM-004.md) | ✅ Testitila: kortti ilman kävelyä | S | — |
+| 1 | [BRDC-PLAT-002](BRDC-PLAT-002.md) | ✅ Kaudet 1–3 pois edestä | S | PLAT-001 |
+| 1 | [BRDC-LORE-010](BRDC-LORE-010.md) | ✅ Päivät selviksi: yksi kävelypäivä, yksi luku (sis. FAST-006) | S–M | SIM-004 |
+| 1 | [BRDC-HUD-022](BRDC-HUD-022.md) | ✅ Akti ja Varjon kääntyminen ensin | S | UI2030-006 |
 | 2 | [BRDC-STORY-011](BRDC-STORY-011.md) | Jokaisella tiellä oma hinta ja palkinto | M | HUD-022 |
 | 2 | [BRDC-WINTER-002](BRDC-WINTER-002.md) | Myrsky on vaikea, ei toivoton | S | STORY-011 |
 | 2 | [BRDC-BALANCE-001](BRDC-BALANCE-001.md) | Peli saa tappaa: vaikeus ja kuolema | M | STORY-011, WINTER-002 |

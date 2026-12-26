@@ -52,6 +52,11 @@ export interface Settings {
   music: boolean;
   /** Read each card aloud: its words, its ways, its outcome, and a card's lore when it is opened (BRDC-SOUND-001). Off by default; the first Read aloud asks whether to read everything from then on (Infinite 2026-12-11). */
   narrator: boolean;
+  /**
+   * Season 4's test mode (BRDC-SIM-004): *Next card →* on a real walk, no steps needed, and a
+   * chapter for every tale instead of one a day. Off by default; the walk bar says when it is on.
+   */
+  testMode: boolean;
 }
 
 const KEY = 'settings';
@@ -70,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   calmPace: false,
   music: false,
   narrator: false,
+  testMode: false,
 };
 
 export function loadSettings(): Settings {
@@ -86,6 +92,7 @@ export function loadSettings(): Settings {
     calmPace: stored.calmPace ?? DEFAULT_SETTINGS.calmPace,
     music: stored.music ?? DEFAULT_SETTINGS.music,
     narrator: stored.narrator ?? DEFAULT_SETTINGS.narrator,
+    testMode: stored.testMode ?? DEFAULT_SETTINGS.testMode,
   };
 }
 

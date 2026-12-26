@@ -109,7 +109,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
       'Levels are chosen, not given: in Character, or on the night\'s last card, raise an attribute, take a steadier mind, or learn your calling\'s next talent (levels 2, 4 and 6).',
       `The first card of a day’s first walk gets a die more. Walking days in a row make a streak — one day off is forgiven — and day ${STREAK_WEEK} brings a relic. Relics change a rule and take no pack slot; the tale\'s last monster gives one too.`,
       'Each round of the campaign has one last monster, the same all seven chapters. Its page (from Character or the Journal) shows what you know of it: a rumour, its name in chapter 2, its nature in chapter 4 or when you meet it, its numbers when met, its end when beaten.',
-      'The season is a campaign in seven chapters, one a tale. Each prelude opens the next chapter, and how last night went colours how it begins.',
+      'The season is a campaign in seven chapters, one for each day you walk. A second walk on the same day goes on with the same chapter; the next one opens tomorrow. How the last walk went colours how it begins.',
     ],
     see: ['tale-pack', 'tale-how'],
   },

@@ -41,10 +41,12 @@ export interface WalkBarProps {
   /** Places found, for the Places button's count. */
   placeCount?: number;
   /**
-   * "Next card →" skips the wait: the demo, and the tester's `?s4` preview. A real walk in a
+   * "Next card →" skips the wait: the demo, test mode, and the tester's `?s4` preview. A real walk in a
    * cards season waits for its feet (play-test 2026-12-05, finding 6).
    */
   canSkip: boolean;
+  /** Test mode is on (BRDC-SIM-004): said on the bar, so a test is never taken for a walk. */
+  testing?: boolean;
   walk: DemoWalk | null;
   onAgain: () => void;
   onExit: () => void;
@@ -60,11 +62,11 @@ export interface WalkBarProps {
   onPocket?: () => void;
 }
 
-export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day' }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day' }: WalkBarProps) {
   const [why, setWhy] = useState(false);
   const gid = useId();
   const until = tale && !tale.current && !a.ended ? untilNext(tale, clockMs, walkedM, calm) : null;
-  const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : 'Walking';
+  const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : testing ? 'Test mode' : 'Walking';
 
   return (
     <div className="walk-bar" role="group" aria-label={walk ? 'Demo walk' : 'Walk'}>
