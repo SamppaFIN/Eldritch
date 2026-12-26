@@ -186,3 +186,6 @@
 .place-shop strong { display: block; color: var(--ark-gold); }
 .place-shop svg { flex: none; color: var(--ark-gold); }
 @media (max-width: 340px) { .pack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* An interlude's answers: no odds beside them (BRDC-EVENT-003). */
+.tale-option--plain { justify-content: center; text-align: center; border-color: var(--ark-gold); }
+.tale-back { border-left: 3px solid var(--ark-gold); padding-left: 12px; font-style: italic; }

@@ -85,16 +85,16 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
           {ways.map((o, i) => (
             <li key={o.label} data-attr={o.attr} data-taken={i === entry.way || undefined}>
               <span>{o.label}</span>
-              <small>{ATTRIBUTE_NAME[o.attr]}{i === entry.way ? ' · your way' : ''}</small>
+              <small>{card.kind === 'interlude' ? (i === entry.way ? 'your answer' : '') : `${ATTRIBUTE_NAME[o.attr]}${i === entry.way ? ' · your way' : ''}`}</small>
             </li>
           ))}
         </ol>
       ) : null}
       {entry.then ? (
         <>
-          <p className="tale-text tale-then">{thenOf(card, entry.then.first).text}</p>
+          <p className="tale-text tale-then">{thenOf(card, entry.then.first, entry.then.beat).text}</p>
           <ol className="past-ways" aria-label="The second beat">
-            {thenOf(card, entry.then.first).ways.map(([attr, label], i) => (
+            {thenOf(card, entry.then.first, entry.then.beat).ways.map(([attr, label], i) => (
               <li key={label} data-attr={attr} data-taken={i === entry.then!.way || undefined}>
                 <span>{label}</span>
                 <small>{i === 0 ? 'steady' : 'bold'}{i === entry.then!.way ? ' · your way' : ''}</small>
@@ -109,7 +109,7 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
       </p>
       {entry.line ? <p className="tale-note">{entry.line}</p> : null}
       {kept ? <p className="tale-note">Kept: {kept}</p> : null}
-      <p className="tale-omen"><span>The rising dark</span>{omenOf(card.id)}</p>
+      {card.kind === 'interlude' ? null : <p className="tale-omen"><span>The rising dark</span>{omenOf(card.id)}</p>}
       {card.truth ? <p className="tale-truth">{card.truth}</p> : null}
 
       {again ? (

@@ -20,7 +20,7 @@ const fixed = (...xs: number[]) => {
 };
 const SIX = 0.9, ONE = 0.0;
 const hero = (over: Partial<Adventurer> = {}): Adventurer => ({
-  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 3, items: [], tales: 1, ...over,
+  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 4, items: [], tales: 1, ...over,
 });
 const tale = (over: Partial<TaleState> = {}): TaleState => ({
   ...beginTale({ cls: 'dockworker', seed: 's4', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),

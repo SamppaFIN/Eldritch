@@ -20,7 +20,7 @@ const fixed = (...xs: number[]) => {
 };
 const DAY = '2026-12-01';
 const hero = (over: Partial<Adventurer> = {}): Adventurer => ({
-  ...createAdventurer('Agnes', 'dockworker', DAY), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 3, items: [], ...over,
+  ...createAdventurer('Agnes', 'dockworker', DAY), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 4, items: [], ...over,
 });
 const tale = () => beginTale({ cls: 'dockworker', seed: 's4', day: DAY, zone: 'northern', fast: true, now: 0, distanceM: 0 });
 const STATUE = { lat: 61.47290805294704, lng: 23.725882485862012 };

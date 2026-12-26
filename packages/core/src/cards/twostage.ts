@@ -16,6 +16,9 @@
  */
 import { rollTest, type Roll } from '../rules/investigator.js';
 import { THENS, type Then, type ThenKind } from './content/thens.js';
+import { SCENE_BEATS } from './content/beats.js';
+import { TOWN_BEATS } from './content/beats-town.js';
+import type { Beats } from './content/beat.js';
 import { XP_TEST, earn } from './growth.js';
 import { grant } from './offer.js';
 import { chanceOf } from './hints.js';
@@ -26,10 +29,31 @@ import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './t
 export const twoStage = (card: Pick<EncounterCard, 'kind' | 'options'>): boolean =>
   (card.kind === 'scene' || card.kind === 'horror' || card.kind === 'gate') && card.options.length > 0;
 
-/** The second beat a card has after a pass or a miss: the same card always has the same one. */
-export function thenOf(card: Pick<EncounterCard, 'id' | 'kind'>, passed: boolean): Then {
-  const pool = THENS[card.kind as ThenKind][passed ? 'pass' : 'fail'];
-  return pool[hashString(`${card.id}:${passed ? 'pass' : 'fail'}`) % pool.length]!;
+const OWN: Readonly<Record<string, Beats>> = { ...SCENE_BEATS, ...TOWN_BEATS };
+const side = (passed: boolean): 'pass' | 'fail' => (passed ? 'pass' : 'fail');
+/** Where a card without its own beats starts in its kind's four. */
+const usual = (card: Pick<EncounterCard, 'id' | 'kind'>, passed: boolean, of: number): number => hashString(`${card.id}:${side(passed)}`) % of;
+
+/**
+ * The second beat a card has after a pass or a miss: its own (`content/beats.ts`), or one of its
+ * kind's four — `pick`, chosen when the card turned so that a walk never shows one twice.
+ */
+export function thenOf(card: Pick<EncounterCard, 'id' | 'kind'>, passed: boolean, pick?: number): Then {
+  const own = OWN[card.id];
+  if (own) return own[side(passed)];
+  const pool = THENS[card.kind as ThenKind][side(passed)];
+  return pool[(pick ?? usual(card, passed, pool.length)) % pool.length]!;
+}
+
+/** Which of its kind's four this card shows tonight: its usual one, or the next not seen on this walk. */
+function pickThen(t: TaleState, card: EncounterCard, passed: boolean): { pick?: number; key?: string } {
+  if (OWN[card.id]) return {};
+  const of = THENS[card.kind as ThenKind][side(passed)].length;
+  const first = usual(card, passed, of);
+  const key = (i: number): string => `${card.kind}:${side(passed)}:${i}`;
+  const order = Array.from({ length: of }, (_, i) => (first + i) % of);
+  const pick = order.find((i) => !(t.beats ?? []).includes(key(i))) ?? first;
+  return { pick, key: key(pick) };
 }
 
 /** Successes the second beat's way needs: the steady one 1, the bold one 2. */
@@ -57,14 +81,15 @@ export const BOLD_FIND = 0.5;
 /** The first roll is done: the card turns to its second beat (called from `settle`). */
 export function toThen(s: Step, card: EncounterCard, index: number, roll: Roll, events: string[], gained?: string): Step {
   const base = s.tale.current;
+  const { pick, key } = pickThen(s.tale, card, roll.pass);
   const current: PendingEncounter = {
     // The first roll's own numbers stay on the card until the second beat replaces them.
     cardId: card.id, phase: 'then', diff: base?.diff ?? card.diff, optionIndex: index, events, arrived: base?.arrived ?? 0,
     faces: roll.faces, need: roll.need, successes: roll.successes, pass: roll.pass,
     ...(gained ? { gained } : {}),
-    first: { pass: roll.pass, faces: roll.faces, need: roll.need, successes: roll.successes, optionIndex: index, message: roll.pass ? card.pass : card.fail },
+    first: { pass: roll.pass, faces: roll.faces, need: roll.need, successes: roll.successes, optionIndex: index, message: roll.pass ? card.pass : card.fail, ...(pick !== undefined ? { beat: pick } : {}) },
   };
-  return { ...s, tale: { ...s.tale, current } };
+  return { ...s, tale: { ...s.tale, current, ...(key ? { beats: [...(s.tale.beats ?? []), key] } : {}) } };
 }
 
 /** Take a way in the second beat, and turn the card to its outcome. */
@@ -73,7 +98,7 @@ export function follow(t: TaleState, a: Adventurer, index: number, rng: () => nu
   const card = p ? taleCard(p.cardId) : undefined;
   const first = p?.first;
   if (!p || p.phase !== 'then' || !card || !first || index < 0 || index > 1) return { tale: t, adventurer: a };
-  const then = thenOf(card, first.pass);
+  const then = thenOf(card, first.pass, first.beat);
   const need = thenNeed(index);
   const roll = rollTest(thenDice(index), need, 'normal', rng);
   let events = [...p.events];

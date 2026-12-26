@@ -704,9 +704,9 @@ iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
 | 3 | [BRDC-HAND-002](BRDC-HAND-002.md) | ✅ Valitse, mikä on mukana: enintään 10 | M | HAND-001 |
 | 3 | [BRDC-STEPCOIN-002](BRDC-STEPCOIN-002.md) | ✅ Askelkauppa: esineitä askelilla | M | HAND-002 |
 | 3 | [BRDC-PLACE-001](BRDC-PLACE-001.md) | ✅ Paikoissa on tekemistä | M | STEPCOIN-002 |
-| 4 | [BRDC-MONSTER-002](BRDC-MONSTER-002.md) | Lisää hirviöitä | M | BALANCE-001 |
-| 4 | [BRDC-LORE-011](BRDC-LORE-011.md) | Lisää tarinoita | M–L | STORY-011 |
-| 4 | [BRDC-EVENT-003](BRDC-EVENT-003.md) | Hauskoja välitapahtumia | M | STORY-011 |
+| 4 | [BRDC-MONSTER-002](BRDC-MONSTER-002.md) | ✅ Lisää hirviöitä | M | BALANCE-001 |
+| 4 | [BRDC-LORE-011](BRDC-LORE-011.md) | ✅ Lisää tarinoita | M–L | STORY-011 |
+| 4 | [BRDC-EVENT-003](BRDC-EVENT-003.md) | ✅ Hauskoja välitapahtumia | M | STORY-011 |
 | 5 | [BRDC-IOS-001](BRDC-IOS-001.md) | iPhone: kuvake ja ohje nyt, sovellus päätöksen jälkeen | S + L | APK-002 |
 
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`

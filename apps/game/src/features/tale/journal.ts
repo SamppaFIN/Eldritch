@@ -32,7 +32,7 @@ export interface JournalEntry {
   /** Tried again from the map or the Journal: how that went. Once a card. */
   retried?: 'pass' | 'fail' | 'replay';
   /** A two-beat card: how each roll went and the second beat's way (BRDC-JOURNAL-004). */
-  then?: { first: boolean; second: boolean; way: number };
+  then?: { first: boolean; second: boolean; way: number; beat?: number };
 }
 
 /** Enough for a season of evening walks; the oldest go first. */
@@ -73,7 +73,7 @@ export function noteResult(journal: readonly JournalEntry[], tale: TaleState | n
   const gained = tale.offer?.gained ?? p.gained;
   const line = p.message ? firstSentence(p.message) : '';
   const old = journal[i]!;
-  const then = p.first && p.thenIndex !== undefined ? { first: p.first.pass, second: (p.successes ?? 0) >= (p.need ?? 1), way: p.thenIndex } : undefined;
+  const then = p.first && p.thenIndex !== undefined ? { first: p.first.pass, second: (p.successes ?? 0) >= (p.need ?? 1), way: p.thenIndex, ...(p.first.beat !== undefined ? { beat: p.first.beat } : {}) } : undefined;
   if (old.result === result && old.line === line && old.gained === gained && old.then?.way === then?.way) return journal;
   const next = [...journal];
   const how = { ...(p.optionIndex !== undefined ? { way: p.optionIndex } : {}), diff: p.diff };
@@ -128,7 +128,7 @@ export const openPast = (key: string, from?: PastReturn): void => {
 };
 
 
-const KIND_WORD: Readonly<Record<string, string>> = { scene: 'Scene', horror: 'Horror', find: 'Find', gate: 'Window', monster: 'Monster' };
+const KIND_WORD: Readonly<Record<string, string>> = { scene: 'Scene', horror: 'Horror', find: 'Find', gate: 'Window', monster: 'Monster', interlude: 'Interlude' };
 
 /** What the card is, as the card itself says it: a landmark is no scene, a place no find. */
 export function kindWord(cardId: string): string {
@@ -142,6 +142,7 @@ export function resultWord(e: Pick<JournalEntry, 'cardId' | 'result'>): string {
   if (!e.result) return 'Unresolved';
   if (e.result === 'pass' && e.cardId.startsWith('place-')) return 'Rested';
   if (e.result === 'pass' && taleCard(e.cardId)?.kind === 'find') return 'Found';
+  if (e.result === 'pass' && taleCard(e.cardId)?.kind === 'interlude') return 'Met';
   return RESULT_WORD[e.result];
 }
 

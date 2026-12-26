@@ -80,9 +80,19 @@ pelataan ennen askelia.
 ääni, jälki, varjo, käsi, kasvot, nimi. Voitettu merkki on oppi, ja kaksi oppia antaa yhden
 nopan lisää loppuhirviötä vastaan. Loppuhirviö kestää kahdeksan osumaa.
 
+**Kaupungin hirviöt** (`BRDC-MONSTER-002`): kymmenellä hirviöllä on kullakin yksi oma sääntö, joka
+lukee kortissa, esimerkiksi *hears no words: spells do nothing here*.
+
+**Toinen hetki** (`BRDC-LORE-011`) on jokaisella kohtauksella oma. Kauhuilla ja ikkunoilla on lajinsa
+yhteiset neljä, eikä sama tule kahdesti yhdellä kävelyllä.
+
+**Välitapahtuma** (`BRDC-EVENT-003`) on kevyt hetki: kaksi vastausta, ei noppia, ei Varjon askelta.
+Enintään yksi kävelyllä, useimmin kovan kortin jälkeen (30 %, muuten 6 %). Osa vastauksista palaa
+seuraavalla kävelyllä.
+
 ## 4. Mieli, kauhu ja hulluus
 
-- Mielen yläraja on 4 + Maltti: +1, kun Maltti on 1, 3 ja 5 (`maxMind`). Aluksi siis 5 tai 6.
+- Mielen yläraja on 3 + Maltti: +1, kun Maltti on 1, 3 ja 5 (`maxMind`). Aluksi siis 4 tai 5.
 - Kun Mieli putoaa nollaan kesken kävelyn, seikkailija saa **kauhukortin kuvapuoli alaspäin**
   ja Mieli palautuu kolmannekseen (ylöspäin pyöristettynä). **Kävely jatkuu aina.**
 - Yhdellä kävelyllä voi saada enintään kaksi kauhukorttia.

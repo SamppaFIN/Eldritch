@@ -48,9 +48,9 @@ export function wayTo(from: LatLng, to: LatLng): { m: number; way: string } {
 }
 
 const BY_KIND: Readonly<Record<TaleEncounterKind, string>> = {
-  scene: 'a scene of its own: clues', horror: 'a horror to hold out against', monster: 'a fight', gate: 'a window: clues, and a find', find: 'a card, one of three',
+  scene: 'a scene of its own: clues', horror: 'a horror to hold out against', monster: 'a fight', gate: 'a window: clues, and a find', find: 'a card, one of three', interlude: 'a light moment',
 };
-const TOWN_ACT: Readonly<Record<TaleEncounterKind, string>> = { scene: 'Go closer', horror: 'Face it', monster: 'Meet it', gate: 'Go up to it', find: 'Take what it gives' };
+const TOWN_ACT: Readonly<Record<TaleEncounterKind, string>> = { scene: 'Go closer', horror: 'Face it', monster: 'Meet it', gate: 'Go up to it', find: 'Take what it gives', interlude: 'Say hello' };
 const ACT: Readonly<Record<TalePlaceKind, string>> = { shop: 'Go in', mythos: 'Take the card', lore: 'Read the plaque', portal: 'Close the window', curio: 'Look closer' };
 
 function givesOf(card: EncounterCard, a: Adventurer): string {

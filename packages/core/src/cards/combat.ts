@@ -26,6 +26,7 @@ import { fightNeed } from './deals.js';
 import { mythosCost } from './pace.js';
 import { foeAgainst } from './itemfx.js';
 import { hasAbility } from './classes.js';
+import { follows, mightNow, mightText, roundEnds, roundsOf, strike as strikes } from './foefx.js';
 import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './types.js';
 
 type Fight = NonNullable<PendingEncounter['fight']>;
@@ -45,7 +46,7 @@ function done(s: Step, card: EncounterCard, index: number, roll: Roll, rng: () =
 function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight, rng: () => number, events: string[]): Step {
   const foe = foeOf(card);
   const clues = foe.toughness + (hasRelic(s0.adventurer, 'grugs-ledger') ? 1 : 0);
-  let s: Step = earn({ ...s0, tale: { ...s0.tale, clues: s0.tale.clues + clues, gathered: (s0.tale.gathered ?? 0) + clues } }, foe.tier === 3 ? XP_BOSS : XP_TEST);
+  let s: Step = earn({ ...s0, tale: { ...s0.tale, clues: s0.tale.clues + clues, gathered: (s0.tale.gathered ?? 0) + clues } }, isBoss(card.id) ? XP_BOSS : XP_TEST);
   events.push(`It is beaten. +${clues} clue${clues === 1 ? '' : 's'}`);
   if (foe.special === 'eats-item' && s.adventurer.items.length) {
     const eaten = s.adventurer.items[s.adventurer.items.length - 1]!;
@@ -58,7 +59,7 @@ function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight,
     s = { tale: got.tale, adventurer: got.adventurer };
     gained = got.gained;
   }
-  if (foe.tier === 3) {
+  if (isBoss(card.id)) {
     const more = grant(s.tale, s.adventurer, rng);
     s = { tale: { ...more.tale, bossBeaten: card.title }, adventurer: noteNemesis(giveRelic(more.adventurer, events), card.id, true) };
     gained ??= more.gained;
@@ -70,9 +71,9 @@ function won(s0: Step, card: EncounterCard, index: number, roll: Roll, f: Fight,
 
 function lost(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: () => number, events: string[], why: string, strike = true): Step {
   const foe = foeOf(card);
-  let s: Step = { ...s0, tale: { ...s0.tale, follower: foe.special !== 'mist' } };
-  if (foe.special !== 'mist') events.push('It follows you now.');
-  if (foe.might && strike) s = hurt(s, foe.might, rng, events, 'the monster');
+  let s: Step = { ...s0, tale: { ...s0.tale, follower: s0.tale.follower || follows(foe) } };
+  if (follows(foe)) events.push('It follows you now.');
+  if (strike) s = strikes(s, foe, foe.might, rng, events, 'the monster');
   if (foe.special === 'reads-on' && (s.adventurer.mythos ?? 0) < 2) {
     s = { ...s, adventurer: { ...s.adventurer, mythos: (s.adventurer.mythos ?? 0) + 1 } };
     events.push('It laughs and hands you a Mythos card. You will need it, it says.');
@@ -123,9 +124,9 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     events.push(roll.pass ? 'You hold. Its blow glances off; your next attack has +1 die.' : 'Your guard breaks.');
     f = { ...f, braced: roll.pass };
     // The Dream-Weaver tires of a walker who keeps their head (its page: "let it tire of you").
-    if (roll.pass && foe.special === 'dream') {
+    if (roll.pass && (foe.special === 'dream' || foe.special === 'brittle')) {
       f = { ...f, wounds: f.wounds + 1 };
-      events.push('It tires of you: 1 hit.');
+      events.push(foe.special === 'dream' ? 'It tires of you: 1 hit.' : 'It breaks a little on you: 1 hit.');
       if (f.wounds >= f.toughness) return won(s, card, index, roll, f, rng, events);
     }
   } else {
@@ -173,11 +174,24 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   // play-test v0.40.0 — the Envoy took 5 Mind from a Librarian who hit it twice).
   const flinch = isBoss(card.id) && landed > 0 && !blocked && foe.might > 1 ? 1 : 0;
   if (flinch) events.push('You hurt it. It flinches, and its blow lands softer.');
-  const might = (halved ? Math.floor(foe.might / 2) : foe.might) - flinch;
-  if (!blocked && might) s = hurt(s, might, rng, events, 'its blow');
+  const full = mightNow(foe, f, landed);
+  const might = (halved ? Math.floor(full / 2) : full) - flinch;
+  if (!blocked) s = strikes(s, foe, might, rng, events, 'its blow');
   if (foe.special === 'deep') s = hurt(s, 1, rng, events, 'the cold water');
   // Fog is one round and a joke, not three rounds of nothing (play-test 2026-12-09, finding 4).
   if (foe.special === 'mist') return done(s, card, index, roll, rng, true, 'The fog lifts. It was fog all along. Nobody saw. Probably.', events);
+  // The tram has left: what you knocked loose is yours, and nothing follows.
+  if (foe.special === 'passes') {
+    if (landed) {
+      s = { ...s, tale: { ...s.tale, clues: s.tale.clues + landed, gathered: (s.tale.gathered ?? 0) + landed } };
+      events.push(`+${landed} clue${landed === 1 ? '' : 's'}, knocked loose as it passed.`);
+      s = actsCheck(s, rng, events);
+    }
+    return done(s, card, index, roll, rng, false, card.fail, events);
+  }
+  const end = roundEnds(s, foe, f, landed, events);
+  s = end.s;
+  f = end.f;
   if (f.round >= ROUNDS) {
     events.push('It slips back into the dark.');
     return lost(s, card, index, roll, rng, events, card.fail, false);
@@ -190,6 +204,6 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
 export function foeLine(card: EncounterCard, f?: PendingEncounter['fight']): string {
   const foe = foeOf(card);
   const left = (f?.toughness ?? foe.toughness) - (f?.wounds ?? 0);
-  return `Might ${foe.might} · ${left} hit${left === 1 ? '' : 's'} to beat${f ? ` · round ${f.round} of ${ROUNDS}` : ''}`;
+  return `Might ${mightText(foe, f)} · ${left} hit${left === 1 ? '' : 's'} to beat${f ? ` · round ${f.round} of ${roundsOf(foe, ROUNDS)}` : ''}`;
 }
 

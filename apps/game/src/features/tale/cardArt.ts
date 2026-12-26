@@ -6,10 +6,12 @@
 const OWN: ReadonlySet<string> = new Set([
   'cultist-seven', 'hungry-ghoul', 'fog-gas', 'over-read-librarian', 'sleepless-guard', 'stamp', 'patient-one', 'ticket-machine',
   'queue-wraith', 'number-twin', 'inkhound', 'grug-ice', 'frost-clerk', 'airfield-gull', 'choir-hand', 'anchor-troll',
+  'overdue-notice', 'icicle-chorister', 'reading-room-thing', 'toll-goose', 'mill-magnet', 'deaf-conductor', 'slush-heap',
+  'last-tram', 'ice-double', 'queue-itself',
   'boss-envoy', 'boss-deep', 'boss-dream',
 ]);
 
-const KINDS: ReadonlySet<string> = new Set(['scene', 'horror', 'find', 'gate', 'monster']);
+const KINDS: ReadonlySet<string> = new Set(['scene', 'horror', 'find', 'gate', 'monster', 'interlude']);
 
 export const artUrl = (name: string): string => `${import.meta.env.BASE_URL}art/${name}.svg`;
 

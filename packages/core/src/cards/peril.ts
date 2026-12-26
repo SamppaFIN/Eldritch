@@ -7,6 +7,7 @@
  */
 import { HORROR_FLIP, INSANITY_END } from './adventurer.js';
 import { HORROR_PER_TALE, taleShadowThreshold } from './tale.js';
+import { worstBlow } from './foefx.js';
 import { foeOf } from './ways.js';
 import type { Adventurer, EncounterCard, TaleState } from './types.js';
 
@@ -15,9 +16,9 @@ export const lastNerve = (a: Pick<Adventurer, 'horror' | 'insanity' | 'ended'>):
   !a.ended && a.insanity >= INSANITY_END - 1 && a.horror >= HORROR_FLIP - 1;
 
 /** The most Mind a miss on this card could cost before the next choice. */
-export function worstMiss(t: Pick<TaleState, 'shadow' | 'cls' | 'relics' | 'cycle'>, card: Pick<EncounterCard, 'kind' | 'foe'>): number {
+export function worstMiss(t: Pick<TaleState, 'shadow' | 'cls' | 'relics' | 'cycle' | 'current'>, card: Pick<EncounterCard, 'kind' | 'foe'>): number {
   if (card.kind === 'find') return 0;
-  const own = card.kind === 'monster' ? foeOf(card).might : card.kind === 'scene' ? 1 : 2;
+  const own = card.kind === 'monster' ? worstBlow(foeOf(card), t.current?.fight) : card.kind === 'scene' ? 1 : 2;
   // A miss moves the Shadow by one, the bold way by two; if that turns it, it costs a Mind too.
   return own + (t.shadow + 2 >= taleShadowThreshold(t) ? 1 : 0);
 }

@@ -33,7 +33,8 @@ export function waysOf(card: Pick<EncounterCard, 'options' | 'foe'>): readonly W
   const many = card.options.length > 1;
   const ways: Way[] = [
     // The Dream-Weaver is not physical: you fight it with your nerve (bosses.ts).
-    { id: 'attack', attr: card.foe?.special === 'dream' ? 'composure' : 'courage', label: (many && own('courage')) || card.options[0]?.label || 'Attack' },
+    // The shy one cannot bear to be looked at (townfoes.ts).
+    { id: 'attack', attr: card.foe?.special === 'dream' ? 'composure' : card.foe?.special === 'shy' ? 'attention' : 'courage', label: (many && own('courage')) || card.options[0]?.label || 'Attack' },
     { id: 'defend', attr: 'composure', label: (many && own('composure')) || 'Hold your ground' },
     { id: 'flee', attr: 'attention', label: (many && own('attention')) || 'Flee' },
   ];
@@ -49,6 +50,16 @@ export const SPECIAL_TEXT: Readonly<Record<FoeSpecial, string>> = {
   wakes: 'Every blow you land wakes something else: Shadow +1.',
   shifts: 'Changes shape as you strike: only half your hits land, unless you carry something made for monsters. He cannot be outwalked.',
   deep: 'The water drinks your Mind: −1 every round. It dies only by the rite — a Mythos card spent at the end.',
+  grows: 'It unfolds: its blow costs one Mind more every round.',
+  brittle: 'Made of ice: hold your ground and its blow breaks on you, a hit.',
+  shy: 'It cannot bear to be looked at: you attack with Attention, not Courage.',
+  toll: 'It wants money: its blow takes 300 steps in place of Mind, while you have them.',
+  magnet: 'It pulls at metal: nothing you carry gives a die here.',
+  deaf: 'It hears no words: spells do nothing here.',
+  mends: 'A round without a hit undoes one you landed.',
+  passes: 'It is here for one round only. What you knock loose is yours: a clue for every hit. It does not follow.',
+  mirrors: 'Its blow is your own: as much Mind as the hits you land, unless they finish it.',
+  patient: 'It never strikes. Every round it stands, the Shadow moves: +1.',
   dream: 'Not a body: you fight it with Composure, a spell gives a die more, and holding your ground tires it: a hit.',
 };
 

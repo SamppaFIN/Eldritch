@@ -103,6 +103,9 @@ function decide(who: Player, card: EncounterCard, t: TaleState, a: Adventurer, r
     const dice = optionDice(t, a, card, 0) + (p.fight?.braced ? 1 : 0);
     const extras: Extras = who === 'careful' ? { skill: a.skills.length > 0 && left > dice / 3, spell: left > dice / 3 && a.mind > 2, mythos: isBoss(card.id) && canMythos(t, a) } : {};
     if (who !== 'careful') return { i: 0, extras };
+    // She reads the card: ice breaks on a guard, and a mirror is met braced.
+    if (foe.special === 'brittle' && a.attrs.composure >= a.attrs.courage) return { i: 1, extras: {} };
+    if (foe.special === 'mirrors' && !p.fight) return { i: 1, extras: {} };
     const rounds = left / Math.max(0.5, (dice + (extras.skill ? 1 : 0) + (extras.mythos ? 2 : 0)) / 3);
     const cost = Math.max(0, rounds - 1) * foe.might * 0.75;
     const away = ways.length - 1;
@@ -178,6 +181,10 @@ export function simulate(setup: Setup): Tally {
           const p = s.tale.current;
           const card = taleCard(p.cardId)!;
           if (p.phase === 'choose') {
+            if (card.kind === 'interlude') {
+              s = choose(s.tale, s.adventurer, rng() < 0.5 ? 0 : 1, {}, rng);
+              continue;
+            }
             if (!p.fight) look(m, card, s.tale, s.adventurer);
             const { i: way, extras } = decide(who, card, s.tale, s.adventurer, rng);
             if (card.kind !== 'monster') m.taken[way as 0 | 1 | 2] += 1;

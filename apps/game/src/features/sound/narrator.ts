@@ -37,21 +37,22 @@ export function passage(t: TaleState | null): string {
   const card = p ? taleCard(p.cardId) : undefined;
   if (!p || !card) return '';
   if (p.phase === 'choose') {
+    if (card.kind === 'interlude') return `${card.title}. ${card.text} ${card.options.map((o, i) => `${i + 1}: ${o.label}.`).join(' ')}`;
     const ways = card.kind === 'monster' ? waysOf(card) : card.options;
     return `${card.title}. ${card.text} ${ways.length ? `Choose a way. ${list(ways)}` : ''}`;
   }
   if (p.phase === 'rolled') return 'One success short. Reroll, or keep it.';
   if (p.phase === 'then' && p.first) {
-    const then = thenOf(card, p.first.pass);
+    const then = thenOf(card, p.first.pass, p.first.beat);
     return `${p.first.message} ${then.text} What now? ${list(then.ways.map(([attr, label]) => ({ attr, label })))}`;
   }
-  if (p.phase === 'result') return `${p.message ?? ''} The rising dark. ${omenOf(card.id)}`;
+  if (p.phase === 'result') return card.kind === 'interlude' ? p.message ?? '' : `${p.message ?? ''} The rising dark. ${omenOf(card.id)}`;
   return '';
 }
 
 /** A card opened from the map or the Journal, read as lore: what it was, how it went, what it foretells. */
 export function lore(card: EncounterCard, outcome: string, line?: string): string {
-  return [`${card.title}.`, card.text, `${outcome}.`, line ?? '', 'The rising dark.', omenOf(card.id), card.truth ? `A true thing. ${card.truth}` : ''].filter(Boolean).join(' ');
+  return [`${card.title}.`, card.text, `${outcome}.`, line ?? '', ...(card.kind === 'interlude' ? [] : ['The rising dark.', omenOf(card.id)]), card.truth ? `A true thing. ${card.truth}` : ''].filter(Boolean).join(' ');
 }
 
 export const speaking = (): boolean => synth()?.speaking ?? false;

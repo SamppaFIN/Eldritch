@@ -19,6 +19,8 @@ export { ANCHOR_CARDS, ANCHOR_SITES, anchorCard } from './content/anchors.js';
 export * from './route.js';
 export * from './ways.js';
 export { fight, foeLine } from './combat.js';
+export { INTERLUDE_CARDS } from './interludes.js';
+export { TOLL_STEPS, mightNow, mightText, roundsOf, worstBlow } from './foefx.js';
 export * from './terms.js';
 export * from './bosses.js';
 export * from './signs.js';

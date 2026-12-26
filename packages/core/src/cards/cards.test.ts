@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ATTR_POINTS, HORROR_FLIP, INSANITY_END, baseDice, buildProblem, createAdventurer,
   gainHorror, healMind, levelUp, loseMind, maxMind, rest, reward, xpForNext,
-  MIND_BASE, OVERNIGHT_MIND,
+  MIND_BACK, MIND_BASE, OVERNIGHT_MIND,
 } from './adventurer.js';
 import { CLASSES } from './classes.js';
 import { ANCHOR_CARDS } from './content/anchors.js';
@@ -115,7 +115,7 @@ describe('adventurer', () => {
     expect(c.broke).toBe(false);
     c = loseMind(c.adventurer, 3, fixed(0));
     expect(c.broke).toBe(true);
-    expect(c.adventurer.mind).toBe(Math.ceil(maxMind(a) / 2));
+    expect(c.adventurer.mind).toBe(Math.ceil(maxMind(a) * MIND_BACK));
     expect(c.adventurer.horror).toBe(1);
     a = { ...c.adventurer, horror: HORROR_FLIP - 1 };
     const flip = gainHorror(a, fixed(0));
@@ -133,10 +133,10 @@ describe('adventurer', () => {
     expect(c.adventurer.horror).toBe(0);
   });
   it('rest once per day; horror never heals', () => {
-    const a = hero({ mind: 2, horror: 2, restDay: '2026-12-01' });
+    const a = hero({ mind: 1, horror: 2, restDay: '2026-12-01' });
     expect(rest(a, '2026-12-01')).toBe(a);
     const b = rest(a, '2026-12-02');
-    expect(b.mind).toBe(2 + OVERNIGHT_MIND);
+    expect(b.mind).toBe(1 + OVERNIGHT_MIND);
     expect(b.horror).toBe(2);
     expect(healMind(hero(), 5).mind).toBe(maxMind(hero()));
     expect(rest(hero({ cls: 'watchman', mind: 2, restDay: 'x' }), 'y').mind).toBe(2 + OVERNIGHT_MIND - 1); // Day Sleeper
@@ -180,7 +180,7 @@ describe('content', () => {
   });
   it('a full first batch: many cards of every kind (Infinite 2026-12-01)', () => {
     const n = (k: string) => ENCOUNTERS.filter((c) => c.kind === k).length;
-    expect([n('scene'), n('monster'), n('horror'), n('find'), n('gate')]).toEqual([31, 15, 11, 8, 6]); // + the design plan's sarcastic monsters (foes.ts)
+    expect([n('scene'), n('monster'), n('horror'), n('find'), n('gate')]).toEqual([46, 25, 11, 8, 6]); // + the design plan's sarcastic monsters (foes.ts)
     const keep = (k: string) => KEEP_CARDS.filter((c) => c.kind === k).length;
     expect(keep('item')).toBeGreaterThanOrEqual(16);
     expect(keep('skill')).toBe(10);

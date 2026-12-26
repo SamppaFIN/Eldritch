@@ -27,7 +27,7 @@ Kuolemaa ei siis käytännössä ole, eikä huonosti pelaaminen maksa mitään.
 ## 🟢 GREEN
 
 - [x] Simulaattori repossa, ajettavissa yhdellä komennolla, pelin oma moottori alla
-- [x] Harkitseva pelaaja, 8 korttia illassa: voittaa 55–70 % illoista, häviää vähintään 15 %
+- [~] Harkitseva pelaaja, 8 korttia illassa: voittaa 55–70 % illoista, häviää vähintään 15 %
 - [x] Noin puolet kävelijöistä kuolee ennen seitsemännen luvun loppua (tavoite 40–60 %)
 - [x] Arpova pelaaja kuolee selvästi useammin kuin harkitseva: taito ratkaisee
 - [x] Ensimmäinen ilta on lempeä: kuolema enintään 1 %
@@ -76,3 +76,19 @@ kestää mutta ei voita muita useammin (55 % illoista), ja salakuljettaja on vai
 Muuttuneet luvut: aktit 4, 4, 5 johtolankaa (oli 3, 5, 7), loppuhirviö 8 osumaa (5), murtunut Mieli
 palautuu kolmannekseen (puoleen), Maltti leventää Mieltä pisteillä 1, 3 ja 5 (joka pisteellä),
 lääkärinlaukku antaa 1 Mielen (2) ja tohtori parantaa itseään joka neljännellä kortilla (kolmannella).
+
+## Kolmas mittaus: uudet hirviöt, kohtaukset ja välitapahtumat
+
+Kevyt hetki kovan kortin tilalla, ilman Varjon askelta, pudotti kuolemat luvun 7 loppuun mennessä
+26 prosenttiin. Mielen pohja on siksi 3 (oli 4). 200 kävelijää, 21 iltaa, 8 korttia illassa:
+
+| Pelaaja | Voitti illan | Hävisi | Mieli murtui | Kuoli 1. iltana | Kuoli luvun 7 loppuun | Kuoli 21 päivässä |
+|---|---:|---:|---:|---:|---:|---:|
+| harkitseva | 64 % | 13 % | 33 % | 0 % | 45 % | 73 % |
+| aina varma tie | 46 % | 19 % | 33 % | 0 % | 52 % | 83 % |
+| aina rohkea tie | 24 % | 54 % | 77 % | 0 % | 96 % | 99 % |
+| arpoo | 10 % | 65 % | 77 % | 0 % | 99 % | 100 % |
+
+**Häviöitä on nyt alle 15 %:n tavoitteen** (13 %), muut tavoitteet täyttyvät. Hahmot ovat yhä
+epätasaisia (120 kävelijää kutakin): luvun 7 loppuun mennessä kuolee tohtoreista 3 %, vartijoista ja
+okkultisteista 25 %, salakuljettajista 65 % ja sotilaista 80 %. Tasoittaminen on oma työnsä.

@@ -19,12 +19,13 @@ import { bossFor, isBoss } from './bosses.js';
 import { noteSign, signFor } from './signs.js';
 import { applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf } from './ways.js';
+import { comesBack, interludeFor, noteLaugh } from './interludes.js';
 import { stormLine } from './deals.js';
-import { hurt, shadowCheck, type Step } from './tale.js';
+import { hurt, shadowCheck, taleCard, type Step } from './tale.js';
 import type { TerrainKind } from '../types/domain.js';
 import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState } from './types.js';
 
-export const MIX: Readonly<Record<TaleEncounterKind, number>> = { scene: 55, monster: 18, horror: 12, find: 10, gate: 5 };
+export const MIX: Readonly<Record<TaleEncounterKind, number>> = { scene: 55, monster: 18, horror: 12, find: 10, gate: 5, interlude: 0 };
 /** Free Mythos cards a familiar route can put in the hand at once. */
 export const MYTHOS_HELD = 2;
 /** The doctor tends herself every this many cards (`house-call`). */
@@ -78,8 +79,16 @@ export function drawEncounter(
   const r = seeded(`${t.seed}:${t.cls}:${a0.tales}:${key}:${t.encounters}`);
   const { anchor, terrain } = where;
   const fixed = anchor ? anchorCard(anchor.site) : where.place ? placeCard(where.place) : undefined;
-  const card = fixed ?? signFor(t, a0) ?? bossFor(t, terrain) ?? fromDeck(t, r, terrain, a0.tales === 0 && t.encounters === 0);
+  const last = t.seen[t.seen.length - 1];
+  const light = fixed ? undefined : interludeFor(t, a0, last && taleCard(last)?.kind, seeded(`${t.seed}:light:${a0.tales}:${key}:${t.encounters}`));
+  const card = fixed ?? signFor(t, a0) ?? bossFor(t, terrain) ?? light ?? fromDeck(t, r, terrain, a0.tales === 0 && t.encounters === 0);
   let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
+  const outwalk = hasAbility(t.cls, 'pace-count') ? OUTWALK_M_SURVEYOR : OUTWALK_M;
+  if (card === light) {
+    // A light moment (BRDC-EVENT-003): no dice, no step of the Shadow, and the Follower waits outside.
+    const alone = !t.follower || distanceM - t.lastDistanceM >= outwalk;
+    return { adventurer: noteLaugh(a, card.id), tale: { ...t, encounters: t.encounters + 1, lastAt: now, lastDistanceM: distanceM, seen: [...t.seen, card.id], light: true, follower: !alone, current: { cardId: card.id, phase: 'choose', diff: 1, events: [] } } };
+  }
   if (isBoss(card.id)) a = noteNemesis(a, card.id, false);
   a = noteSign(a, card.id, t.cycle ?? 1, 'seen');
   // The season's doom hardens the deck, and so does each chapter: a walker grows, and so does what waits.
@@ -105,7 +114,7 @@ export function drawEncounter(
     },
   };
   if (t.follower) {
-    if (distanceM - t.lastDistanceM >= (hasAbility(t.cls, 'pace-count') ? OUTWALK_M_SURVEYOR : OUTWALK_M)) {
+    if (distanceM - t.lastDistanceM >= outwalk) {
       s = { ...s, tale: { ...s.tale, follower: false } };
       events.push('You outwalked the Follower.');
     } else {
@@ -114,14 +123,17 @@ export function drawEncounter(
     }
   }
   s = shadowCheck(s, rng, events);
+  const old = comesBack(s, rng, events);
+  s = old.s;
+  const back = old.back ? { back: old.back } : {};
   if (card.kind === 'find' && card.boon) {
     const b = applyBoon(s, card.boon, events);
-    return { adventurer: b.adventurer, tale: { ...b.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, events } } };
+    return { adventurer: b.adventurer, tale: { ...b.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, events, ...back } } };
   }
   if (card.kind === 'find') {
     const got = card.gives ? { ...promised(s.adventurer, card.gives, events), tale: s.tale } : grant(s.tale, s.adventurer, rng);
     s = { adventurer: got.adventurer, tale: got.tale };
-    return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, gained: got.gained, events } } };
+    return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, gained: got.gained, events, ...back } } };
   }
-  return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'choose', diff, ...(storm ? { storm } : {}), events, arrived: events.length } } };
+  return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'choose', diff, ...(storm ? { storm } : {}), events, arrived: events.length, ...back } } };
 }

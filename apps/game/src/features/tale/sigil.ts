@@ -127,7 +127,7 @@ function metatron(r: () => number): string {
   return d;
 }
 
-export type SigilKind = 'prelude' | 'scene' | 'monster' | 'horror' | 'find' | 'gate' | 'landmark' | 'madness' | 'epilogue';
+export type SigilKind = 'prelude' | 'scene' | 'monster' | 'horror' | 'find' | 'gate' | 'interlude' | 'landmark' | 'madness' | 'epilogue';
 
 /** The figure for a card: its kind picks the curve, its id the phase. */
 export function sigil(kind: SigilKind, id: string): string {
@@ -139,6 +139,7 @@ export function sigil(kind: SigilKind, id: string): string {
     case 'horror': return phyllotaxis(r, 160);
     case 'find': return star(r, 7, 3, 70);
     case 'gate': return aurora(r);
+    case 'interlude': return flower(r);
     case 'landmark': return golden(r);
     case 'madness': return clifford(r);
     case 'epilogue': return metatron(r);
@@ -154,6 +155,7 @@ export const SIGIL_ACCENT: Readonly<Record<SigilKind, string>> = {
   horror: 'var(--s4-horror)',
   find: 'var(--ark-ochre)',
   gate: 'var(--ark-clue)',
+  interlude: 'var(--ark-gold)',
   landmark: 'var(--ark-brass)',
   madness: 'var(--s4-madness)',
   epilogue: 'var(--ark-ochre)',

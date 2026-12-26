@@ -18,7 +18,7 @@ export function spendExtras(s0: Step, card: EncounterCard, extras: Extras, rng: 
     bonus += 1;
     s = { ...s, adventurer: { ...s.adventurer, skills: s.adventurer.skills.slice(1) } };
   }
-  if (extras.spell && s.adventurer.spells.length && !t.spellUsed) {
+  if (extras.spell && s.adventurer.spells.length && !t.spellUsed && card.foe?.special !== 'deaf') {
     bonus += spellDice(t, s.adventurer, card);
     // Professor Voss casts two spells a walk (design plan: "vaihtaa kahta loitsua").
     const casts = (s.tale.spellsCast ?? 0) + 1;

@@ -17,7 +17,7 @@ export const ATTRIBUTE_NAME: Readonly<Record<Attribute, string>> = {
 export type ToneZone = 'arctic' | 'northern' | 'temperate' | 'tropical' | 'southern';
 export type Zone = ToneZone | 'any';
 
-export type TaleEncounterKind = 'scene' | 'monster' | 'horror' | 'find' | 'gate';
+export type TaleEncounterKind = 'scene' | 'monster' | 'horror' | 'find' | 'gate' | 'interlude';
 
 /** What a card's third way takes and gives (`deals.ts`). */
 export type TradeId = 'dig' | 'dare' | 'rest' | 'hush';
@@ -53,7 +53,9 @@ export interface EncounterCard {
 }
 
 /** What a monster does besides hitting (Infinite 2026-12-05, "PIENEMMÄT HIRVIÖT"). */
-export type FoeSpecial = 'calls-help' | 'eats-item' | 'mist' | 'reads-on' | 'wakes' | 'shifts' | 'deep' | 'dream';
+export type FoeSpecial =
+  | 'calls-help' | 'eats-item' | 'mist' | 'reads-on' | 'wakes' | 'shifts' | 'deep' | 'dream'
+  | 'grows' | 'brittle' | 'shy' | 'toll' | 'magnet' | 'deaf' | 'mends' | 'passes' | 'mirrors' | 'patient'; // foefx.ts
 
 export interface Foe {
   /** Mind a blow of it costs. */
@@ -63,6 +65,22 @@ export interface Foe {
   /** Small ones come first; bigger ones once acts are done. */
   tier: 1 | 2 | 3;
   special?: FoeSpecial;
+}
+
+/** Something small an interlude gives or takes (BRDC-EVENT-003). */
+export interface Small { mind?: number; clue?: number; steps?: number; shadow?: number; mythos?: number; /** The Follower goes. */ shake?: true }
+export interface Interlude {
+  id: string;
+  title: string;
+  text: string;
+  answers: readonly [InterludeAnswer, InterludeAnswer];
+}
+export interface InterludeAnswer {
+  label: string;
+  said: string;
+  gives: Small;
+  /** What it brings on a later walk. */
+  later?: { text: string; gives: Small };
 }
 
 export interface PreludeCard {
@@ -161,6 +179,9 @@ export interface Adventurer {
   streak?: { count: number; last: string };
   /** The last monsters met and beaten (`nemesis.ts`). */
   bestiary?: Record<string, { met: number; beaten: number }>;
+  /** Interludes met since they last all came round, and answers that may still come back (`interludes.ts`). */
+  laughs?: string[];
+  owed?: { id: string; way: number; on: number }[];
   /** Signs of this round's last monster, by chapter: seen, and won (`signs.ts`). */
   signs?: { cycle: number; seen: readonly number[]; held: readonly number[] };
   /** The last night's card, for the next prelude (BRDC-ONBOARD-008). */
@@ -193,6 +214,8 @@ export interface FirstBeat {
   successes: number;
   optionIndex: number;
   message: string;
+  /** Which of its kind's four beats follows, for a card without its own (`twostage.ts`). */
+  beat?: number;
 }
 
 export interface PendingEncounter {
@@ -219,6 +242,8 @@ export interface PendingEncounter {
   arrived?: number;
   /** A two-stage card's first roll (`twostage.ts`): set from the second beat on. */
   first?: FirstBeat;
+  /** An old answer that came back with this card, in its own words (`interludes.ts`). */
+  back?: string;
   /** The way taken in the second beat. */
   thenIndex?: number;
   /** A card played again from the Journal (`retry.ts`): the entry it settles. */
@@ -272,6 +297,10 @@ export interface TaleState {
   lastAt: number;
   lastDistanceM: number;
   seen: string[];
+  /** This walk has had its interlude (`interludes.ts`). */
+  light?: boolean;
+  /** Shared second beats already shown on this walk (BRDC-LORE-011). */
+  beats?: string[];
   current: PendingEncounter | null;
   /** The last reward's choice, open until the next card (`offer.ts`). */
   offer?: TaleOffer;

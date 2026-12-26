@@ -44,7 +44,7 @@ export const SPELL_PRICE = 1 / 3;
 
 export const actNeed = (actsDone: number): number => ACT_NEEDS[Math.min(actsDone, ACT_NEEDS.length - 1)]!;
 export const taleCard = (id: string): EncounterCard | undefined =>
-  ENCOUNTERS.find((c) => c.id === id) ?? BOSSES.find((c) => c.id === id) ?? SIGN_CARDS.find((c) => c.id === id) ?? PLACE_CARDS.find((c) => c.id === id) ?? (id.startsWith('anchor-') ? anchorCard(id.slice(7)) : undefined);
+  ENCOUNTERS.find((c) => c.id === id) ?? INTERLUDE_CARDS.find((c) => c.id === id) ?? BOSSES.find((c) => c.id === id) ?? SIGN_CARDS.find((c) => c.id === id) ?? PLACE_CARDS.find((c) => c.id === id) ?? (id.startsWith('anchor-') ? anchorCard(id.slice(7)) : undefined);
 /** A kept card's name for the news line. */
 export const gainedName = gainedWithEffect;
 
@@ -60,6 +60,7 @@ export interface Step {
   adventurer: Adventurer;
 }
 
+import { INTERLUDE_CARDS, answerInterlude } from './interludes.js';
 export { beginTale, type BeginInput } from './begin.js';
 export { GENTLE_CARDS, HOUSE_CALL, MIX, MYTHOS_HELD, drawEncounter, type AnchorVisit, type Where } from './draw.js';
 
@@ -144,17 +145,20 @@ export const canMythos = (t: Pick<TaleState, 'fast'>, a: Adventurer): boolean =>
 export function optionDice(t: TaleState, a: Adventurer, card: EncounterCard, index: number): number {
   const attr = wayAttr(card, a, index);
   const crowbar = card.kind === 'monster' && hasAbility(t.cls, 'crowbar') ? 1 : 0;
-  const against = a.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind).length;
+  // The mill's magnet has hold of everything you carry (foefx.ts).
+  const free = card.foe?.special === 'magnet' ? { ...a, items: [] } : a;
+  const against = free.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind).length;
   const day = t.firstToday && t.encounters === 1 ? DAY_DICE : 0;
   // What the signs taught, on the last day (BRDC-STORY-009).
   const learned = isBoss(card.id) ? lessonDice(a, t.cycle ?? 1) : 0;
-  return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against + day + learned);
+  return Math.max(1, baseDice(free, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against + day + learned);
 }
 
 export function choose(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
   const p = t.current;
   const card = p ? taleCard(p.cardId) : undefined;
   if (p?.phase === 'choose' && card?.kind === 'monster') return fight(t, a, index, extras, rng);
+  if (card?.kind === 'interlude') return answerInterlude(t, a, index, rng);
   if (!p || p.phase !== 'choose' || !card || !card.options[index]) return { tale: t, adventurer: a };
   const deal = dealOf(card, index, p.diff, p.storm);
   if (priceBlock(deal, t, a)) return { tale: t, adventurer: a };

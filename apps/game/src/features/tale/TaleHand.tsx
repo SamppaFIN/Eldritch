@@ -48,7 +48,7 @@ export function TaleHand({ tale, adventurer: a, card, extras, spellDice, canMyth
 
   const chips = [
     a.skills.length ? { k: 'skill' as const, on: !!extras.skill, name: title(a.skills[0]!), what: '+1 die', aria: `${title(a.skills[0]!)}: +1 die, then spent` } : null,
-    spell && !tale.spellUsed ? { k: 'spell' as const, on: !!extras.spell, name: title(spell), what: `+${spellDice}${priced ? ' · −1 Mind?' : ''}`, aria: `${title(spell)}: +${spellDice} dice once a walk${priced ? ', may cost 1 Mind' : ''}` } : null,
+    spell && !tale.spellUsed && card.foe?.special !== 'deaf' ? { k: 'spell' as const, on: !!extras.spell, name: title(spell), what: `+${spellDice}${priced ? ' · −1 Mind?' : ''}`, aria: `${title(spell)}: +${spellDice} dice once a walk${priced ? ', may cost 1 Mind' : ''}` } : null,
     tale.cls === 'soldier' && card.kind === 'monster' && a.items.length ? { k: 'sacrifice' as const, on: !!extras.sacrifice, name: `Give up ${title(a.items[a.items.length - 1]!)}`, what: 'blow misses', aria: `Give up ${title(a.items[a.items.length - 1]!)}: its next blow misses` } : null,
     canMythos ? { k: 'mythos' as const, on: !!extras.mythos, name: 'Mythos', what: `+2 · ${free ? 'free' : mythosCost(tale.fast)} · Shadow +1`, aria: `Mythos card: +2 dice, ${free ? 'free' : `${mythosCost(tale.fast)} steps`}, Shadow +1` } : null,
   ].filter((c) => c !== null);

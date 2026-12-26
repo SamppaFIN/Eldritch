@@ -18,7 +18,7 @@ const signed = (v: number): string => `${v < 0 ? '−' : '+'}${Math.abs(v)}`;
 const FLAGS: readonly (readonly [RegExp, string, 'good' | 'bad'])[] = [
   [/Shadow turns a page/, 'The Shadow turns', 'bad'],
   [/follows you/, 'Followed', 'bad'],
-  [/outwalked the Follower|face the Follower/, 'Follower gone', 'good'],
+  [/outwalked the Follower|face the Follower|Follower is gone/, 'Follower gone', 'good'],
   [/horror card goes face down/, 'Horror +1', 'bad'],
   [/horror cards? (is washed|returned)/, 'Horror eased', 'good'],
   [/Mythos card, free|hands you a Mythos/, '+1 Mythos card', 'good'],
@@ -46,7 +46,7 @@ export function changesOf(events: readonly string[]): Change[] {
     for (const m of e.matchAll(/([+−])(\d+) Mind\b/g)) mind += n(m[1], m[2]!);
     for (const m of e.matchAll(/\bMind \+(\d+)/g)) mind += Number(m[1]);
     for (const m of e.matchAll(/\bShadow ([+−])(\d+)/g)) shadow += n(m[1], m[2]!);
-    for (const m of e.matchAll(/−([\d,]+) steps/g)) steps += Number(m[1]!.replace(/,/g, ''));
+    for (const m of e.matchAll(/([+−])([\d,]+) steps/g)) steps += n(m[1], m[2]!.replace(/,/g, ''));
     for (const [re, label, tone] of FLAGS) if (re.test(e)) put(label, tone);
     for (const [re, label] of NAMED) {
       const m = re.exec(e);
@@ -57,7 +57,7 @@ export function changesOf(events: readonly string[]): Change[] {
     ...(clues ? [{ key: 'clues', label: `${signed(clues)} clue${Math.abs(clues) === 1 ? '' : 's'}`, tone: clues > 0 ? 'good' as const : 'bad' as const }] : []),
     ...(mind ? [{ key: 'mind', label: `${signed(mind)} Mind`, tone: mind > 0 ? 'good' as const : 'bad' as const }] : []),
     ...(shadow ? [{ key: 'shadow', label: `Shadow ${signed(shadow)}`, tone: shadow > 0 ? 'bad' as const : 'good' as const }] : []),
-    ...(steps ? [{ key: 'steps', label: `−${steps.toLocaleString('en-GB')} steps`, tone: 'bad' as const }] : []),
+    ...(steps ? [{ key: 'steps', label: `${steps < 0 ? '−' : '+'}${Math.abs(steps).toLocaleString('en-GB')} steps`, tone: steps < 0 ? 'bad' as const : 'good' as const }] : []),
     ...rest,
   ];
 }

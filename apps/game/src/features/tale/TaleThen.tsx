@@ -36,7 +36,7 @@ export function TaleThen({ tale, card, acts, turned, rest, tone, onFollow, detai
   const p = tale.current;
   const first = p?.first;
   if (!p || !first) return null;
-  const then = thenOf(card, first.pass);
+  const then = thenOf(card, first.pass, first.beat);
   const ways = then.ways.map(([attr, label], i) => {
     const dice = thenDice(i);
     const need = thenNeed(i);

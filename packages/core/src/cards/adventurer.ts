@@ -18,7 +18,7 @@ export const ATTR_CAP = 5;
  * eight cards an evening wins well over half of them, and about half of all walkers do not see
  * the seventh chapter told.
  */
-export const MIND_BASE = 4;
+export const MIND_BASE = 3;
 /** A broken mind comes back to a third of itself. */
 export const MIND_BACK = 1 / 3;
 export const OVERNIGHT_MIND = 2;

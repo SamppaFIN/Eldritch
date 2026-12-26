@@ -44,13 +44,15 @@ function gpxVisit(to: { lat: number; lng: number }): string {
 async function resolve(page: Page, onResult?: () => Promise<void>): Promise<void> {
   // A monster is a fight of up to three rounds (combat.ts): keep choosing until it ends.
   const walkOn = page.getByRole('button', { name: 'Walk on' });
-  for (let round = 0; round < 4 && !(await walkOn.isVisible().catch(() => false)); round += 1) {
-    const option = page.locator('.tale-sheet .tale-option:not([disabled])').first();
-    if (!(await option.isVisible().catch(() => false))) break;
-    await option.click();
-    const keep = page.getByRole('button', { name: 'Keep it' });
+  const keep = page.getByRole('button', { name: 'Keep it' });
+  const option = page.locator('.tale-sheet .tale-option:not([disabled])').first();
+  // One success short asks first: whatever the card asks next, wait for it, not for a fixed time.
+  const ask = walkOn.or(keep).or(option).first();
+  for (let round = 0; round < 8 && !(await walkOn.isVisible().catch(() => false)); round += 1) {
+    if (!(await ask.waitFor({ timeout: 3_000 }).then(() => true, () => false))) break;
+    if (await walkOn.isVisible()) break;
+    await (await keep.isVisible() ? keep : option).click();
     await page.waitForTimeout(300);
-    if (await keep.isVisible().catch(() => false)) await keep.click();
   }
   await onResult?.();
   await walkOn.click();

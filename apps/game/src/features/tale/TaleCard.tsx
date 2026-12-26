@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, ROUNDS, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, waysOf, canPress, classOf, gainedWithEffect, optionDice, perilOf, SIGN_STAGES, lessons, signOf, dealOf, dealText, fightNeed, priceBlock, shelterOf, spellDice as spellDiceOf, omenOf, taleActNeed, taleCard, wayAttr } from '@es3/core';
+import { ATTRIBUTE_NAME, ROUNDS, mightText, roundsOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, waysOf, canPress, classOf, gainedWithEffect, optionDice, perilOf, SIGN_STAGES, lessons, signOf, dealOf, dealText, fightNeed, priceBlock, shelterOf, spellDice as spellDiceOf, omenOf, taleActNeed, taleCard, wayAttr } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
@@ -19,6 +19,7 @@ import { Linked } from './TaleTerms.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
 import { artFor } from './cardArt.js';
+import { TaleInterlude } from './TaleInterlude.js';
 import { TaleThen, TwoRolls, outcomeTone } from './TaleThen.js';
 import { Changes, TaleMore, WaysHead, useDetails } from './TaleDetails.js';
 
@@ -64,7 +65,7 @@ export function Milestones({ acts, turned, tale }: { acts: readonly string[]; tu
 }
 
 /** A bad line gets a coral bullet, a good one green (play-test v0.21.1, finding 8). */
-const tone = (e: string): 'bad' | undefined => (/−|\blost\b|wins this tale|follows|turns a page|breaks|misses you not|You miss|Shadow \+|face down|madness|wakes something/.test(e) ? 'bad' : undefined);
+const tone = (e: string): 'bad' | undefined => (/^Shadow −/.test(e) ? undefined : /−|\blost\b|wins this tale|follows|turns a page|breaks|misses you not|You miss|Shadow \+|face down|madness|wakes something/.test(e) ? 'bad' : undefined);
 
 export function TaleCard({ tale, adventurer, api, onShelf }: { tale: TaleState; adventurer: Adventurer; api: TaleApi; /** A shop's card opens its back shelf. */ onShelf?: () => void }) {
   const p = tale.current;
@@ -77,6 +78,7 @@ export function TaleCard({ tale, adventurer, api, onShelf }: { tale: TaleState; 
     heading.current?.focus();
   }, [p?.cardId, p?.phase, p?.fight?.round]);
   if (!p || !card) return null;
+  if (card.kind === 'interlude') return <TaleInterlude tale={tale} card={card} api={api} />;
   // Arrival news (the Shadow's page, the Follower) was read on arrival; the result shows what the choice did.
   const after = p.events.slice(p.arrived ?? 0);
   // A finished act is the evening's best moment: its own line, in gold (re-test finding 8).
@@ -115,14 +117,14 @@ export function TaleCard({ tale, adventurer, api, onShelf }: { tale: TaleState; 
   const head = (
     <>
       <span className="tale-chip-kind">{sign ? `Sign ${sign.chapter} of 6 · ${SIGN_STAGES[sign.chapter - 1]}` : isBoss(card.id) ? 'Last monster' : `${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`}</span>
-      {p.fight ? <span className="tale-chip-round">Round {p.fight.round} of {ROUNDS}</span> : null}
+      {p.fight ? <span className="tale-chip-round">Round {p.fight.round} of {roundsOf(foe!, ROUNDS)}</span> : null}
     </>
   );
 
   return (
     <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={head} side={`card ${tale.encounters}`} art={sign ? artFor(sign.boss, 'monster') : artFor(card.id, card.kind)} artLight={sign ? SIGN_LIGHT[sign.chapter - 1] : undefined}
       artTone={foe && p.phase === 'result' ? (p.pass ? 'good' : p.message?.startsWith('You get away') ? 'away' : 'bad') : undefined}
-      artNote={foe ? (p.phase === 'result' ? (p.pass ? 'Beaten' : p.message?.startsWith('You get away') ? 'Left behind' : 'Still standing') : `Might ${foe.might} · ${left} hit${left === 1 ? '' : 's'} left`) : undefined}>
+      artNote={foe ? (p.phase === 'result' ? (p.pass ? 'Beaten' : p.message?.startsWith('You get away') ? 'Left behind' : 'Still standing') : `Might ${mightText(foe, p.fight)} · ${left} hit${left === 1 ? '' : 's'} left`) : undefined}>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
       {details && tale.encounters === 1 && p.phase === 'choose' ? (
         // The prelude, folded into the first card's top line, in case it went unread (findings 7, 10).
@@ -130,6 +132,7 @@ export function TaleCard({ tale, adventurer, api, onShelf }: { tale: TaleState; 
       ) : null}
       {/* Read once, when the card comes; after the roll it waits in What happened (BRDC-UI2030-006). */}
       {p.phase === 'choose' && !p.fight ? <p className="tale-text">{card.text}</p> : null}
+      {p.back && !p.fight && (p.phase === 'choose' || card.kind === 'find') ? <p className="tale-note tale-back">{p.back}</p> : null}
       {p.phase === 'choose' && !p.fight ? <Changes events={p.events} /> : null}
       {p.phase === 'choose' && sign ? <p className="tale-note">Win any way, and you learn how it is fought in chapter 7. Learned so far: {lessons(adventurer, tale.cycle ?? 1).length}.</p> : null}
       {p.phase === 'choose' && peril ? <p className="tale-peril">{peril === 'now' ? 'A miss here can end this story.' : 'Your mind will not bear another break: at 0 Mind this story ends.'}</p> : null}
