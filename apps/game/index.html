@@ -7,7 +7,8 @@
     <meta name="color-scheme" content="dark" />
     <!-- Without this the browser asks for /favicon.ico on every load and logs a 404. -->
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg" />
-    <link rel="apple-touch-icon" href="%BASE_URL%icon.svg" />
+    <!-- A PNG: Safari downloads an SVG here and then does not use it (BRDC-IOS-001). -->
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
     <meta
       name="description"
       content="Walk a closed loop in the real world. Claim the ground inside it."

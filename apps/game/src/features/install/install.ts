@@ -61,3 +61,7 @@ export async function installPwa(): Promise<boolean> {
 
 /** Android phones can take the APK; others are offered the web app. */
 export const isAndroid = (): boolean => typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+
+/** iPhones and iPads have no app of ours: only Safari, or the web app on the home screen (BRDC-IOS-001). An iPad says it is a Mac, with fingers. */
+export const isIphone = (): boolean =>
+  typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));

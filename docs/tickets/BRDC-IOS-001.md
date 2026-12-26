@@ -6,7 +6,7 @@
 | **Effort** | S + L |
 | **Lähde** | Infinite 2026-12-26 (puhe): *"iPhoneillahan ei ole appia"* · *"miten me toteutetaan iPhoneille vastaava Android-appi"* |
 | **Riippuvuudet** | BRDC-APK-002 |
-| **Status** | `todo` |
+| **Status** | vaihe 1 `done` 2026-12-26 — oikealla iPhonella kokeilematta · vaihe 2 `todo`, odottaa päätöstä |
 
 ## 🔴 RED
 
@@ -20,10 +20,10 @@ sitä](https://firt.dev/notes/pwa-ios/).
 
 **Vaihe 1, nyt (S, ei maksa mitään)**
 
-- [ ] 180 × 180 PNG kotinäytön kuvakkeeksi
-- [ ] *How you play* kertoo iPhonella kolmella rivillä, miten peli lisätään kotinäytölle, eikä
+- [x] 180 × 180 PNG kotinäytön kuvakkeeksi
+- [x] *How you play* kertoo iPhonella kolmella rivillä, miten peli lisätään kotinäytölle, eikä
       tarjoa Android-latausta
-- [ ] Sama kohta sanoo suoraan, ettei kävely laske taskussa iPhonella
+- [x] Sama kohta sanoo suoraan, ettei kävely laske taskussa iPhonella
 
 **Vaihe 2, oikea sovellus (L, vaatii päätöksen)**
 
@@ -38,3 +38,12 @@ sitä](https://firt.dev/notes/pwa-ios/).
 
 Vaihe 2 vaatii Applen kehittäjäjäsenyyden, joka on maksullinen (noin 99 $ vuodessa, tarkistettava
 Applelta ennen tilaamista). iPhonelle ei voi ladata sovellusta suoraan linkistä niin kuin APK:n.
+
+## Tulos, vaihe 1
+
+- `apps/game/public/apple-touch-icon.png`, 180 × 180, täysi neliö ilman läpinäkyvyyttä. iPhone
+  pyöristää kulmat itse.
+- *How you play* näyttää iPhonella kolme askelta, eikä Android-latausta. Se sanoo myös, ettei kävely
+  laske taskussa, ja että kotinäytön pelillä on oma tallennuksensa: [se ei jaa sitä Safarin
+  kanssa](https://bugs.webkit.org/show_bug.cgi?id=181849).
+- Testi `e2e/install.spec.ts`, 360 ja 320 pikselin levyisenä, iPhonen tunnisteella Chromiumissa.

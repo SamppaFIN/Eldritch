@@ -707,7 +707,7 @@ iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
 | 4 | [BRDC-MONSTER-002](BRDC-MONSTER-002.md) | ✅ Lisää hirviöitä | M | BALANCE-001 |
 | 4 | [BRDC-LORE-011](BRDC-LORE-011.md) | ✅ Lisää tarinoita | M–L | STORY-011 |
 | 4 | [BRDC-EVENT-003](BRDC-EVENT-003.md) | ✅ Hauskoja välitapahtumia | M | STORY-011 |
-| 5 | [BRDC-IOS-001](BRDC-IOS-001.md) | iPhone: kuvake ja ohje nyt, sovellus päätöksen jälkeen | S + L | APK-002 |
+| 5 | [BRDC-IOS-001](BRDC-IOS-001.md) | 🟡 iPhone: kuvake ja ohje ✅, sovellus odottaa päätöstä | S + L | APK-002 |
 
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`
 

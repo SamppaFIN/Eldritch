@@ -17,3 +17,4 @@ button.install__row:not(:disabled), a.install__row { cursor: pointer; }
 .install__privacy { color: var(--text-dim); font-size: var(--text-sm); }
 .install__privacy summary { min-block-size: var(--touch-min); display: flex; align-items: center; color: var(--text); cursor: pointer; }
 .install__privacy ul { margin: 0; padding-inline-start: 1.1em; display: grid; gap: 4px; }
+.install__steps { margin: 4px 0; padding-inline-start: 1.4em; display: grid; gap: 4px; font-size: var(--text-sm); }
