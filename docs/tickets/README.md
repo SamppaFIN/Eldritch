@@ -679,6 +679,36 @@ avauksessa, Infinite ajaa) `todo`.
 | [BRDC-S4-001](BRDC-S4-001.md) | ✅ Pelitestin korjaukset: korttipeli kertoo omat sääntönsä (v0.13.4) | M | FAST-001, RULESET-001 |
 | [BRDC-APK-002](BRDC-APK-002.md) | Peli itse Android-sovelluksena: kävely taskussa, tarina kotona | L | APK-001, VIGIL-002 |
 
+## Season 4: vaikeampi, selkeämpi, enemmän valittavaa (2026-12-26)
+
+Infinite 2026-12-26, kun v0.42.0:aa oli pelattu: *"Tein näistä tiketit ja ehdota
+suoritusjärjestys"* ja *"suoritusjärjestyksessä toteuttaa"*. Mukana pelitestin 2026-12-25 neljä
+ensimmäistä korjausta; loput ehdotukset ovat raportissa
+`files/playtest/reports/2026-12-25-season4-v0420.md`.
+
+Järjestyksen syy: **1** testaaminen helpoksi ja päivät ymmärrettäviksi → **2** vaikea mutta reilu
+→ **3** reppu, kauppa ja paikat → **4** lisää sisältöä, kun säännöt ovat paikallaan → **5** iPhone.
+iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
+
+| Kierros | Tiketti | Mitä | Effort | Riippuu |
+|---|---|---|---|---|
+| 1 | [BRDC-PERSIST-004](BRDC-PERSIST-004.md) | Uusi peli valikosta, hahmon voi valita uudestaan | S | — |
+| 1 | [BRDC-SIM-004](BRDC-SIM-004.md) | Testitila: kortti ilman kävelyä | S | — |
+| 1 | [BRDC-PLAT-002](BRDC-PLAT-002.md) | Kaudet 1–3 pois edestä | S | PLAT-001 |
+| 1 | [BRDC-LORE-010](BRDC-LORE-010.md) | Päivät selviksi: yksi kävelypäivä, yksi luku (sis. FAST-006) | S–M | SIM-004 |
+| 1 | [BRDC-HUD-022](BRDC-HUD-022.md) | Akti ja Varjon kääntyminen ensin | S | UI2030-006 |
+| 2 | [BRDC-STORY-011](BRDC-STORY-011.md) | Jokaisella tiellä oma hinta ja palkinto | M | HUD-022 |
+| 2 | [BRDC-WINTER-002](BRDC-WINTER-002.md) | Myrsky on vaikea, ei toivoton | S | STORY-011 |
+| 2 | [BRDC-BALANCE-001](BRDC-BALANCE-001.md) | Peli saa tappaa: vaikeus ja kuolema | M | STORY-011, WINTER-002 |
+| 2 | [BRDC-STORY-009](BRDC-STORY-009.md) | Loppuhirviö näyttäytyy pikkuhiljaa | M | LORE-010, BALANCE-001 |
+| 3 | [BRDC-HAND-002](BRDC-HAND-002.md) | Valitse, mikä on mukana: enintään 10 | M | HAND-001 |
+| 3 | [BRDC-STEPCOIN-002](BRDC-STEPCOIN-002.md) | Askelkauppa: esineitä askelilla | M | HAND-002 |
+| 3 | [BRDC-PLACE-001](BRDC-PLACE-001.md) | Paikoissa on tekemistä | M | STEPCOIN-002 |
+| 4 | [BRDC-MONSTER-002](BRDC-MONSTER-002.md) | Lisää hirviöitä | M | BALANCE-001 |
+| 4 | [BRDC-LORE-011](BRDC-LORE-011.md) | Lisää tarinoita | M–L | STORY-011 |
+| 4 | [BRDC-EVENT-003](BRDC-EVENT-003.md) | Hauskoja välitapahtumia | M | STORY-011 |
+| 5 | [BRDC-IOS-001](BRDC-IOS-001.md) | iPhone: kuvake ja ohje nyt, sovellus päätöksen jälkeen | S + L | APK-002 |
+
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`
 
 Infinite: *"joo, tee tiketti ja jatka.. sitten sen jälkeen tehdään graafinen päivitys"*.
