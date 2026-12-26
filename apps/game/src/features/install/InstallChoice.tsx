@@ -27,7 +27,7 @@ function OnIphone({ mode }: { mode: Mode }): ReactNode {
         )}
       </div>
       <div className="install__row">
-        <strong>In your pocket: not on an iPhone yet</strong>
+        <strong>In your pocket: not on an iPhone</strong>
         <small>On an iPhone the walk counts only while the screen is on and the game is open. Keep the phone in your hand.</small>
       </div>
     </>

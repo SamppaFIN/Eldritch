@@ -22,7 +22,7 @@ test.describe('on an iPhone', () => {
     const how = await howYouPlay(page);
     await expect(how.getByRole('list').first().getByRole('listitem')).toHaveCount(3);
     await expect(how.getByText('Choose Add to Home Screen, then Add.')).toBeVisible();
-    await expect(how.getByText('In your pocket: not on an iPhone yet')).toBeVisible();
+    await expect(how.getByText('In your pocket: not on an iPhone')).toBeVisible();
     await expect(how.getByText(/Android/)).toHaveCount(0);
     if (SHOTS) {
       await how.scrollIntoViewIfNeeded();
