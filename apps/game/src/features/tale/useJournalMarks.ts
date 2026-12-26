@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { Marker } from 'maplibre-gl';
 import { openPast } from './journal.js';
 import type { Map as MapLibreMap } from 'maplibre-gl';
+import { cellCentre } from '@es3/core';
 import type { LatLng } from '@es3/core';
 
 export interface JournalMark {
@@ -22,10 +23,45 @@ export interface JournalMark {
   when: string;
 }
 
+/** A place found on the walks, or the one the walker asked the map to show (BRDC-PLACE-001). */
+export interface PlaceMark {
+  h3: string;
+  name: string;
+  goal: boolean;
+}
+
+/** All that the tale leaves on the map. */
+export interface TaleMarks {
+  cards: readonly JournalMark[];
+  places: readonly PlaceMark[];
+}
+export const NO_MARKS: TaleMarks = { cards: [], places: [] };
+
 /** The newest this many stay on the map; older ones are in the Journal. */
 export const MARKS_MAX = 80;
 
-export function useJournalMarks(map: MapLibreMap | null, ready: boolean, marks: readonly JournalMark[] | undefined): void {
+/** A gold star and a name in the middle of the hex; the goal is larger and lit. */
+function usePlaceMarks(map: MapLibreMap | null, ready: boolean, places: readonly PlaceMark[] | undefined): void {
+  useEffect(() => {
+    if (!map || !ready || !places?.length) return;
+    const made = places.map((p) => {
+      const el = document.createElement('div');
+      el.className = 'place-mark';
+      if (p.goal) el.dataset.goal = 'true';
+      el.textContent = p.name;
+      const at = cellCentre(p.h3);
+      return new Marker({ element: el, anchor: 'top' }).setLngLat([at.lng, at.lat]).addTo(map);
+    });
+    return () => made.forEach((mk) => mk.remove());
+  }, [map, ready, places]);
+}
+
+export function useTaleMarks(map: MapLibreMap | null, ready: boolean, marks: TaleMarks | undefined): void {
+  useJournalMarks(map, ready, marks?.cards);
+  usePlaceMarks(map, ready, marks?.places);
+}
+
+function useJournalMarks(map: MapLibreMap | null, ready: boolean, marks: readonly JournalMark[] | undefined): void {
   useEffect(() => {
     if (!map || !ready || !marks?.length) return;
     const made = marks.slice(-MARKS_MAX).map((m) => {

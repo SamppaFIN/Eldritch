@@ -52,16 +52,8 @@ export const SPECIAL_TEXT: Readonly<Record<FoeSpecial, string>> = {
   dream: 'Not a body: you fight it with Composure, a spell gives a die more, and holding your ground tires it: a hit.',
 };
 
-/**
- * A last monster's hits to beat: the same at every level (play-test v0.25.0, finding 2 — a hit
- * more per level made growing harder). Five since it comes only once a campaign and its signs
- * give dice against it (BRDC-STORY-009). Other monsters keep their own.
- */
-export const toughnessFor = (foe: Foe, _a: { levels: number }): number =>
-  foe.tier === 3 ? Math.min(foe.toughness, BOSS_HITS) : foe.toughness;
-
-/** Hits to beat a last monster. */
-export const BOSS_HITS = 5;
+/** A monster's hits to beat: its own number, the same at every level (`BOSS_HITS` for a last monster). */
+export const toughnessFor = (foe: Foe): number => foe.toughness;
 
 /**
  * Every calling has its own way against a last monster (BRDC-COMBAT-010, Infinite 2026-12-14):

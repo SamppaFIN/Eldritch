@@ -8,7 +8,7 @@
  */
 import { useId, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { endCost, untilNext } from '@es3/core';
+import { endCost, handLimit, handSize, untilNext } from '@es3/core';
 import type { Adventurer, TaleState } from '@es3/core';
 import { Liquid } from './parts.js';
 import type { DemoWalk } from './useDemoWalk.js';
@@ -147,7 +147,7 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
       </div>
       <nav className="walk-bar__tabs" aria-label="Your card">
         <button type="button" aria-label="Character" onClick={() => onPack('character')}><Icon name="character" />Character<small>Lv {a.levels}</small></button>
-        <button type="button" aria-label="Pack" onClick={() => onPack('pack')}><Icon name="pack" />Pack<small>{a.items.length + a.spells.length + a.skills.length}</small></button>
+        <button type="button" aria-label="Pack" onClick={() => onPack('pack')}><Icon name="pack" />Pack<small>{handSize(a)}/{handLimit(a)}</small></button>
         <button type="button" aria-label="Places" onClick={() => onPack('places')}><Icon name="places" />Places<small>{placeCount}</small></button>
         <button type="button" aria-label="Journal" onClick={() => onPack('journal')}><Icon name="journal" />Journal</button>
       </nav>

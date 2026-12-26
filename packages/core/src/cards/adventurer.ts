@@ -6,6 +6,7 @@
  */
 import { KEEP_CARDS, MADNESS } from './content/keep.js';
 import { CLASSES, classOf, hasWeakness, type ClassId } from './classes.js';
+import { bestHand, gain, handLimit, handSize, holds } from './hand.js';
 import { ATTRIBUTES, type Adventurer, type Attribute, type KeepCard } from './types.js';
 
 export const ATTR_POINTS = 6;
@@ -18,13 +19,11 @@ export const ATTR_CAP = 5;
  * the seventh chapter told.
  */
 export const MIND_BASE = 4;
+/** A broken mind comes back to a third of itself. */
+export const MIND_BACK = 1 / 3;
 export const OVERNIGHT_MIND = 2;
 export const HORROR_FLIP = 2;
 export const INSANITY_END = 3;
-/** A big pack (Infinite 2026-12-09, BRDC-S4-005 §1): past it the oldest goes, for rewards and finds alike. */
-export const ITEM_CAP = 10;
-export const SKILL_CAP = 8;
-export const SPELL_CAP = 6;
 /** Every card pays now (BRDC-GROW-002): about a level a walk at first, slower after. */
 export const XP_FIRST = 12;
 export const XP_STEP = 8;
@@ -39,8 +38,12 @@ export function buildProblem(attrs: Record<Attribute, number>): string | null {
   return null;
 }
 
+/**
+ * Composure widens the mind at 1, 3 and 5. One for one, a calling of Composure 1 died four times
+ * as often as one of 3 (measured, BRDC-BALANCE-001).
+ */
 export const maxMind = (a: Pick<Adventurer, 'attrs' | 'cls' | 'mindUp'>): number =>
-  MIND_BASE + a.attrs.composure + (a.mindUp ?? 0) - (hasWeakness(a.cls, 'night-shift') ? 1 : 0);
+  MIND_BASE + Math.floor((a.attrs.composure + 1) / 2) + (a.mindUp ?? 0) - (hasWeakness(a.cls, 'night-shift') ? 1 : 0);
 
 /** A new adventurer; `heirloom` is the item the last one passed down (SEASON4-RULES §4). */
 export function createAdventurer(name: string, cls: ClassId, day: string, heirloom?: string): Adventurer {
@@ -51,7 +54,7 @@ export function createAdventurer(name: string, cls: ClassId, day: string, heirlo
   const trimmed = name.trim() || def.name;
   const base = { cls, attrs: { ...def.attrs } };
   const handed = heirloom && keepCard(heirloom)?.kind === 'item' ? heirloom : undefined;
-  const items = [...new Set([...(start?.kind === 'item' ? [start.id] : []), ...(handed ? [handed] : [])])].slice(0, ITEM_CAP);
+  const items = [...new Set([...(start?.kind === 'item' ? [start.id] : []), ...(handed ? [handed] : [])])];
   return {
     name: trimmed.slice(0, 32),
     ...base,
@@ -65,7 +68,7 @@ export function createAdventurer(name: string, cls: ClassId, day: string, heirlo
     acts: 0,
     mythos: 0,
     skills: start?.kind === 'skill' ? [start.id] : [],
-    spells: [...(start?.kind === 'spell' ? [start.id] : []), ...(def.alsoStart ?? [])].slice(0, SPELL_CAP + (def.alsoStart?.length ? 1 : 0)),
+    spells: [...(start?.kind === 'spell' ? [start.id] : []), ...(def.alsoStart ?? [])],
     xp: 0,
     levels: 0,
     steps: 0,
@@ -109,22 +112,23 @@ export function gainHorror(a: Adventurer, rng: () => number): MindChange {
 }
 
 /**
- * Lose mind. At zero it breaks — a horror card, and the mind comes back to half — but
+ * Lose mind. At zero it breaks — a horror card, and the mind comes back to a third — but
  * the walk always goes on. `allowHorror` is false once the walk has had its two.
  */
 export function loseMind(a: Adventurer, n: number, rng: () => number, allowHorror = true): MindChange {
   if (n <= 0 || a.ended) return { adventurer: a, broke: false };
   const mind = a.mind - n;
   if (mind > 0) return { adventurer: { ...a, mind }, broke: false };
-  const half = Math.ceil(maxMind(a) / 2);
   if (!allowHorror) return { adventurer: { ...a, mind: 1 }, broke: false };
-  const changed = gainHorror({ ...a, mind: half }, rng);
+  const changed = gainHorror({ ...a, mind: Math.ceil(maxMind(a) * MIND_BACK) }, rng);
   return changed;
 }
 
 /** A walker saved under gentler rules keeps the story: never over the edge just by loading it. */
-export function underTheseRules(a: Adventurer): Adventurer {
-  if (a.ended) return a;
+export function underTheseRules(a0: Adventurer): Adventurer {
+  if (a0.ended) return a0;
+  // A pack from before the hand had a limit: the best of it with you, the rest at home.
+  const a = handSize(a0) > handLimit(a0) ? bestHand(a0) : a0;
   const mind = Math.min(a.mind, maxMind(a));
   const horror = Math.min(a.horror, HORROR_FLIP - 1);
   const insanity = Math.min(a.insanity, INSANITY_END - 1);
@@ -144,8 +148,11 @@ export interface Reward {
   adventurer: Adventurer;
   /** A kept card's id, or 'mind' for a point of mind back. */
   gained: string;
+  /** There was no room with you: it went home. */
+  home?: boolean;
   /** A spell that came with the card (the old book). */
   extra?: string;
+  extraHome?: boolean;
 }
 
 /** A find, a finished act, a won tale: 40 % skill, 30 % item, 15 % spell, 15 % mind. */
@@ -154,25 +161,23 @@ export const REWARD_EXCLUDED: ReadonlySet<string> = new Set([...CLASSES.map((c) 
 
 export function reward(a: Adventurer, rng: () => number): Reward {
   const r = rng();
-  const pick = (kind: KeepCard['kind'], held: readonly string[]): string | null => {
+  const pick = (kind: KeepCard['kind']): string | null => {
     // A calling's own starting card stays with that calling: a Librarian never finds Mara's
     // crowbar on a birch (re-test 2026-12-05, finding 4).
-    const pool = KEEP_CARDS.filter((c) => c.kind === kind && !REWARD_EXCLUDED.has(c.id) && (kind === 'skill' || !held.includes(c.id)));
+    const pool = KEEP_CARDS.filter((c) => c.kind === kind && !REWARD_EXCLUDED.has(c.id) && (kind === 'skill' || !holds(a, c.id)));
     return pool.length ? pool[Math.floor(rng() * pool.length)]!.id : null;
   };
-  if (r < 0.4 && a.skills.length < SKILL_CAP) {
-    const id = pick('skill', a.skills);
-    if (id) return { adventurer: { ...a, skills: [...a.skills, id] }, gained: id };
-  }
-  if (r < 0.7 && a.items.length < ITEM_CAP) {
-    const id = pick('item', a.items);
-    // The old book "gives one random spell" (design plan, ESINEET): it comes with one, if there is room.
-    const book = id === 'old-book' && a.spells.length < SPELL_CAP ? pick('spell', a.spells) : null;
-    if (id) return { adventurer: { ...a, items: [...a.items, id], spells: book ? [...a.spells, book] : a.spells }, gained: id, ...(book ? { extra: book } : {}) };
-  }
-  if (r < 0.85 && a.spells.length < SPELL_CAP) {
-    const id = pick('spell', a.spells);
-    if (id) return { adventurer: { ...a, spells: [...a.spells, id] }, gained: id };
+  const kinds: KeepCard['kind'][] = r < 0.4 ? ['skill'] : r < 0.7 ? ['item', 'spell'] : r < 0.85 ? ['spell'] : [];
+  for (const kind of kinds) {
+    const id = pick(kind);
+    if (!id) continue;
+    const got = gain(a, id);
+    const out: Reward = { adventurer: got.adventurer, gained: id, ...(got.home ? { home: true } : {}) };
+    // The old book "gives one random spell" (design plan, ESINEET).
+    const book = id === 'old-book' ? pick('spell') : null;
+    if (!book) return out;
+    const more = gain(got.adventurer, book);
+    return { ...out, adventurer: more.adventurer, extra: book, ...(more.home ? { extraHome: true } : {}) };
   }
   return { adventurer: healMind(a, 1), gained: 'mind' };
 }

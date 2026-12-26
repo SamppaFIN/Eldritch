@@ -66,7 +66,7 @@ export function Milestones({ acts, turned, tale }: { acts: readonly string[]; tu
 /** A bad line gets a coral bullet, a good one green (play-test v0.21.1, finding 8). */
 const tone = (e: string): 'bad' | undefined => (/−|\blost\b|wins this tale|follows|turns a page|breaks|misses you not|You miss|Shadow \+|face down|madness|wakes something/.test(e) ? 'bad' : undefined);
 
-export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventurer: Adventurer; api: TaleApi }) {
+export function TaleCard({ tale, adventurer, api, onShelf }: { tale: TaleState; adventurer: Adventurer; api: TaleApi; /** A shop's card opens its back shelf. */ onShelf?: () => void }) {
   const p = tale.current;
   const card = p ? taleCard(p.cardId) : undefined;
   const [extras, setExtras] = useState<Extras>({});
@@ -94,7 +94,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const kind: SigilKind = landmark ? 'landmark' : card.kind;
   // A monster is fought three ways (combat.ts): its own attack, hold your ground, flee.
   const monster = card.kind === 'monster';
-  const hitsLeft = monster ? (p.fight?.toughness ?? toughnessFor(foeOf(card), adventurer)) - (p.fight?.wounds ?? 0) : 0;
+  const hitsLeft = monster ? (p.fight?.toughness ?? toughnessFor(foeOf(card))) - (p.fight?.wounds ?? 0) : 0;
   const ways = (monster ? waysOf(card) : card.options).map((o, i) => {
     const way = monster ? waysOf(card)[i]! : null;
     const dice = optionDice(tale, adventurer, card, i) + extraDice + (way?.id === 'attack' && p.fight?.braced ? 1 : 0);
@@ -201,6 +201,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           </TaleMore>
           <div className="tale-actions tale-actions--stick">
             {canPress(tale) ? <Liquid metal="steel" onClick={api.press} aria-label={`Deeper: need 2, +1 clue${deepPockets ? '' : ', a miss costs 1 Mind'}`}>Deeper? need 2</Liquid> : null}
+            {card.id === 'place-shop' && onShelf ? <Liquid metal="steel" onClick={onShelf}>See the shelf</Liquid> : null}
             <Liquid onClick={api.walkOn}>Walk on</Liquid>
           </div>
         </>

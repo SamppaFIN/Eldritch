@@ -4,15 +4,16 @@
  * Four players walk the same roads. *Careful* weighs each way's prize against what a miss
  * would cost her now, and spends her cards when it matters. *Sure* and *bold* always take way
  * one or two: if either did as well as careful, the ways would not be a choice. *Random* rolls
- * for it: if she did as well, skill would not matter.
+ * for it: if she did as well, skill would not matter. All but random keep their best cards with
+ * them (`hand.ts`) and spend their steps at the counter (`shop.ts`).
  *
  * Pure: every walker has a seeded `rng`. `scripts/sim-tale.mjs` prints the table.
  */
 import {
-  CHAPTERS, CLASSES, HUSH_SHADOW, REST_MIND, acceptRoll, beginTale, canLevel, canMythos, chanceOf, choose, createAdventurer, dealOf, dismiss, drawEncounter,
+  CHAPTERS, CLASSES, HUSH_SHADOW, REST_MIND, SOUP_MIND, acceptRoll, addSteps, bestHand, buy, shelf, shopBlock, beginTale, canLevel, canMythos, chanceOf, choose, createAdventurer, dealOf, dismiss, drawEncounter,
   endTale, fightNeed, foeOf, follow, isBoss, levelChoices, maxMind, nemesisOf, openChapter, chapterOf, optionDice, priceBlock, raiseLevel, rest,
   riskOf, spellDice, taleActNeed, taleCard, taleShadowThreshold, thenDice, thenNeed, toughnessFor, walkDay, waysOf,
-  type Adventurer, type Deal, type EncounterCard, type Extras, type TaleState,
+  type Adventurer, type ClassId, type Deal, type EncounterCard, type Extras, type TaleState,
 } from '../cards/index.js';
 import { prng } from './walk.js';
 
@@ -26,6 +27,8 @@ export interface Setup {
   days?: number;
   /** Every evening is a snowstorm. */
   storm?: boolean;
+  /** Every walker of one calling; otherwise all of them in turn. */
+  cls?: ClassId;
 }
 export interface Tally {
   setup: Setup;
@@ -96,7 +99,7 @@ function decide(who: Player, card: EncounterCard, t: TaleState, a: Adventurer, r
     const ways = waysOf(card);
     if (who === 'random') return { i: Math.floor(rng() * ways.length), extras: {} };
     const foe = foeOf(card);
-    const left = (p.fight?.toughness ?? toughnessFor(foe, a)) - (p.fight?.wounds ?? 0);
+    const left = (p.fight?.toughness ?? toughnessFor(foe)) - (p.fight?.wounds ?? 0);
     const dice = optionDice(t, a, card, 0) + (p.fight?.braced ? 1 : 0);
     const extras: Extras = who === 'careful' ? { skill: a.skills.length > 0 && left > dice / 3, spell: left > dice / 3 && a.mind > 2, mythos: isBoss(card.id) && canMythos(t, a) } : {};
     if (who !== 'careful') return { i: 0, extras };
@@ -141,23 +144,35 @@ function grow(who: Player, a0: Adventurer, rng: () => number): Adventurer {
   return a;
 }
 
+/** Before a walk: soup for a worn mind, then the dearest useful thing the purse allows, and the best hand of it all. */
+function outfit(a0: Adventurer, day: string): Adventurer {
+  let a = a0;
+  const take = (id: string): void => { a = buy(a, day, 'street', id)?.adventurer ?? a; };
+  if (maxMind(a) - a.mind >= SOUP_MIND) take('soup');
+  for (const g of shelf(a, day, 'street')) if (g.kind !== 'mind' && !shopBlock(a, day, g)) take(g.id);
+  return bestHand(a);
+}
+
 export function simulate(setup: Setup): Tally {
   const m: Tally = { setup, evenings: 0, won: 0, lost: 0, broke: 0, bossEarly: 0, finales: 0, finalesWon: 0, deadFirst: 0, deadBySeven: 0, dead: 0, choices: 0, dominated: 0, hopeless: 0, taken: [0, 0, 0] };
-  const { who, cards, walkers, days = 21, storm = false } = setup;
+  const { who, cards, walkers, days = 21, storm = false, cls } = setup;
   for (let k = 0; k < walkers; k += 1) {
     const rng = prng(k * 7919 + cards * 31 + 5);
-    let a = createAdventurer('', CLASSES[k % CLASSES.length]!.id, '2026-01-01');
+    let a = createAdventurer('', cls ?? CLASSES[k % CLASSES.length]!.id, '2026-01-01');
     for (let d = 1; d <= days && !a.ended; d += 1) {
       const day = new Date(Date.UTC(2026, 0, 1 + d)).toISOString().slice(0, 10);
       a = openChapter(rest(a, day), day).adventurer;
       const today = walkDay(a, day);
-      a = today.adventurer;
+      a = who === 'random' ? today.adventurer : outfit(today.adventurer, day);
       const ch = chapterOf(a);
       let metres = 0;
       let t = beginTale({ cls: a.cls, seed: `sim${k}`, day, zone: 'northern', fast: true, now: d, distanceM: 0, chapter: ch.n, cycle: ch.cycle, nemesis: nemesisOf(a).id, firstToday: today.firstToday, ...(a.relics ? { relics: a.relics } : {}), told: a.tales });
       for (let i = 0; i < cards && !a.ended; i += 1) {
         // One stretch in four is walked fast enough to lose a Follower.
-        metres += rng() < 0.25 ? 240 : 140;
+        const stretch = rng() < 0.25 ? 240 : 140;
+        metres += stretch;
+        a = addSteps(a, stretch);
+        if (who !== 'random' && a.home?.length) a = bestHand(a);
         let s = drawEncounter(t, a, `${k}:${d}:${i}`, i * 165_000, metres, 0, rng, storm ? { storm: true } : {});
         for (let guard = 0; s.tale.current && s.tale.current.phase !== 'result' && guard < 12; guard += 1) {
           const p = s.tale.current;
@@ -198,8 +213,8 @@ const pct = (n: number, of: number): string => `${((100 * n) / Math.max(1, of)).
 const COLUMNS = ['won', 'lost', 'broke', 'dead day1', 'dead ≤ch7', 'dead', 'finale won', 'boss early', 'one best', 'hopeless', 'way 1/2/3'] as const;
 export const HEAD = `${'player'.padEnd(22)}${COLUMNS.map((c) => c.padStart(11)).join('')}`;
 export function line(m: Tally): string {
-  const { who, cards, walkers, storm } = m.setup;
+  const { who, cards, walkers, storm, cls } = m.setup;
   const all = m.taken.reduce((x, y) => x + y, 0);
   const cells = [pct(m.won, m.evenings), pct(m.lost, m.evenings), pct(m.broke, m.evenings), pct(m.deadFirst, walkers), pct(m.deadBySeven, walkers), pct(m.dead, walkers), pct(m.finalesWon, m.finales), pct(m.bossEarly, m.evenings), pct(m.dominated, m.choices), pct(m.hopeless, m.choices), m.taken.map((x) => Math.round((100 * x) / Math.max(1, all))).join('/')];
-  return `${`${who} · ${cards} cards${storm ? ' · storm' : ''}`.padEnd(22)}${cells.map((c) => c.padStart(11)).join('')}`;
+  return `${`${cls ?? who} · ${cards} cards${storm ? ' · storm' : ''}`.padEnd(22)}${cells.map((c) => c.padStart(11)).join('')}`;
 }

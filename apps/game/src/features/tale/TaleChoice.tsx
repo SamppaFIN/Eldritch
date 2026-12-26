@@ -25,8 +25,9 @@ export function TaleChoice({ offer, onTake }: { offer: TaleOffer; onTake: (id: s
   }, [all.join()]);
   return (
     <section ref={at} className="tale-choice" aria-label="Choose your reward">
-      <FirstTip id="choice" short="tap to swap; the lit one is yours.">A reward is a choice of three. The lit card is already in your pack; tap another to take it instead. The choice stays open until you walk on.</FirstTip>
+      <FirstTip id="choice" short="tap to swap; the lit one is yours.">A reward is a choice of three. The lit card is already yours; tap another to take it instead. The choice stays open until you walk on.</FirstTip>
       <p className="tale-choice__head">Choose one to keep</p>
+      {offer.home ? <p className="tale-foot">No room with you: it waits at home. Swap it in the Pack.</p> : null}
       <div className="tale-choice__row">
         {all.map((id) => {
           const kept = id === offer.gained;

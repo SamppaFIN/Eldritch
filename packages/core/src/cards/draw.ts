@@ -27,6 +27,8 @@ import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState } from './
 export const MIX: Readonly<Record<TaleEncounterKind, number>> = { scene: 55, monster: 18, horror: 12, find: 10, gate: 5 };
 /** Free Mythos cards a familiar route can put in the hand at once. */
 export const MYTHOS_HELD = 2;
+/** The doctor tends herself every this many cards (`house-call`). */
+export const HOUSE_CALL = 4;
 /** A new adventurer's first cards ask one success, whatever the deck or the weather (play-test 2026-12-05). */
 export const GENTLE_CARDS = 2;
 /** The share of easy cards each chapter past the first makes hard (BRDC-BALANCE-001). */
@@ -91,7 +93,7 @@ export function drawEncounter(
     a = { ...a, mythos: (a.mythos ?? 0) + 1 };
     events.push('This road remembers you: a Mythos card, free.');
   }
-  if (hasAbility(t.cls, 'house-call') && t.encounters % 3 === 2 && a.mind < maxMind(a)) {
+  if (hasAbility(t.cls, 'house-call') && t.encounters % HOUSE_CALL === HOUSE_CALL - 1 && a.mind < maxMind(a)) {
     a = healMind(a, 1);
     events.push('House call: you tend yourself. Mind +1.');
   }
@@ -114,9 +116,7 @@ export function drawEncounter(
   s = shadowCheck(s, rng, events);
   if (card.kind === 'find' && card.boon) {
     const b = applyBoon(s, card.boon, events);
-    const paid = b.bought === true ? grant(b.tale, b.adventurer, rng) : null;
-    const pass = b.bought !== false;
-    return { adventurer: paid?.adventurer ?? b.adventurer, tale: { ...(paid?.tale ?? b.tale), current: { cardId: card.id, phase: 'result', diff, pass, message: pass ? card.pass : card.fail, events, ...(paid ? { gained: paid.gained } : {}) } } };
+    return { adventurer: b.adventurer, tale: { ...b.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, events } } };
   }
   if (card.kind === 'find') {
     const got = card.gives ? { ...promised(s.adventurer, card.gives, events), tale: s.tale } : grant(s.tale, s.adventurer, rng);

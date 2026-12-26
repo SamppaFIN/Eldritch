@@ -23,9 +23,9 @@ export function chronicleOf(a: Adventurer, day: string): Chronicle {
   };
 }
 
-/** What can be handed down: the items carried. Skills are spent and spells are learned, not owned. */
-export const heirlooms = (a: Pick<Adventurer, 'items'>): string[] =>
-  a.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.kind === 'item');
+/** What can be handed down: the items, with you or at home. Skills are spent and spells are learned, not owned. */
+export const heirlooms = (a: Pick<Adventurer, 'items' | 'home'>): string[] =>
+  [...a.items, ...(a.home ?? [])].filter((id) => KEEP_CARDS.find((k) => k.id === id)?.kind === 'item');
 
 /** Write the story in, newest first, with the item passed on if one was chosen. */
 export function inscribe(chronicles: readonly Chronicle[], c: Chronicle, passed?: string): Chronicle[] {

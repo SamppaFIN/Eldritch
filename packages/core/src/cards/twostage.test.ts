@@ -14,7 +14,7 @@ const fixed = (...xs: number[]) => {
   return () => xs[i++ % xs.length]!;
 };
 const SIX = 0.9, ONE = 0;
-const hero = (): Adventurer => ({ ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 2, items: [], tales: 1 });
+const hero = (): Adventurer => ({ ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 3, items: [], tales: 1 });
 const at = (id: string, over: Partial<TaleState> = {}): TaleState => ({
   ...beginTale({ cls: 'dockworker', seed: 's', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),
   ...over,

@@ -20,11 +20,11 @@ export interface Term {
 }
 
 export const TERMS: Readonly<Record<TermId, Term>> = {
-  mind: { title: 'Mind', text: `What you have left tonight: ${MIND_BASE} to ${MIND_BASE + 3}, by calling. Blows and dread take it. At zero it breaks into a Horror card and comes back to half. A night's rest gives back ${OVERNIGHT_MIND}.`, see: ['horror', 'composure'] },
+  mind: { title: 'Mind', text: `What you have left tonight: ${MIND_BASE} to ${MIND_BASE + 2} at first, by calling. Blows and dread take it. At zero it breaks into a Horror card and comes back to a third. A night's rest gives back ${OVERNIGHT_MIND}.`, see: ['horror', 'composure'] },
   shadow: { title: 'Shadow', text: `The dark's side of the race. It grows by one with every card and every failed test. At ${SHADOW_TURNS} it turns: you lose a Mind and something follows you. More turns than your acts, and the evening is the Shadow's: that costs a Horror.`, see: ['act', 'follower', 'mythos'] },
   act: { title: 'Act', text: `Your side of the race. Act 1 needs ${ACT_NEEDS[0]} clues, then ${ACT_NEEDS.slice(1).join(', then ')}. A finished act gives a card for your pack, a Mind back and experience. The last card weighs your acts against the Shadow's turns.`, see: ['clue', 'shadow'] },
   clue: { title: 'Clue', text: 'What a won card pays: each way says how many, and a monster pays its toughness. Clues finish acts. Short by one on a roll? Spend a clue to roll a failed die again.', see: ['act', 'dice'] },
-  steps: { title: 'Steps', text: `Your pedometer is also your purse: ${mythosCost(true).toLocaleString('en-GB')} steps buy a Mythos card. The bar fills toward the next one.`, see: ['mythos'] },
+  steps: { title: 'Steps', text: `Your pedometer is also your purse: ${mythosCost(true).toLocaleString('en-GB')} steps buy a Mythos card, and the step counter in Places sells more. The bar fills toward the next one.`, see: ['mythos'] },
   mythos: { title: 'Mythos card', text: 'Two more dice on any test, bought with steps or held free from a road you walk often. Playing one feeds the Shadow by one.', see: ['steps', 'shadow', 'dice'] },
   horror: { title: 'Horror', text: `A broken Mind leaves a Horror card face down; at most ${HORROR_PER_TALE} in one walk. An evening the Shadow wins leaves one too. At ${HORROR_FLIP} they turn over, one stays as madness, and Insanity rises. Horror heals only at a shrine or after a clean tale.`, see: ['mind', 'insanity', 'madness'] },
   insanity: { title: 'Insanity', text: `How far gone you are, for good. Many stories end here. At ${INSANITY_END} the story is told: the adventurer goes into the Chronicles, hands one thing on, and someone new walks.`, see: ['horror', 'madness'] },

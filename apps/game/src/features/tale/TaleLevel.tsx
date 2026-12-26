@@ -10,7 +10,7 @@ import { Icon } from './icons.js';
 const WHAT: Readonly<Record<LevelChoice, string>> = {
   courage: 'fight and face things: monsters, doors, the dark',
   attention: 'notice and read: clues, tracks, small print',
-  composure: 'hold together: horrors, crowds; widens the mind too',
+  composure: 'hold together: horrors, crowds',
   mind: 'a steadier mind: one more Mind for good',
   talent: '',
 };
@@ -33,7 +33,7 @@ export function TaleLevel({ adventurer: a, onRaise }: { adventurer: Adventurer; 
           <button key={c} type="button" className="tale-level__pick" data-attr={c} onClick={() => onRaise(c)}>
             <span className="tale-level__icon"><Icon name={c === 'mind' ? 'composure' : c} /></span>
             <strong>{label(a, c)}</strong>
-            <span>{c === 'talent' ? `${nextTalent(a)?.rule}. ${nextTalent(a)?.text}` : WHAT[c]}</span>
+            <span>{c === 'talent' ? `${nextTalent(a)?.rule}. ${nextTalent(a)?.text}` : `${WHAT[c]}${c === 'composure' && a.attrs.composure % 2 === 0 ? '; Mind +1 too' : ''}`}</span>
           </button>
         ))}
       </div>

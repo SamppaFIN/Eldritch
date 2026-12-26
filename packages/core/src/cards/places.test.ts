@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createAdventurer } from './adventurer.js';
+import { gridRing } from 'h3-js';
 import { cellAt } from '../geo/cells.js';
-import { MAX_PLACES, PLACE_CARDS, SHOP_PRICE, discoverPlace, nearestPlace, placeNear, visitPlace } from './places.js';
+import { placeRows } from './placeRows.js';
+import { MAX_PLACES, PLACE_CARDS, discoverPlace, placeNear, placeReach, visitPlace } from './places.js';
 import { beginTale, drawEncounter, taleCard } from './tale.js';
 import type { TalePlace } from './places.js';
 
@@ -39,15 +41,12 @@ describe('places that stay on the map (design plan: "PAIKKATYYPIT")', () => {
     for (const c of PLACE_CARDS) expect(taleCard(c.id)).toBe(c);
   });
 
-  it('a Mythos point gives a free Mythos card; a shop sells for steps or not at all', () => {
+  it('a Mythos point gives a free Mythos card; a shop pours something hot and takes no steps by itself', () => {
     const m = drawEncounter(tale(), hero(), 'k', 0, 0, 0, () => 0.5, { place: 'mythos' });
     expect(m.adventurer.mythos).toBe(1);
-    const rich = drawEncounter(tale(), hero({ steps: SHOP_PRICE + 10 }), 'k', 0, 0, 0, () => 0.5, { place: 'shop' });
-    expect(rich.adventurer.steps).toBe(10);
-    expect(rich.tale.current!.gained).toBeDefined();
-    const poor = drawEncounter(tale(), hero({ steps: 5 }), 'k', 0, 0, 0, () => 0.5, { place: 'shop' });
-    expect(poor.tale.current!.pass).toBe(false);
-    expect(poor.adventurer.steps).toBe(5);
+    const shop = drawEncounter(tale(), hero({ steps: 610, mind: 3 }), 'k', 0, 0, 0, () => 0.5, { place: 'shop' });
+    expect(shop.adventurer).toMatchObject({ steps: 610, mind: 4 });
+    expect(shop.tale.current).toMatchObject({ phase: 'result', pass: true });
   });
 });
 
@@ -63,11 +62,38 @@ describe('map, compass and watch (design plan: "ESINEET")', () => {
     expect(portals).toBeGreaterThan(100);
   });
 
-  it('the compass points to the nearest Mythos point', () => {
-    const north = cellAt({ lat: 61.4779, lng: 23.7259 });
-    const got = nearestPlace([{ h3: north, kind: 'mythos', day: 'd' }, { h3: far, kind: 'shop', day: 'd' }], 'mythos', { lat: 61.4729, lng: 23.7259 });
-    expect(got!.way).toBe('north');
-    expect(got!.m).toBeGreaterThan(400);
-    expect(nearestPlace([], 'mythos', { lat: 0, lng: 0 })).toBeNull();
+  it('the compass lets a found place answer from a hex further off', () => {
+    const [two] = gridRing(cell, 2);
+    const places: TalePlace[] = [{ h3: two!, kind: 'lore', day: 'd', visited: 'd' }];
+    expect(placeNear(places, cell, 'e', placeReach(hero()))).toBeUndefined();
+    expect(placeNear(places, cell, 'e', placeReach(hero({ items: ['home-compass'] })))).toBeDefined();
+  });
+});
+
+describe('every place in one list (BRDC-PLACE-001)', () => {
+  const HERE = { lat: 61.4729, lng: 23.7259 };
+  const north = cellAt({ lat: 61.4779, lng: 23.7259 });
+  const places: TalePlace[] = [{ h3: north, kind: 'mythos', day: 'd', visited: 'd' }, { h3: cell, kind: 'shop', day: 'd', visited: 'd' }];
+  const sites = [{ id: 'healing-shrine', at: { lat: 61.4731, lng: 23.7259 } }, { id: 'statue', at: { lat: 61.4729, lng: 23.7359 } }, { id: 'lake', at: { lat: 60.17, lng: 24.94 } }, { id: 'nowhere', at: HERE }];
+
+  it('nearest first, found and town together, with what it gives, how far and which way', () => {
+    const rows = placeRows(places, sites, hero(), HERE, 'e');
+    // The one in Helsinki is another town's walk; a site without a card is no place.
+    expect(rows.map((r) => r.id)).toEqual([...rows].sort((x, y) => x.m! - y.m!).map((r) => r.id));
+    expect(new Set(rows.map((r) => r.id))).toEqual(new Set([cell, 'healing-shrine', north, 'statue']));
+    const m = rows.find((r) => r.id === north)!;
+    expect(m).toMatchObject({ way: 'north', gives: 'a free Mythos card', here: false, done: false, town: false });
+    expect(m.m).toBeGreaterThan(400);
+    expect(rows.find((r) => r.id === 'statue')).toMatchObject({ way: 'east', town: true, gives: 'a scene of its own: clues' });
+  });
+  it('says when you stand there, and when it has answered today', () => {
+    const rows = placeRows(places, sites, hero({ anchors: { 'healing-shrine': 'd' } }), HERE, 'd');
+    expect(rows.find((r) => r.id === 'healing-shrine')).toMatchObject({ here: true, done: true, gives: 'Mind +2' });
+    expect(rows.find((r) => r.id === cell)).toMatchObject({ here: true, done: true, act: 'Go in' });
+  });
+  it('without a fix there is a list, and no distances', () => {
+    const rows = placeRows(places, sites, hero(), null, 'd');
+    expect(rows).toHaveLength(5);
+    expect(rows.every((r) => r.m === null && !r.here)).toBe(true);
   });
 });

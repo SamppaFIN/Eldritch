@@ -8,7 +8,7 @@
  */
 import {
   addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chapterOf, nemesisOf, openChapter, walkDay, chronicleOf, createAdventurer, drawEncounter, encounterDue,
-  PLACE_NAME, discoverPlace, familiarDays, inscribe, placeNear, remember, rest, routeKey, terrainAt, toneZone, visitPlace, winterWeather,
+  PLACE_NAME, discoverPlace, familiarDays, inscribe, openBack, placeNear, placeReach, placeRows, remember, rest, routeKey, terrainAt, toneZone, visitPlace, winterWeather,
 } from '@es3/core';
 import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Step, Where } from '@es3/core';
 import { taleAnchorSites } from './anchorSites.js';
@@ -112,7 +112,7 @@ export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = 
   if (s.tale.current || !point || !cell) return moved;
   // A fixed place within reach deals its own card, early; otherwise the deck, at its pace.
   const site = anchorWithin(next, day, point, taleAnchorSites());
-  const place = placeNear(s.places ?? [], cell, day);
+  const place = placeNear(s.places ?? [], cell, day, placeReach(next));
   const where: Where | null =
     site && anchorDue(s.tale, clockMs, walkedM) ? { anchor: { site, day } }
     // Stacked cards count as dealt for the pace, so the pocket fills at the walk's own rhythm.
@@ -128,7 +128,7 @@ export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = 
   }
   const step = drawEncounter(s.tale, next, routeKey(day, cell), clockMs, walkedM, sky.doom, Math.random, full);
   const after = placesAfter(step, saved, cell, day, where.place ? place : undefined);
-  return { ...moved, adventurer: step.adventurer, saved: { ...saved, ...after, journal: noteDraw(saved.journal ?? [], after.tale, point, at) } };
+  return { ...moved, adventurer: shopOpened(step.adventurer, day, where.place), saved: { ...saved, ...after, journal: noteDraw(saved.journal ?? [], after.tale, point, at) } };
 }
 
 /**
@@ -144,11 +144,32 @@ export function drawNow(cur: Story, point: LatLng | null, at: number, sky: Sky):
   const day = localDay(at);
   const cell = point ? cellAt(point) : null;
   const site = point ? anchorWithin(a, day, point, taleAnchorSites()) : null;
-  const place = cell && !site ? placeNear(s.places ?? [], cell, day) : undefined;
+  const place = cell && !site ? placeNear(s.places ?? [], cell, day, placeReach(a)) : undefined;
   const where: Where = site ? { anchor: { site, day } } : cell ? { terrain: terrainAt(cell).kind, ...(place ? { place: place.kind } : {}) } : {};
   const familiar = cell ? familiarDays(s.memory ?? {}, day, cell) : 0;
   const step = drawEncounter(tale, a, cell ? routeKey(day, cell) : `${day}:here`, s.clockMs, s.walkedM, sky.doom, Math.random, { ...where, ...weather(sky, at), familiar });
   const after = cell ? placesAfter(step, s, cell, day, place) : { tale: step.tale };
+  return { ...cur, adventurer: shopOpened(step.adventurer, day, where.place), saved: { ...s, ...after, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
+}
+
+/** A shop that dealt its card has its back shelf open to the walker for the day (`shop.ts`). */
+const shopOpened = (a: Adventurer, day: string, kind: Where['place']): Adventurer => (kind === 'shop' ? openBack(a, day) : a);
+
+/**
+ * Do what the place under your feet offers (BRDC-PLACE-001): its own card, now, once a day. A
+ * shop is simply gone into: no card, its back shelf open.
+ */
+export function visit(cur: Story, id: string, point: LatLng | null, at: number, sky: Sky): Story {
+  const a = cur.adventurer, s = cur.saved, tale = s.tale;
+  if (!a || a.ended || !point || !tale || tale.current) return cur;
+  const day = localDay(at), cell = cellAt(point);
+  const row = placeRows(s.places ?? [], taleAnchorSites(), a, point, day).find((r) => r.id === id);
+  if (!row?.here) return cur;
+  if (row.kind === 'shop') return { ...cur, adventurer: openBack(a, day), saved: { ...s, places: visitPlace(s.places ?? [], id, day) } };
+  if (row.done) return cur;
+  const where: Where = row.town ? { anchor: { site: id, day } } : { terrain: terrainAt(cell).kind, place: row.kind! };
+  const step = drawEncounter(tale, a, routeKey(day, cell), s.clockMs, s.walkedM, sky.doom, Math.random, { ...where, ...weather(sky, at), familiar: familiarDays(s.memory ?? {}, day, cell) });
+  const after = placesAfter(step, s, cell, day, row.town ? undefined : { h3: id });
   return { ...cur, adventurer: step.adventurer, saved: { ...s, ...after, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
 }
 
@@ -161,7 +182,7 @@ export function turnOver(cur: Story, sky: Sky): Story {
   const dealt = { ...step, tale: keepPace(step.tale, tale) };
   const place = q.cell && q.where.place ? placeNear(s.places ?? [], q.cell, day) : undefined;
   const after = q.cell ? placesAfter(dealt, s, q.cell, day, place) : { tale: dealt.tale };
-  return { ...cur, adventurer: dealt.adventurer, saved: { ...s, ...after, queue: (s.queue ?? []).slice(1), journal: noteDraw(s.journal ?? [], after.tale, q.at, q.time) } };
+  return { ...cur, adventurer: shopOpened(dealt.adventurer, day, q.where.place), saved: { ...s, ...after, queue: (s.queue ?? []).slice(1), journal: noteDraw(s.journal ?? [], after.tale, q.at, q.time) } };
 }
 
 /** Choosing a calling is the start of the story: the first tale opens with it, the heirloom in the bag. */

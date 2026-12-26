@@ -45,7 +45,7 @@ import { useNationTap } from './useNationTap.js';
 import { useAccuracyRing } from './useAccuracyRing.js';
 import { CameraControl } from './CameraControl.js';
 import { useMap } from './useMap.js';
-import { useJournalMarks, type JournalMark } from '../tale/useJournalMarks.js';
+import { useTaleMarks, type TaleMarks } from '../tale/useJournalMarks.js';
 import type { BasemapState } from './useMap.js';
 import type { BannerId } from '../nation/nation.js';
 import { useNearbySurvey } from './useNearbySurvey.js';
@@ -117,14 +117,15 @@ export interface MapCanvasProps {
   bannerId?: BannerId | null; // the Keep banner, drawn on held hexes (BRDC-BANNER-001)
   revealed?: Readonly<Record<H3Index, number>>; // revealed cells (BRDC-SIGIL-003) — gates the bounty layer
   onBasemapChange?: (state: BasemapState) => void;
-  marks?: readonly JournalMark[] | undefined; // the cards met on the walks, with their pictures (Infinite 2026-12-11)
+  marks?: TaleMarks | undefined; // the cards met on the walks, with their pictures (Infinite 2026-12-11), and the places
 }
 
 /** What the "Here" button reaches in for (BRDC-MAP-004). */
 export interface MapHandle {
   focusHere: () => void;
   /** Fly to one hex and stop following the player — Your lands' rows (2026-09-30). */
-  focusCell: (h3: H3Index) => void;
+  /** `up`: how far above the middle it lands, as a share of the map's height (a sheet covers the foot). */
+  focusCell: (h3: H3Index, up?: number) => void;
 }
 
 export const MapCanvas = forwardRef<MapHandle, MapCanvasProps>(function MapCanvas({
@@ -198,7 +199,7 @@ export const MapCanvas = forwardRef<MapHandle, MapCanvasProps>(function MapCanva
   useMapLayers(map, ready);
   useSpecialPulse(map, ready, cells);
   useFocusFloat(map, ready, position, cells ?? null);
-  useJournalMarks(map, ready, marks);
+  useTaleMarks(map, ready, marks);
 
   useBuildingIcons(map, ready, cells, playerId, buildingIcons);
 
@@ -372,10 +373,9 @@ export const MapCanvas = forwardRef<MapHandle, MapCanvasProps>(function MapCanva
 
   useImperativeHandle(ref, () => ({
     focusHere,
-    focusCell: (h3) => {
+    focusCell: (h3, up = 0) => {
       unfollow();
-      const { lat, lng } = cellCentre(h3);
-      map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 17) });
+      map?.flyTo({ center: cellCentre(h3), zoom: Math.max(map.getZoom(), 17), offset: [0, -up * map.getContainer().clientHeight] });
     },
   }), [focusHere, unfollow, map]);
 

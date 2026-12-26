@@ -6,7 +6,7 @@
  * chooses what grows — an attribute, or a steadier mind (Arkham LCG: upgrades between
  * scenarios). `levelUp` is kept for old saves and tests.
  */
-import { ATTR_CAP, xpForNext } from './adventurer.js';
+import { ATTR_CAP, maxMind, xpForNext } from './adventurer.js';
 import { nextTalent } from './talents.js';
 import { ATTRIBUTES, type Adventurer, type Attribute, type TaleState } from './types.js';
 
@@ -50,6 +50,7 @@ export function raiseLevel(a: Adventurer, choice: LevelChoice): Adventurer {
     return { ...spent, talents: [...(a.talents ?? []), t.id] };
   }
   if (choice === 'mind') return { ...spent, mindUp: (a.mindUp ?? 0) + 1, mind: a.mind + 1 };
-  // Composure also widens the mind (maxMind): the new point comes in full.
-  return { ...spent, attrs: { ...a.attrs, [choice]: a.attrs[choice] + 1 }, mind: a.mind + (choice === 'composure' ? 1 : 0) };
+  // Composure widens the mind at 3 and 5 (maxMind): the new point comes in full.
+  const attrs = { ...a.attrs, [choice]: a.attrs[choice] + 1 };
+  return { ...spent, attrs, mind: a.mind + maxMind({ ...a, attrs }) - maxMind(a) };
 }

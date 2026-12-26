@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ATTR_POINTS, HORROR_FLIP, INSANITY_END, ITEM_CAP, SKILL_CAP, SPELL_CAP, baseDice, buildProblem, createAdventurer,
+  ATTR_POINTS, HORROR_FLIP, INSANITY_END, baseDice, buildProblem, createAdventurer,
   gainHorror, healMind, levelUp, loseMind, maxMind, rest, reward, xpForNext,
   MIND_BASE, OVERNIGHT_MIND,
 } from './adventurer.js';
@@ -98,7 +98,7 @@ describe('adventurer', () => {
     }
     const medium = createAdventurer('  Elias  ', 'medium', 'd');
     expect(medium.name).toBe('Elias');
-    expect(medium.mind).toBe(MIND_BASE + 3);
+    expect(medium.mind).toBe(MIND_BASE + 2); // Composure 3 widens it twice
     expect(medium.spells).toEqual(['table-rap']);
     expect(maxMind(createAdventurer('', 'dockworker', 'd'))).toBe(MIND_BASE + 1 - 1); // Night Shift
   });
@@ -141,15 +141,14 @@ describe('adventurer', () => {
     expect(healMind(hero(), 5).mind).toBe(maxMind(hero()));
     expect(rest(hero({ cls: 'watchman', mind: 2, restDay: 'x' }), 'y').mind).toBe(2 + OVERNIGHT_MIND - 1); // Day Sleeper
   });
-  it('rewards fill skills, items, spells, then mind — never past the caps', () => {
+  it('rewards are skills, items, spells or mind — never an item or a spell held already', () => {
     expect(reward(hero(), fixed(0.1, 0)).gained).toBe('counting-steps');
     expect(reward(hero(), fixed(0.5, 0)).gained).toBe('number-1882');
     expect(reward(hero(), fixed(0.8, 0)).gained).toBe('complaint-triplicate');
     expect(reward(hero({ mind: 3 }), fixed(0.95)).gained).toBe('mind');
-    const full = hero({ skills: Array(SKILL_CAP).fill('counting-steps'), items: KEEP_CARDS.filter((k) => k.kind === 'item').slice(0, ITEM_CAP).map((k) => k.id), spells: KEEP_CARDS.filter((k) => k.kind === 'spell').slice(0, SPELL_CAP).map((k) => k.id) });
-    expect(full.items.length).toBe(ITEM_CAP);
-    expect(full.spells.length).toBe(SPELL_CAP);
-    expect(reward(full, fixed(0.1)).gained).toBe('mind');
+    const all = hero({ home: KEEP_CARDS.filter((k) => k.kind !== 'skill').map((k) => k.id) });
+    expect(reward(all, fixed(0.5)).gained).toBe('mind');
+    expect(reward(all, fixed(0.8)).gained).toBe('mind');
     expect(reward(hero({ items: ['number-1882'] }), fixed(0.5, 0)).gained).not.toBe('number-1882');
   });
   it('levels raise the lowest attribute, at a rising price, up to the cap', () => {

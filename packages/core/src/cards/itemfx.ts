@@ -6,12 +6,13 @@
  *
  * Pure.
  */
-import { ITEM_CAP, healMind, maxMind } from './adventurer.js';
+import { healMind, maxMind } from './adventurer.js';
+import { gain, holds } from './hand.js';
 import type { Adventurer, TaleState } from './types.js';
 
 interface Step { tale: TaleState; adventurer: Adventurer }
 
-export const BAG_MIND = 2;
+export const BAG_MIND = 1;
 
 /** The item is carried and its once-a-walk effect is unused. */
 export const has = (s: Step, id: string): boolean => s.adventurer.items.includes(id) && !(s.tale.spent ?? []).includes(id);
@@ -46,14 +47,14 @@ export function foeAgainst(s: Step, cardId: string): { sureKill?: string; halved
   return {};
 }
 
-/** A find that names what it is (a landmark's staff, stone, trinket) gives exactly that, or a rest when the pack is full. */
+/** A find that names what it is (a landmark's staff, stone, trinket) gives exactly that, or a rest when it is held already. */
 export function promised(a: Adventurer, id: string, events: string[]): { adventurer: Adventurer; gained: string } {
-  if (a.items.includes(id)) {
+  if (holds(a, id)) {
     events.push('You have one already. You leave it for the next walker.');
     return { adventurer: healMind(a, 1), gained: 'mind' };
   }
-  // One rule for a full pack (BRDC-S4-005 §1): the oldest goes, as with a reward.
-  const room = a.items.length >= ITEM_CAP ? a.items.slice(1) : a.items;
-  if (room.length < a.items.length) events.push('Your pack is full: the oldest thing in it stays behind.');
-  return { adventurer: { ...a, items: [...room, id] }, gained: id };
+  // One rule for a full hand (BRDC-HAND-002): it goes home, and nothing is lost.
+  const got = gain(a, id);
+  if (got.home) events.push('No room with you: it waits at home.');
+  return { adventurer: got.adventurer, gained: id };
 }

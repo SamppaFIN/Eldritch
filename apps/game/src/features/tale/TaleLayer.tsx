@@ -7,7 +7,7 @@
  * walker of its own and keeps its own save; the story underneath is the same code.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { HORROR_FLIP, INSANITY_END, auroraOn, load, saveNow, mythosFor, preludeOf, winterWeather } from '@es3/core';
+import { cellAt, PLACE_NAME, HORROR_FLIP, INSANITY_END, auroraOn, load, saveNow, mythosFor, preludeOf, winterWeather } from '@es3/core';
 import type { Adventurer, GameRepository, LatLng, LevelChoice } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
@@ -22,7 +22,7 @@ import { TaleLevel } from './TaleLevel.js';
 import { TaleGrown } from './TaleGrown.js';
 import { usePocket } from './usePocket.js';
 import { OPEN_PAST, closePast, marksOf } from './journal.js';
-import type { JournalMark } from './useJournalMarks.js';
+import type { JournalMark, PlaceMark } from './useJournalMarks.js';
 import { NightLedger } from './TaleSince.js';
 import './tale-choice.css';
 import { TermSheet } from './TaleTerms.js';
@@ -56,11 +56,13 @@ export interface TaleLayerProps {
   /** Where the demo walker is, for the map's dot; null outside the demo. */
   onDemoPosition?: (p: LatLng | null) => void;
   /** The hexes of the places found, for the map (`places.ts`). */
-  onPlaces?: (h3s: readonly string[]) => void;
+  onPlaces?: (marks: readonly PlaceMark[]) => void;
   /** Every card met, as map markers with their pictures (`journal.ts`). */
   onJournal?: (marks: readonly JournalMark[]) => void;
   /** How many rings around a step the map opens: Dr. Marsh sees one further (design plan). */
   onSight?: (rings: number) => void;
+  /** Move the map to a hex (BRDC-PLACE-001). */
+  onShow?: (h3: string) => void;
 }
 
 const DAY_MS = 86_400_000;
@@ -79,12 +81,13 @@ interface StageProps {
   onDemo?: (() => void) | undefined;
   onAgain: () => void;
   onExit: () => void;
-  onPlaces?: ((h3s: readonly string[]) => void) | undefined;
+  onPlaces?: ((marks: readonly PlaceMark[]) => void) | undefined;
   onJournal?: ((marks: readonly JournalMark[]) => void) | undefined;
   onSight?: ((rings: number) => void) | undefined;
+  onShow?: ((h3: string) => void) | undefined;
 }
 
-function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight, onJournal }: StageProps) {
+function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight, onShow, onJournal }: StageProps) {
   const demo = walk !== null;
   const demoDone = walk?.done ?? false;
   const { sound, vibration, calmPace: calm, testMode } = settings;
@@ -92,8 +95,15 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
   const api = useTale({ distanceM, ready, at, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket, test: testMode });
   useHallSync(api.chronicles, !demo); // every told story goes to the shared Hall of Fame (BRDC-HALL-004)
   useEffect(() => onJournal?.(marksOf(api.journal, Date.now())), [api.journal, onJournal]);
-  const placeHexes = useMemo(() => api.places.map((p) => p.h3), [api.places]);
-  useEffect(() => onPlaces?.(placeHexes), [placeHexes, onPlaces]);
+  // The place asked for in the Places list stays lit on the map until the walker stands there.
+  const [goal, setGoal] = useState<{ h3: string; name: string } | null>(null);
+  const cell = point ? cellAt(point) : null;
+  if (goal && goal.h3 === cell) setGoal(null);
+  const placeMarks = useMemo(() => [
+    ...api.places.filter((p) => p.h3 !== goal?.h3).map((p) => ({ h3: p.h3, name: PLACE_NAME[p.kind], goal: false })),
+    ...(goal ? [{ ...goal, goal: true }] : []),
+  ], [api.places, goal]);
+  useEffect(() => onPlaces?.(placeMarks), [placeMarks, onPlaces]);
   const sight = api.adventurer?.cls === 'doctor' ? 2 : 1;
   useEffect(() => onSight?.(sight), [sight, onSight]);
   const { adventurer: a, tale, ending, sky } = api;
@@ -186,7 +196,10 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
       />
 
       {grown ? <TaleGrown before={grown} after={a} onClose={() => setGrown(null)} /> : packOpen ? (
-        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={closePack} view={packView ?? 'pack'} onView={setPackView} onRaise={tale?.current ? undefined : raise} journal={api.journal} />
+        <TalePack places={api.places} point={point} adventurer={a} sky={sky} at={at} chronicles={api.chronicles} settings={settings} onSettings={onSettings} onClose={closePack} view={packView ?? 'pack'} onView={setPackView} onRaise={tale?.current ? undefined : raise} journal={api.journal}
+          acts={tale?.current ? undefined : { move: api.move, buy: api.buy }}
+          onVisit={tale && !tale.current ? (r) => { api.visit(r.id); setPackView(r.kind === 'shop' ? 'backshelf' : null); } : undefined}
+          onShow={onShow ? (r) => { closePack(); setGoal({ h3: r.h3, name: r.name }); onShow(r.h3); } : undefined} />
       ) : null}
 
       {told && !packOpen ? <TaleSuccession adventurer={a} onPass={api.passOn} chronicles={api.chronicles} now={at} /> : null}
@@ -208,7 +221,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
 
       {past ? (
         <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={closePastCard} narrate={settings.narrator} onNarrateAlways={() => onSettings({ ...settings, narrator: true })} adventurer={a} onReplay={api.replay} />
-      ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} /> : null}
+      ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} onShelf={() => { api.walkOn(); setPackView('backshelf'); }} /> : null}
 
       {ending && !packOpen ? (
         <TaleFrame kind="epilogue" id={ending.epilogue.id} titleId="tale-end-title" head="Epilogue" side={a.name}>
@@ -230,7 +243,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
   );
 }
 
-export function TaleLayer({ distanceM, ready = true, at, point, settings, onSettings, repository, onDemoPosition, onPlaces, onSight, onJournal }: TaleLayerProps) {
+export function TaleLayer({ distanceM, ready = true, at, point, settings, onSettings, repository, onDemoPosition, onPlaces, onSight, onShow, onJournal }: TaleLayerProps) {
   // `?s4=demo` opens straight into a fresh demo.
   const [demo, setDemo] = useState(() => {
     const asked = demoAsked();
@@ -264,6 +277,7 @@ export function TaleLayer({ distanceM, ready = true, at, point, settings, onSett
         walk={demo ? walk : null}
         onPlaces={onPlaces}
         onSight={onSight}
+        onShow={onShow}
         onJournal={onJournal}
         onHold={setHeld}
         onDemo={demo ? undefined : startDemo}

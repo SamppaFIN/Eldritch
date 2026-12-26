@@ -1,7 +1,8 @@
+import { BOSS_HITS } from './bosses.js';
 import { describe, expect, it } from 'vitest';
 import { createAdventurer, maxMind } from './adventurer.js';
 import { foeLine } from './combat.js';
-import { beginTale, choose, drawEncounter, taleCard } from './tale.js';
+import { HOUSE_CALL, beginTale, choose, drawEncounter, taleCard } from './tale.js';
 import { DEFAULT_FOE, ROUNDS, foeOf, waysOf } from './ways.js';
 import { bossFor } from './bosses.js';
 import type { Adventurer, TaleState } from './types.js';
@@ -108,12 +109,13 @@ describe('the last monsters (design plan: "LOPPUHIRVIÖT")', () => {
   });
 
   it('the Lord of the Deep dies only by the rite, and beating a last monster wins the tale', () => {
-    // Five hits at every level (`toughnessFor`); without the rite it stays at one short.
+    // Hurt already, and struck again; without the rite it stays at one short.
     const strong = hero({ attrs: { courage: 5, attention: 2, composure: 2 }, mind: 9, levels: 4 });
-    const noRite = choose(fightAt('boss-deep'), { ...strong, steps: 0 }, 0, {}, fixed(SIX));
+    const hurt = { ...fightAt('boss-deep'), current: { ...fightAt('boss-deep').current!, fight: { wounds: BOSS_HITS - 5, toughness: BOSS_HITS, round: 1 } } };
+    const noRite = choose(hurt, { ...strong, steps: 0 }, 0, {}, fixed(SIX));
     expect(noRite.tale.current!.phase).toBe('choose');
-    expect(noRite.tale.current!.fight!.wounds).toBe(4);
-    const rite = choose(fightAt('boss-deep'), { ...strong, mythos: 1 }, 0, {}, fixed(SIX));
+    expect(noRite.tale.current!.fight!.wounds).toBe(BOSS_HITS - 1);
+    const rite = choose(hurt, { ...strong, mythos: 1 }, 0, {}, fixed(SIX));
     expect(rite.tale.current!.pass).toBe(true);
     expect(rite.tale.bossBeaten).toBe('The Lord of the Deep');
     expect(rite.adventurer.mythos).toBe(0);
@@ -148,8 +150,8 @@ describe('what the kit does (design plan: "ESINEET")', () => {
 });
 
 describe('investigator gifts', () => {
-  it('house call: the doctor mends 1 Mind every third card', () => {
-    const t = { ...beginTale({ cls: 'doctor', seed: 's4', day: 'd', zone: 'northern', fast: true, now: 0, distanceM: 0 }), encounters: 2 };
+  it('house call: the doctor mends 1 Mind every fourth card', () => {
+    const t = { ...beginTale({ cls: 'doctor', seed: 's4', day: 'd', zone: 'northern', fast: true, now: 0, distanceM: 0 }), encounters: HOUSE_CALL - 1 };
     const a = { ...createAdventurer('', 'doctor', 'd'), mind: 3, tales: 1 };
     expect(drawEncounter(t, a, 'k', 0, 0, 0, fixed(0.5)).adventurer.mind).toBe(4);
   });
@@ -194,7 +196,7 @@ describe('Professor Voss', () => {
 describe('the stopped pocket watch', () => {
   it('holds the Envoy to one shape: every hit lands', () => {
     const s = choose(fightAt('boss-envoy'), hero({ items: ['stopped-watch'], attrs: { courage: 3, attention: 2, composure: 2 } }), 0, {}, fixed(SIX));
-    expect(s.tale.bossBeaten).toBe('The Envoy of the Shadow King'); // 5 dice (the watch is a Courage item too), 5 hits, none lost to his shapes
+    expect(s.tale.current!.fight!.wounds).toBe(5); // 5 dice (the watch is a Courage item too), 5 hits, none lost to his shapes
   });
 });
 

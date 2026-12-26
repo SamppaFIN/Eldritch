@@ -255,7 +255,7 @@ test('a new adventurer is welcomed in three pages; a card keeps its numbers behi
   await expect(page.getByRole('heading', { name: 'How a walk goes' })).toBeFocused();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByText('Chapter 1 of 7')).toBeVisible();
-  await expect(page.getByText(/^Act 1 · 0\/3 clues$/)).toBeVisible();
+  await expect(page.getByText(/^Act 1 · 0\/4 clues$/)).toBeVisible();
   await expect(page.getByText(/^Level 0 · 0\/\d+ XP$/)).toBeVisible();
   await page.getByRole('button', { name: 'I am awake' }).click();
 

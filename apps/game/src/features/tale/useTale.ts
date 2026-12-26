@@ -18,10 +18,10 @@
  * under the coming season's sky: winter, on the preview's own seed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { acceptRoll, choose, follow, replayPast, retryPast, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
-import type { Adventurer, ClassId, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
+import { acceptRoll, buy, choose, follow, leaveHome, takeWith, replayPast, retryPast, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
+import type { Adventurer, ClassId, Counter, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
-import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, turnOver, type Sky, type Story } from './taleFlow.js';
+import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, turnOver, visit, type Sky, type Story } from './taleFlow.js';
 import { noteReplay, noteResult, noteRetry, replayable, retryable, type JournalEntry } from './journal.js';
 import type { QueuedCard } from './pocket.js';
 import { sendTale } from './seasonLink.js';
@@ -97,6 +97,12 @@ export interface TaleApi {
   take: (id: string) => void;
   /** Spend a level on what the walker chose (BRDC-GROW-002). */
   raise: (c: LevelChoice) => void;
+  /** Take a card with you, or leave it home (BRDC-HAND-002). */
+  move: (id: string, to: 'with' | 'home') => void;
+  /** Buy from the step shop (BRDC-STEPCOIN-002). */
+  buy: (counter: Counter, id: string) => void;
+  /** Do what the place you stand at offers (BRDC-PLACE-001). */
+  visit: (id: string) => void;
   end: () => void;
   closeEnding: () => void;
   /** The story is told: into the Chronicles, handing on `item` (or nothing). */
@@ -205,6 +211,10 @@ export function useTale({ distanceM, ready = true, at, point, sound, vibration, 
     });
   }, []);
 
+  // The hand and the shop belong between cards: what is on the table was dealt to the hand you had.
+  const between = (f: (a: Adventurer) => Adventurer): void =>
+    setStory((cur) => (cur.adventurer && !cur.saved.tale?.current ? { ...cur, adventurer: f(cur.adventurer) } : cur));
+
   const end = useCallback(() => {
     setStory((cur) => {
       const a = cur.adventurer;
@@ -262,6 +272,14 @@ export function useTale({ distanceM, ready = true, at, point, sound, vibration, 
     },
     take: (id) => apply((t, a) => takeOffer(t, a, id)),
     raise: (c) => setStory((cur) => (cur.adventurer ? { ...cur, adventurer: raiseLevel(cur.adventurer, c) } : cur)),
+    move: (id, to) => between((a) => (to === 'with' ? takeWith(a, id) : leaveHome(a, id))),
+    buy: (counter, id) => between((a) => buy(a, localDay(here.current.at), counter, id)?.adventurer ?? a),
+    visit: (id) => {
+      unlockAudio();
+      tapped.current = true;
+      const { at: t, point: pt, sky: k } = here.current;
+      setStory((cur) => visit(cur, id, pt, t, k));
+    },
     end,
     closeEnding: () => setStory((cur) => ({ ...cur, ending: null })),
     passOn: (item) => setStory((cur) => retire(cur, item, here.current.at)),

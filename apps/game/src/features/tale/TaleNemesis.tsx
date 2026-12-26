@@ -66,7 +66,7 @@ export function TaleNemesis({ adventurer }: { adventurer: Adventurer }) {
         <>
           <dl className="char-attrs nem-stats">
             <div><dt>Might</dt><dd>{n.might}</dd><dd className="char-attrs__does">Mind a blow</dd></div>
-            <div><dt>Hits</dt><dd>{toughnessFor(foeOf(n.card), adventurer)}</dd><dd className="char-attrs__does">at your level</dd></div>
+            <div><dt>Hits</dt><dd>{toughnessFor(foeOf(n.card))}</dd><dd className="char-attrs__does">to beat it</dd></div>
             <div><dt>Comes</dt><dd>{n.card.id === 'boss-deep' ? 'Rite' : 'Ch. 7'}</dd><dd className="char-attrs__does">{n.card.id === 'boss-deep' ? 'a Mythos card' : 'and never before'}</dd></div>
           </dl>
           {special ? <p className="tale-foe"><strong>Special.</strong> {SPECIAL_TEXT[special]}</p> : null}

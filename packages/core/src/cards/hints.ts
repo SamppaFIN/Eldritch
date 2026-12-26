@@ -25,13 +25,13 @@ export function cardEffect(id: string): string {
 
 /** What a kept card does besides its die (`itemfx.ts`). */
 const EXTRA: Readonly<Record<string, string>> = {
-  'medical-bag': 'mends 2 Mind before a break, once a walk',
+  'medical-bag': 'mends 1 Mind before a break, once a walk',
   amulet: 'turns one failed horror a walk',
   dagger: 'finishes a ghoul in one blow',
-  'home-compass': 'points to the nearest Mythos point',
+  'home-compass': 'found places answer from a hex further off',
   'stopped-watch': 'holds the Envoy of the Shadow King to one shape',
   'portal-map': 'half the places you mark are windows',
-  'old-book': 'comes with a spell, if you have room',
+  'old-book': 'comes with a spell',
   'pocket-torch': 'a won scene gives a clue more, once a walk',
   'silver-cross': 'halves a cultist, and he cannot call for help',
 };

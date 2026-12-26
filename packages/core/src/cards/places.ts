@@ -11,8 +11,6 @@
  */
 import { gridDisk } from 'h3-js';
 import { healMind } from './adventurer.js';
-import { cellCentre } from '../geo/cells.js';
-import type { LatLng } from '../types/index.js';
 import { card } from './content/build.js';
 import type { Adventurer, EncounterCard, TaleState } from './types.js';
 
@@ -31,8 +29,6 @@ export interface TalePlace {
 export const PLACE_CHANCE = 0.2;
 /** A map stays readable: the oldest place fades when a new one is found past this. */
 export const MAX_PLACES = 24;
-/** Steps a shop asks for one thing. */
-export const SHOP_PRICE = 600;
 
 export const PLACE_NAME: Readonly<Record<TalePlaceKind, string>> = {
   shop: 'The Shop That Should Have Closed',
@@ -47,8 +43,8 @@ const KINDS: readonly TalePlaceKind[] = ['shop', 'mythos', 'lore', 'portal', 'cu
 export const PLACE_CARDS: readonly EncounterCard[] = [
   card('find', 'place-shop', 'any', 1, PLACE_NAME.shop,
     'The bell over the door rings although nobody touches it. The shelves hold things you lost as a child, and a few you have not lost yet. Everything costs steps.',
-    [], `You pay ${SHOP_PRICE} steps and leave with something wrapped in newspaper from 1931.`, 'You have not walked enough to pay. The shopkeeper says he will wait. He has waited before.',
-    { boon: { buy: SHOP_PRICE } }),
+    [], 'The shopkeeper pours you something hot, on the house, and lifts the cloth from the back shelf. It is open to you until midnight.', '',
+    { boon: { mind: 1 } }),
   card('find', 'place-mythos', 'any', 1, PLACE_NAME.mythos,
     'A lamp post that hums. Under it the snow has melted into a ring, and in the ring lies a card that was not there when you looked away.',
     [], 'You pick it up. It is warm.', '', { boon: { mythos: 1 } }),
@@ -78,31 +74,13 @@ export function discoverPlace(places: readonly TalePlace[], cell: string, day: s
   return { places: [...places, found].slice(-MAX_PLACES), found };
 }
 
-/** A place within a cell of where you stand that has not dealt its card today. */
-export function placeNear(places: readonly TalePlace[], cell: string, day: string): TalePlace | undefined {
-  const near = new Set(gridDisk(cell, 1));
-  return places.find((p) => near.has(p.h3) && p.visited !== day);
-}
+/** How many hexes off a found place answers: one, or two with the compass that points home. */
+export const placeReach = (a: Pick<Adventurer, 'items'>): number => (a.items.includes('home-compass') ? 2 : 1);
+export const placeWithin = (p: Pick<TalePlace, 'h3'>, cell: string, reach = 1): boolean => gridDisk(cell, reach).includes(p.h3);
 
-/**
- * The compass points to the nearest place of a kind (design plan, "Kompassi osoittaa lähimmän
- * mytospisteen"): how far, and which way of the eight.
- */
-export function nearestPlace(places: readonly TalePlace[], kind: TalePlaceKind, from: LatLng): { m: number; way: string } | null {
-  const WAYS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-  let best: { m: number; way: string } | null = null;
-  for (const p of places) {
-    if (p.kind !== kind) continue;
-    const c = cellCentre(p.h3);
-    const dy = (c.lat - from.lat) * 111_320;
-    const dx = (c.lng - from.lng) * 111_320 * Math.cos((from.lat * Math.PI) / 180);
-    const m = Math.hypot(dx, dy);
-    if (best && best.m <= m) continue;
-    const deg = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
-    best = { m, way: WAYS[Math.round(deg / 45) % 8]! };
-  }
-  return best;
-}
+/** A place within reach of where you stand that has not dealt its card today. */
+export const placeNear = (places: readonly TalePlace[], cell: string, day: string, reach = 1): TalePlace | undefined =>
+  places.find((p) => p.visited !== day && placeWithin(p, cell, reach));
 
 export const visitPlace = (places: readonly TalePlace[], h3: string, day: string): TalePlace[] =>
   places.map((p) => (p.h3 === h3 ? { ...p, visited: day } : p));
@@ -112,9 +90,9 @@ interface Step { tale: TaleState; adventurer: Adventurer }
 
 /**
  * What a find gives besides a card: Mind and horror mended (a shrine, BRDC-ANCHOR-001), a
- * Mythos card, a clue, or a purchase. `bought` says whether a shop was paid.
+ * Mythos card or a clue.
  */
-export function applyBoon(s: Step, boon: Boon, events: string[]): Step & { bought?: boolean } {
+export function applyBoon(s: Step, boon: Boon, events: string[]): Step {
   let { tale, adventurer: a } = s;
   if (boon.mind || boon.horror) {
     const back = Math.min(a.horror, boon.horror ?? 0);
@@ -131,12 +109,6 @@ export function applyBoon(s: Step, boon: Boon, events: string[]): Step & { bough
   if (boon.clue) {
     tale = { ...tale, clues: tale.clues + boon.clue, gathered: (tale.gathered ?? 0) + boon.clue };
     events.push(`+${boon.clue} clue.`);
-  }
-  if (boon.buy) {
-    if (a.steps < boon.buy) return { tale, adventurer: a, bought: false };
-    a = { ...a, steps: a.steps - boon.buy };
-    events.push(`−${boon.buy} steps.`);
-    return { tale, adventurer: a, bought: true };
   }
   return { tale, adventurer: a };
 }

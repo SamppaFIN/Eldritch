@@ -6,7 +6,7 @@
  * already count, then the things you choose to spend: a skill, a spell, a Mythos card. A
  * chosen line is lit and says so; the ways below count its dice.
  */
-import { KEEP_CARDS, classOf, mythosCost, spellSuits } from '@es3/core';
+import { HOUSE_CALL, KEEP_CARDS, classOf, mythosCost, spellSuits } from '@es3/core';
 import type { Adventurer, EncounterCard, Extras, TaleState } from '@es3/core';
 
 const title = (id: string): string => KEEP_CARDS.find((k) => k.id === id)?.title ?? id;
@@ -20,7 +20,7 @@ function giftHere(t: TaleState, card: EncounterCard, extras: Extras): { on: bool
     case 'seen-worse': return t.wardUsed ? { on: false, why: 'used this walk' } : { on: true, why: 'the next blow misses' };
     case 'cross-reference': return t.abilityUsed ? { on: false, why: 'used this walk' } : { on: card.options.some((o) => o.attr === 'attention'), why: 'offered if an Attention roll fails' };
     case 'second-take': return t.abilityUsed ? { on: false, why: 'used this walk' } : { on: card.options.some((o) => o.attr === 'composure'), why: 'offered if a Composure roll fails' };
-    case 'house-call': return { on: true, why: `every third card, Mind +1 (next in ${3 - (t.encounters % 3)})` };
+    case 'house-call': return { on: true, why: `every fourth card, Mind +1 (next in ${HOUSE_CALL - (t.encounters % HOUSE_CALL)})` };
     case 'deep-pockets': return { on: card.kind === 'scene', why: 'going Deeper costs no Mind' };
     case 'pace-count': return { on: t.follower, why: t.follower ? 'the Follower falls behind sooner' : 'when something follows you' };
     default: return { on: false, why: '' };

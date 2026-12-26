@@ -11,7 +11,7 @@ import { stormLine } from './deals.js';
 import { cardEffect, gainedWithEffect, verdictOf } from './hints.js';
 import { endTale } from './ending.js';
 import { mythosCost } from './pace.js';
-import { MYTHOS_HELD, beginTale, canMythos, choose, drawEncounter, follow, spellDice, taleCard, type Step } from './tale.js';
+import { actNeed, MYTHOS_HELD, beginTale, canMythos, choose, drawEncounter, follow, spellDice, taleCard, type Step } from './tale.js';
 import type { Adventurer, TaleState } from './types.js';
 
 const fixed = (...xs: number[]) => {
@@ -20,7 +20,7 @@ const fixed = (...xs: number[]) => {
 };
 const SIX = 0.9, ONE = 0.0;
 const hero = (over: Partial<Adventurer> = {}): Adventurer => ({
-  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, items: [], tales: 1, ...over,
+  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 3, items: [], tales: 1, ...over,
 });
 const tale = (over: Partial<TaleState> = {}): TaleState => ({
   ...beginTale({ cls: 'dockworker', seed: 's4', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),
@@ -122,7 +122,7 @@ describe('the Reckoning in a tale (BRDC-DOOM-004)', () => {
 
 describe('clues for the town (BRDC-MYSTERY-001)', () => {
   it('every clue found in a tale is gathered, spent or not', () => {
-    const s = choose(withCard('ticket-stub', { clues: 2 }), hero(), 0, {}, fixed(SIX));
+    const s = choose(withCard('ticket-stub', { clues: actNeed(0) - 1 }), hero(), 0, {}, fixed(SIX));
     expect(s.tale.actsDone).toBe(1);
     expect(s.tale.gathered).toBe(1);
   });
@@ -142,7 +142,7 @@ describe('the ending', () => {
     expect(endTale(tale(), hero(), fixed(0.5)).storyOver).toBeUndefined();
   });
   it('counts acts across tales', () => {
-    const s = choose(withCard('ticket-stub', { clues: 2 }), hero({ acts: 4 }), 0, {}, fixed(SIX));
+    const s = choose(withCard('ticket-stub', { clues: actNeed(0) - 1 }), hero({ acts: 4 }), 0, {}, fixed(SIX));
     expect(s.adventurer.acts).toBe(5);
   });
 });

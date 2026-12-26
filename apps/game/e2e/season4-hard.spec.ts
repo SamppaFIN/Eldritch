@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { openMap, wakeUp } from './hearth.js';
+import { beginTale, deal, type Bag } from './taleDeal.js';
 
 /**
  * Round 2 of 2026-12-26: each way its own price and prize, none of them gold (BRDC-STORY-011),
@@ -12,37 +12,11 @@ const SHOTS = process.env['TALE_SHOTS'];
 test.use({ permissions: ['geolocation'], geolocation: HERE });
 const shot = (page: Page, name: string) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : Promise.resolve());
 
-type Bag = Record<string, unknown>;
-/** Put this on the table: merged into the saved tale and walker before the app next reads them. */
-async function deal(page: Page, tale: Bag, walker: Bag = {}): Promise<void> {
-  await page.evaluate((p) => window.sessionStorage.setItem('deal', p), JSON.stringify({ tale, walker }));
-  await page.reload();
-}
-
-async function begin(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    window.localStorage.setItem('es3:season-ruleset', JSON.stringify({ v: 1, d: 'cards' }));
-    const p = window.sessionStorage.getItem('deal');
-    if (!p) return;
-    window.sessionStorage.removeItem('deal');
-    const { tale, walker } = JSON.parse(p) as { tale: object; walker: object };
-    const at = (k: string) => JSON.parse(window.localStorage.getItem(`es3:${k}`)!) as { v: number; d: Record<string, unknown> };
-    const cur = at('tale-current'), who = at('tale-adventurer');
-    cur.d['tale'] = { ...(cur.d['tale'] as object), ...tale };
-    who.d = { ...who.d, ...walker };
-    window.localStorage.setItem('es3:tale-current', JSON.stringify(cur));
-    window.localStorage.setItem('es3:tale-adventurer', JSON.stringify(who));
-  });
-  await openMap(page, HERE);
-  await page.getByRole('button', { name: /The Night Watchman/ }).click();
-  await wakeUp(page);
-  await page.getByRole('button', { name: 'Walk', exact: true }).click();
-}
 const table = (cardId: string, over: Bag = {}): Bag => ({ encounters: 3, current: { cardId, phase: 'choose', diff: 1, events: [], arrived: 0, ...over } });
 
 test('three ways, three prices, no gold; a storm says which way is shelter; a last nerve is warned', async ({ page }) => {
   test.setTimeout(120_000);
-  await begin(page);
+  await beginTale(page, HERE);
   const sheet = page.locator('.tale-sheet');
   const rows = sheet.locator('.tale-option');
 
@@ -72,7 +46,7 @@ test('three ways, three prices, no gold; a storm says which way is shelter; a la
 
 test('the last monster shows itself as a sign, and its page keeps what was learned', async ({ page }) => {
   test.setTimeout(120_000);
-  await begin(page);
+  await beginTale(page, HERE);
   const sheet = page.locator('.tale-sheet');
   await deal(page, { ...table('sign-deep-2'), cycle: 1, chapter: 2 }, { tales: 1, attrs: { courage: 5, attention: 5, composure: 5 }, signs: { cycle: 1, seen: [1, 2], held: [1] } });
   await expect(sheet.getByText('Sign 2 of 6 · a trace')).toBeVisible();

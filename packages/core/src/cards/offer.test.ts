@@ -1,7 +1,8 @@
 import { KEEP_CARDS } from './content/keep.js';
 import { describe, expect, it } from 'vitest';
-import { ITEM_CAP, createAdventurer } from './adventurer.js';
-import { alternatives, grant, kindOf, takeOffer } from './offer.js';
+import { createAdventurer } from './adventurer.js';
+import { handLimit, handSize, kindOf } from './hand.js';
+import { alternatives, grant, takeOffer } from './offer.js';
 import { beginTale, dismiss } from './tale.js';
 import type { Adventurer } from './types.js';
 
@@ -36,14 +37,19 @@ describe('the reward is one of three (BRDC-GROW-001)', () => {
     expect(back.adventurer.spells).toEqual(g.adventurer.spells);
   });
 
-  it('a full pack lets go of its oldest of that kind', () => {
-    const full = hero({ items: KEEP_CARDS.filter((k) => k.kind === 'item').slice(0, ITEM_CAP).map((k) => k.id) });
+  it('with no room left with you the choice goes home, and swapping leaves nothing behind (BRDC-HAND-002)', () => {
+    const full = hero({ items: KEEP_CARDS.filter((k) => k.kind === 'item').slice(0, handLimit(hero())).map((k) => k.id) });
     const g = grant(tale(), full, () => 0.99);
     expect(g.gained).toBe('mind');
     const item = g.tale.offer!.others.find((id) => kindOf(id) === 'item')!;
     const s = takeOffer(g.tale, g.adventurer, item);
-    expect(s.adventurer.items).toHaveLength(ITEM_CAP);
-    expect(s.adventurer.items.at(-1)).toBe(item);
+    expect(s.adventurer.items).toEqual(full.items);
+    expect(s.adventurer.home).toEqual([item]);
+    expect(s.tale.offer?.home).toBe(true);
+    const other = s.tale.offer!.others.find((id) => id !== 'mind')!;
+    const again = takeOffer(s.tale, s.adventurer, other);
+    expect(again.adventurer.home).toEqual([other]);
+    expect(handSize(again.adventurer)).toBe(handLimit(full));
     expect(s.adventurer.mind).toBe(full.mind);
   });
 

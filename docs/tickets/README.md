@@ -701,9 +701,9 @@ iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
 | 2 | [BRDC-WINTER-002](BRDC-WINTER-002.md) | ✅ Myrsky on vaikea, ei toivoton | S | STORY-011 |
 | 2 | [BRDC-BALANCE-001](BRDC-BALANCE-001.md) | ✅ Peli saa tappaa: vaikeus ja kuolema | M | STORY-011, WINTER-002 |
 | 2 | [BRDC-STORY-009](BRDC-STORY-009.md) | ✅ Loppuhirviö näyttäytyy pikkuhiljaa | M | LORE-010, BALANCE-001 |
-| 3 | [BRDC-HAND-002](BRDC-HAND-002.md) | Valitse, mikä on mukana: enintään 10 | M | HAND-001 |
-| 3 | [BRDC-STEPCOIN-002](BRDC-STEPCOIN-002.md) | Askelkauppa: esineitä askelilla | M | HAND-002 |
-| 3 | [BRDC-PLACE-001](BRDC-PLACE-001.md) | Paikoissa on tekemistä | M | STEPCOIN-002 |
+| 3 | [BRDC-HAND-002](BRDC-HAND-002.md) | ✅ Valitse, mikä on mukana: enintään 10 | M | HAND-001 |
+| 3 | [BRDC-STEPCOIN-002](BRDC-STEPCOIN-002.md) | ✅ Askelkauppa: esineitä askelilla | M | HAND-002 |
+| 3 | [BRDC-PLACE-001](BRDC-PLACE-001.md) | ✅ Paikoissa on tekemistä | M | STEPCOIN-002 |
 | 4 | [BRDC-MONSTER-002](BRDC-MONSTER-002.md) | Lisää hirviöitä | M | BALANCE-001 |
 | 4 | [BRDC-LORE-011](BRDC-LORE-011.md) | Lisää tarinoita | M–L | STORY-011 |
 | 4 | [BRDC-EVENT-003](BRDC-EVENT-003.md) | Hauskoja välitapahtumia | M | STORY-011 |

@@ -32,11 +32,9 @@ describe('the last monster, learned a layer at a time (Infinite 2026-12-11)', ()
 
 describe('the finale (BRDC-STORY-002)', () => {
   it('a last monster takes the same hits at every level, so growing never makes it harder', async () => {
-    const { BOSS_HITS, toughnessFor, foeOf } = await import('./ways.js');
-    const foe = foeOf(BOSSES[0]!);
-    expect(toughnessFor(foe, { levels: 1 })).toBe(BOSS_HITS);
-    expect(toughnessFor(foe, { levels: 4 })).toBe(BOSS_HITS);
-    expect(toughnessFor(foe, { levels: 9 })).toBe(BOSS_HITS);
+    const { toughnessFor, foeOf } = await import('./ways.js');
+    const { BOSS_HITS } = await import('./bosses.js');
+    for (const b of BOSSES) expect(toughnessFor(foeOf(b))).toBe(BOSS_HITS);
   });
   it('the seventh chapter ends with its own epilogue and the next round', async () => {
     const { endTale, FINALE_WON, FINALE_LOST } = await import('./ending.js');

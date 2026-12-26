@@ -64,7 +64,7 @@ todennäköisyydellä löytö, hintana epäonnistuessa −1 Mieli.
 **Varjo** (agenda): kasvaa yhdellä jokaisesta kohtauksesta ja epäonnistumisesta. Kynnys on 5,
 seuraavalla kierroksella 4, sitten 3 (`BRDC-BALANCE-001`). Kun kynnys täyttyy: −1 Mieli ja Seuraaja ilmestyy.
 
-**Akti:** johtolankoja 3, 5, 7, 7… Jokainen valmis akti antaa palkinnon, +1 XP ja +1 Mielen.
+**Akti:** johtolankoja 4, 4, 5, 5… Jokainen valmis akti antaa palkinnon, +1 XP ja +1 Mielen.
 
 **Myytoskortti:** ostetaan askelilla (`BRDC-STEPCOIN-001`), hinta 500 askelta, fast modessa
 750. Antaa +2 noppaa yhteen testiin, mutta Varjo kasvaa yhdellä.
@@ -78,12 +78,13 @@ pelataan ennen askelia.
 
 **Loppuhirviö** (`BRDC-STORY-009`) tulee vain luvussa 7. Luvuissa 1–6 siitä näkyy yksi merkki:
 ääni, jälki, varjo, käsi, kasvot, nimi. Voitettu merkki on oppi, ja kaksi oppia antaa yhden
-nopan lisää loppuhirviötä vastaan. Loppuhirviö kestää viisi osumaa.
+nopan lisää loppuhirviötä vastaan. Loppuhirviö kestää kahdeksan osumaa.
 
 ## 4. Mieli, kauhu ja hulluus
 
+- Mielen yläraja on 4 + Maltti: +1, kun Maltti on 1, 3 ja 5 (`maxMind`). Aluksi siis 5 tai 6.
 - Kun Mieli putoaa nollaan kesken kävelyn, seikkailija saa **kauhukortin kuvapuoli alaspäin**
-  ja Mieli palautuu puoleen. **Kävely jatkuu aina.**
+  ja Mieli palautuu kolmannekseen (ylöspäin pyöristettynä). **Kävely jatkuu aina.**
 - Yhdellä kävelyllä voi saada enintään kaksi kauhukorttia.
 - **Kaksi kauhukorttia kääntyy:** hulluus kasvaa yhdellä, ja yksi korteista jää
   **hulluuskortiksi**. Se on salainen tavoite tai pysyvä outous, esimerkiksi *"kävele huomenna
@@ -97,12 +98,25 @@ nopan lisää loppuhirviötä vastaan. Loppuhirviö kestää viisi osumaa.
 
 ## 5. Reppu ja eteneminen
 
-| Kortti | Vaikutus | Raja |
-|---|---|---|
-| Esine | pysyvä +1 noppa yhteen ominaisuuteen | 2 |
-| Taito | kertakäyttöinen +1 noppa testiin | 4 |
-| Loitsu | kerran kävelyllä +2 noppaa; hinta (1/3: −1 Mieli) paljastuu vasta lausuttaessa | 2 |
-| Kokemus | 10, 16, 22… XP per ominaisuuspiste, katto 5 | — |
+| Kortti | Vaikutus |
+|---|---|
+| Esine | pysyvä +1 noppa yhteen ominaisuuteen |
+| Taito | kertakäyttöinen +1 noppa testiin |
+| Loitsu | kerran kävelyllä +2 noppaa; hinta (1/3: −1 Mieli) paljastuu vasta lausuttaessa |
+| Kokemus | 10, 16, 22… XP per ominaisuuspiste, katto 5 |
+
+**Mukana ja kotona** (`BRDC-HAND-002`): vain mukana olevat kortit vaikuttavat. Esineillä, taidoilla
+ja loitsuilla on yksi yhteinen raja: hahmosta riippuen 5–7, ja lisää tasoilla 1, 3, 5…, enintään 10.
+Muut odottavat kotona. Vaihto onnistuu aina, kun kortti ei ole auki. Uusi kortti menee kotiin, jos
+mukana ei ole tilaa, joten mikään ei katoa. Pyhäinjäännökset ja myytoskortit eivät vie paikkaa.
+
+**Askelkauppa** (`BRDC-STEPCOIN-002`): *The step counter* on aina auki Places-välilehdellä. Hyllyssä
+on neljä tavaraa, ja se vaihtuu joka päivä: taito tai keitto 1 300 askelta (noin 1 km), loitsu 2 600,
+esine 3 900 (noin 3 km). Kartalta löydetty kauppa avaa takahyllyn keskiyöhön asti: viidenneksen
+halvempi, kaksi esinettä ja kynttilä.
+
+**Paikat** (`BRDC-PLACE-001`): lista on järjestetty lähimmästä, ja kaupungin omat paikat ovat mukana
+5 km:n säteeltä. Perillä riviltä saa paikan oman kortin heti, kerran päivässä.
 
 ## 6. Kausi
 

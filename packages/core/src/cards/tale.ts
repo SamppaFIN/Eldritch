@@ -33,7 +33,7 @@ import type { Adventurer, EncounterCard, TaleState } from './types.js';
 import { ATTRIBUTE_NAME } from './types.js';
 
 /** Acts and the Shadow race evenly for a careful player (`pnpm sim:tale`, BRDC-BALANCE-001). */
-export const ACT_NEEDS: readonly number[] = [3, 5, 7];
+export const ACT_NEEDS: readonly number[] = [4, 4, 5];
 export const SHADOW_TURNS = 5;
 /** However many rounds have been walked, the Shadow never turns sooner than this. */
 export const SHADOW_LEAST = 3;
@@ -61,7 +61,7 @@ export interface Step {
 }
 
 export { beginTale, type BeginInput } from './begin.js';
-export { GENTLE_CARDS, MIX, MYTHOS_HELD, drawEncounter, type AnchorVisit, type Where } from './draw.js';
+export { GENTLE_CARDS, HOUSE_CALL, MIX, MYTHOS_HELD, drawEncounter, type AnchorVisit, type Where } from './draw.js';
 
 /** Lose mind inside a tale: the walk's horror cap, and the news for the card. */
 export function hurt(s: Step, n: number, rng: () => number, events: string[], why: string): Step {

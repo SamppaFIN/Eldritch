@@ -3,7 +3,7 @@
  * the portrait's frame turned gold, what grew in large type, and a cue.
  */
 import type { CSSProperties } from 'react';
-import { ATTRIBUTES, ATTRIBUTE_NAME, maxMind, talentOf } from '@es3/core';
+import { handLimit, ATTRIBUTES, ATTRIBUTE_NAME, maxMind, talentOf } from '@es3/core';
 import type { Adventurer } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { CALLING } from './TaleOpening.js';
@@ -26,6 +26,7 @@ export function TaleGrown({ before, after, onClose }: { before: Adventurer; afte
         <p className="tale-grown__level" aria-hidden="true">{after.levels}</p>
         <h2 id="tale-grown-title" className="tale-title" tabIndex={-1}>{g.head}</h2>
         <p className="tale-text">{g.line}</p>
+        {handLimit(after) > handLimit(before) ? <p className="tale-note">And one more card with you: {handLimit(after)}.</p> : null}
       </div>
       <div className="tale-actions">
         <Liquid onClick={onClose}>Onward</Liquid>

@@ -27,8 +27,8 @@ Kuolemaa ei siis käytännössä ole, eikä huonosti pelaaminen maksa mitään.
 ## 🟢 GREEN
 
 - [x] Simulaattori repossa, ajettavissa yhdellä komennolla, pelin oma moottori alla
-- [~] Harkitseva pelaaja, 8 korttia illassa: voittaa 55–70 % illoista, häviää vähintään 15 %
-- [~] Noin puolet kävelijöistä kuolee ennen seitsemännen luvun loppua (tavoite 40–60 %)
+- [x] Harkitseva pelaaja, 8 korttia illassa: voittaa 55–70 % illoista, häviää vähintään 15 %
+- [x] Noin puolet kävelijöistä kuolee ennen seitsemännen luvun loppua (tavoite 40–60 %)
 - [x] Arpova pelaaja kuolee selvästi useammin kuin harkitseva: taito ratkaisee
 - [x] Ensimmäinen ilta on lempeä: kuolema enintään 1 %
 - [x] Kuolema näkyy tulevan: kortti varoittaa, kun yksi huti voi päättää tarinan
@@ -57,3 +57,22 @@ jälkeen.** 4 kortin iltoja kävelevä kuolee harvoin (3 %), 12 kortin iltoja k�
 
 Rajat pitää `taleSim.test.ts`, joten sääntömuutos ei pääse muuttamaan vaikeutta huomaamatta.
 Vanha tallennus rajataan uusiin lukuihin niin, ettei kukaan kuole päivitykseen (`underTheseRules`).
+
+## Uusi mittaus HAND-002:n jälkeen
+
+200 kävelijää, 21 iltaa, 8 korttia illassa. Kädessä on nyt raja, ja kauppa on käytössä.
+
+| Pelaaja | Voitti illan | Hävisi | Mieli murtui | Kuoli 1. iltana | Kuoli luvun 7 loppuun | Kuoli 21 päivässä |
+|---|---:|---:|---:|---:|---:|---:|
+| harkitseva | 64 % | 16 % | 32 % | 0 % | 45 % | 68 % |
+| aina varma tie | 35 % | 28 % | 35 % | 0 % | 66 % | 86 % |
+| aina rohkea tie | 19 % | 62 % | 77 % | 0 % | 93 % | 100 % |
+| arpoo | 9 % | 63 % | 79 % | 0 % | 97 % | 100 % |
+
+Kaikki tavoitteet täyttyvät keskimäärin, häviöt niukasti (15,5 %). **Hahmot eivät ole tasaisia:**
+luvun 7 loppuun mennessä kuolee tohtoreista 4 % ja salakuljettajista 71 %, muista 24–55 %. Tohtori
+kestää mutta ei voita muita useammin (55 % illoista), ja salakuljettaja on vaikea hahmo.
+
+Muuttuneet luvut: aktit 4, 4, 5 johtolankaa (oli 3, 5, 7), loppuhirviö 8 osumaa (5), murtunut Mieli
+palautuu kolmannekseen (puoleen), Maltti leventää Mieltä pisteillä 1, 3 ja 5 (joka pisteellä),
+lääkärinlaukku antaa 1 Mielen (2) ja tohtori parantaa itseään joka neljännellä kortilla (kolmannella).

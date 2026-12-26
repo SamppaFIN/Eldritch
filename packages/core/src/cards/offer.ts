@@ -3,18 +3,14 @@
  *
  * `reward()` still deals the card the dice chose, so a player who never looks keeps a
  * working pack. Beside it the tale offers two others of other kinds; taking one swaps it
- * in, and the pack becomes the player's own deck (Dominion, Slay the Spire). A full pack
- * lets the new card push out the oldest of its kind.
+ * in, and the pack becomes the player's own deck (Dominion, Slay the Spire). With no room
+ * left with you, a new card goes home (`hand.ts`).
  */
-import { ITEM_CAP, SKILL_CAP, SPELL_CAP, REWARD_EXCLUDED, healMind, reward } from './adventurer.js';
+import { REWARD_EXCLUDED, healMind, reward } from './adventurer.js';
 import { KEEP_CARDS } from './content/keep.js';
+import { gain, holds, kindOf, lose } from './hand.js';
 import { hashString } from './rng.js';
-import type { Adventurer, KeepKind, TaleOffer, TaleState } from './types.js';
-
-const CAPS: Readonly<Record<KeepKind, number>> = { item: ITEM_CAP, skill: SKILL_CAP, spell: SPELL_CAP };
-const FIELD = { item: 'items', skill: 'skills', spell: 'spells' } as const;
-
-export const kindOf = (id: string): KeepKind | 'mind' => (id === 'mind' ? 'mind' : KEEP_CARDS.find((c) => c.id === id)?.kind ?? 'item');
+import type { Adventurer, TaleOffer, TaleState } from './types.js';
 
 /** Two other cards beside the one dealt, each of another kind where it can be. */
 export function alternatives(a: Adventurer, gained: string): string[] {
@@ -23,47 +19,33 @@ export function alternatives(a: Adventurer, gained: string): string[] {
   const out: string[] = [];
   for (const kind of ['item', 'skill', 'spell'] as const) {
     if (kind === own || out.length >= 2) continue;
-    const held: readonly string[] = kind === 'skill' ? [] : a[FIELD[kind]];
-    const pool = KEEP_CARDS.filter((c) => c.kind === kind && !REWARD_EXCLUDED.has(c.id) && !held.includes(c.id));
+    const pool = KEEP_CARDS.filter((c) => c.kind === kind && !REWARD_EXCLUDED.has(c.id) && (kind === 'skill' || !holds(a, c.id)));
     if (pool.length) out.push(pool[(h + out.length * 7) % pool.length]!.id);
   }
   if (out.length < 2 && gained !== 'mind') out.push('mind');
   return out;
 }
 
-const dropLast = (xs: readonly string[], id: string): string[] => {
-  const i = xs.lastIndexOf(id);
-  return i < 0 ? [...xs] : [...xs.slice(0, i), ...xs.slice(i + 1)];
-};
-
-/** Put a card in the pack; a full pack lets go of its oldest of that kind. */
-function add(a: Adventurer, id: string): { adventurer: Adventurer; healed?: number } {
-  const kind = kindOf(id);
-  if (kind === 'mind') {
-    const next = healMind(a, 1);
-    return { adventurer: next, healed: next.mind - a.mind };
-  }
-  const f = FIELD[kind];
-  const held = a[f];
-  const room = held.length >= CAPS[kind] ? held.slice(1) : held;
-  return { adventurer: { ...a, [f]: [...room, id] } };
+/** Put a card in the pack: with you, or home. */
+function add(a: Adventurer, id: string): { adventurer: Adventurer; healed?: number; home?: boolean } {
+  if (kindOf(id) !== 'mind') return gain(a, id);
+  const next = healMind(a, 1);
+  return { adventurer: next, healed: next.mind - a.mind };
 }
 
 /** Take back what the offer put in the pack. */
 function undo(a: Adventurer, o: TaleOffer): Adventurer {
-  const kind = kindOf(o.gained);
-  let next = a;
-  if (kind === 'mind') next = { ...a, mind: Math.max(1, a.mind - (o.healed ?? 0)) };
-  else next = { ...a, [FIELD[kind]]: dropLast(a[FIELD[kind]], o.gained) };
-  if (o.extra) next = { ...next, spells: dropLast(next.spells, o.extra) };
-  return next;
+  const next = kindOf(o.gained) === 'mind' ? { ...a, mind: Math.max(1, a.mind - (o.healed ?? 0)) } : lose(a, o.gained, !!o.home);
+  return o.extra ? lose(next, o.extra, !!o.extraHome) : next;
 }
 
 /** Deal a reward and set the choice beside it. */
 export function grant(tale: TaleState, a: Adventurer, rng: () => number): { tale: TaleState; adventurer: Adventurer; gained: string } {
   const got = reward(a, rng);
   const offer: TaleOffer = { gained: got.gained, others: alternatives(a, got.gained) };
+  if (got.home) offer.home = true;
   if (got.extra) offer.extra = got.extra;
+  if (got.extraHome) offer.extraHome = true;
   if (got.gained === 'mind') offer.healed = got.adventurer.mind - a.mind;
   return { tale: { ...tale, offer, kept: [...(tale.kept ?? []), got.gained] }, adventurer: got.adventurer, gained: got.gained };
 }
@@ -75,6 +57,7 @@ export function takeOffer(t: TaleState, a: Adventurer, id: string): { tale: Tale
   const put = add(undo(a, o), id);
   const offer: TaleOffer = { gained: id, others: o.others.map((x) => (x === id ? o.gained : x)) };
   if (put.healed !== undefined) offer.healed = put.healed;
+  if (put.home) offer.home = true;
   const kept = [...(t.kept ?? [])];
   const at = kept.lastIndexOf(o.gained);
   if (at >= 0) kept[at] = id;

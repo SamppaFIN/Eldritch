@@ -18,7 +18,7 @@ const fixed = (...xs: number[]) => {
 const SIX = 0.9, ONE = 0.0;
 /** A Dockworker with an even build and an empty bag: only the class tests below rely on a class rule. */
 const hero = (over: Partial<Adventurer> = {}): Adventurer => ({
-  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 2, items: [], tales: 1, ...over,
+  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 3, items: [], tales: 1, ...over,
 });
 const tale = (over: Partial<TaleState> = {}, cls: ClassId = 'dockworker'): TaleState => ({
   ...beginTale({ cls, seed: 's4', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),
@@ -28,8 +28,8 @@ const withCard = (id: string, over: Partial<TaleState> = {}, diff = 1): TaleStat
   tale({ ...over, current: { cardId: id, phase: 'choose', diff, events: [] } });
 
 describe('tale tracks', () => {
-  it('acts need 3, 5, 7, 7…; the Shadow turns every five, sooner each round, never under three', () => {
-    expect([0, 1, 2, 3, 9].map(actNeed)).toEqual([3, 5, 7, 7, 7]);
+  it('acts need 4, 4, 5, 5…; the Shadow turns every five, sooner each round, never under three', () => {
+    expect([0, 1, 2, 3, 9].map(actNeed)).toEqual([4, 4, 5, 5, 5]);
     expect([1, 2, 3, 9].map((cycle) => taleShadowThreshold(tale({ cycle })))).toEqual([5, 4, 3, 3]);
     expect(taleShadowThreshold(tale({ cycle: 9 }, 'smuggler'))).toBe(3);
   });
@@ -106,7 +106,7 @@ describe('choosing', () => {
     expect(rolled.tale.current!.phase).toBe('rolled');
     const again = rerollWithClue(rolled.tale, rolled.adventurer, fixed(SIX));
     expect(again.tale.current!.pass).toBe(true);
-    expect(again.tale.clues).toBe(3 - actNeed(0)); // the bold way pays two over the sure one (BRDC-STORY-011)
+    expect(again.tale.clues).toBe(3); // one spent, and the bold way pays two over the sure one (BRDC-STORY-011)
     const kept = acceptRoll(rolled.tale, rolled.adventurer, fixed(0.9, 0.9));
     expect(kept.tale.current!.pass).toBe(false);
     expect(kept.tale.clues).toBe(1);

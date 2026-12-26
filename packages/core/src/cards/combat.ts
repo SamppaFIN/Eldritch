@@ -96,7 +96,7 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   if (!p || p.phase !== 'choose' || !card || !way) return { tale: t, adventurer: a };
   const foe = foeOf(card);
   const events = [...p.events];
-  let f: Fight = p.fight ?? { wounds: 0, toughness: toughnessFor(foe, a), round: 1 };
+  let f: Fight = p.fight ?? { wounds: 0, toughness: toughnessFor(foe), round: 1 };
   const spent = spendExtras({ tale: t, adventurer: a }, card, extras, rng, events);
   let s = spent.s;
   const dream = foe.special === 'dream' && extras.spell && spent.bonus > 0 ? 1 : 0;

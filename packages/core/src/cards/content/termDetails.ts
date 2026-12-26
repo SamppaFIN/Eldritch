@@ -22,7 +22,7 @@ export const TERM_DETAILS: Partial<Readonly<Record<TermId, TermDetail>>> = {
   mind: {
     rises: ['A finished act gives one back.', 'A night’s rest gives some back.', 'A healing place (the sauna, a shrine) mends it.'],
     eases: ['A monster’s blow, a horror’s dread, a missed test’s harm take it.', 'Put it right in a card’s second beat, and the harm never lands.'],
-    edge: 'At zero your Mind breaks: a Horror card goes face down and Mind comes back to half.',
+    edge: 'At zero your Mind breaks: a Horror card goes face down and Mind comes back to a third.',
     lore: 'The town keeps a ledger of how much of you is left. It is written in pencil.',
   },
   shadow: {

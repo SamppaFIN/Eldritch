@@ -45,7 +45,7 @@ export interface EncounterCard {
   /** A real, sourced fact, shown on the result side (`docs/backlog/cards-lore.md`). */
   truth?: string;
   /** A find that mends instead of rewarding: Mind back, or one horror card returned (BRDC-ANCHOR-001). */
-  boon?: { mind?: number; horror?: number; mythos?: number; clue?: number; buy?: number };
+  boon?: { mind?: number; horror?: number; mythos?: number; clue?: number };
   /** The kept card a find gives — what its text promises (play-test 2026-12-09, finding 3). */
   gives?: string;
   /** A monster's fighting numbers (`ways.ts`); a monster without them uses `DEFAULT_FOE`. */
@@ -120,6 +120,8 @@ export interface Adventurer {
   skills: string[];
   /** +2 dice, once per walk, the price revealed when cast. */
   spells: string[];
+  /** Cards of any kind left at home: held, but not working (`hand.ts`, BRDC-HAND-002). */
+  home?: string[];
   xp: number;
   levels: number;
   /** Steps banked for mythos cards (BRDC-STEPCOIN-001). */
@@ -149,6 +151,8 @@ export interface Adventurer {
   gen?: number;
   /** Levels spent on a steadier mind (`growth.ts`): +1 max Mind each. */
   mindUp?: number;
+  /** The step shop today: what was bought, and whether a found shop's back shelf is open (`shop.ts`). */
+  shop?: { day: string; bought: readonly string[]; back?: boolean };
   /** Relics held (`relics.ts`): they change a rule and take no pack slot. */
   relics?: string[];
   /** Talents learned at levels 2, 4, 6 (`talents.ts`). */
@@ -229,6 +233,9 @@ export interface TaleOffer {
   others: string[];
   /** A spell that came with the dealt card (the old book). */
   extra?: string;
+  /** The dealt card, or the spell with it, went home: no room with you (BRDC-HAND-002). */
+  home?: boolean;
+  extraHome?: boolean;
   /** Mind the dealt "+1 Mind" really gave back. */
   healed?: number;
 }

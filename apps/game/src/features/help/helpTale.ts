@@ -7,8 +7,8 @@
  * The numbers are read from the rules, so a balance change never leaves a page lying.
  */
 import {
-  ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, ITEM_CAP, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_TURNS,
-  SKILL_CAP, SPELL_CAP, STREAK_WEEK, XP_ACT, XP_BOSS, XP_FIRST, XP_NIGHT, XP_STEP, XP_TEST, mythosCost,
+  ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, HAND_MAX, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_TURNS,
+  SHOP_PRICES, STREAK_WEEK, XP_ACT, XP_BOSS, XP_FIRST, XP_NIGHT, XP_STEP, XP_TEST, mythosCost,
 } from '@es3/core';
 import type { HelpEntry } from './help.js';
 
@@ -56,7 +56,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
     title: 'Mind, Horror and Insanity',
     body: [
       `Mind is what you have left tonight; it starts between ${MIND_BASE} and ${MIND_BASE + 3}, by calling.`,
-      `When Mind reaches zero it breaks: a Horror card goes face down and Mind comes back to half. At most ${HORROR_PER_TALE} break in one walk.`,
+      `When Mind reaches zero it breaks: a Horror card goes face down and Mind comes back to a third. At most ${HORROR_PER_TALE} break in one walk.`,
       `An evening the Shadow wins leaves a Horror card too. At ${HORROR_FLIP} Horror the cards turn over and one stays as madness: Insanity rises by one and the madness gives you a goal to live with. A night\'s rest gives back ${OVERNIGHT_MIND} Mind. Horror heals only at a shrine, or a card washed away after a clean tale; Insanity never heals.`,
       `This is a hard story and many walkers do not see its end; the card warns you when one miss could be the last. At ${INSANITY_END} Insanity the story is told. The adventurer goes into the Chronicles, hands one thing on, and someone new walks from where they stood.`,
     ],
@@ -77,7 +77,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
     body: [
       'Phone in the pocket? Tap Pocket on the walk bar (it also comes on by itself when the screen is off): cards that fall due stack up instead of opening, with a short buzz. Turn them over later, one by one, each as it would have been where it fell due.',
       'The Journal keeps every card you met, how it went and what you kept, by day. The map keeps a marker with the card’s picture where it came: tap it for its story.',
-      'Some cards mark a place where you stand: a shop that sells for steps, a Mythos point, a place that remembers, a window that opens, something curious.',
+      'Some cards mark a place where you stand: a shop with a back shelf, a Mythos point, a place that remembers, a window that opens, something curious.',
       'Walk back to it another day and it deals its own card instead of the deck’s, once a day. The pack lists them; the compass points to the nearest Mythos point, and the map of the windows finds portals.',
     ],
     see: ['tale-pack', 'tale-how'],
@@ -85,7 +85,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
   'tale-who': {
     title: 'Investigators and Callings',
     body: [
-      'Four investigators: Dr. Elena Marsh mends herself every third card and sees a ring further; Captain Jack Rourke has a die more against monsters and can give up an item so a blow misses; Professor Ingrid Voss carries three spells and casts two a walk; Marcus Hale rerolls a Composure test and gets a clue from every Mythos card.',
+      'Four investigators: Dr. Elena Marsh mends herself every fourth card and sees a ring further; Captain Jack Rourke has a die more against monsters and can give up an item so a blow misses; Professor Ingrid Voss carries three spells and casts two a walk; Marcus Hale rerolls a Composure test and gets a clue from every Mythos card.',
       'Six callings of Härmälä: the Librarian, the Surveyor, the Dockworker, the Medium, the Night Watchman and the Smuggler. Each has a gift and a weakness; the welcome tells you yours.',
     ],
     see: ['tale-pack', 'tale-fight'],
@@ -94,9 +94,10 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
     title: 'Your Pack',
     body: [
       'The walk bar has three buttons: Character (attributes, Mind, level and talents), Pack (what you carry) and Places.',
-      `You carry up to ${ITEM_CAP} items, ${SKILL_CAP} skills and ${SPELL_CAP} spells. Acts and gates give new ones; the line under each says what it does in a test.`,
+      `Only what is with you works. How many cards fit depends on the calling and grows with levels, up to ${HAND_MAX}; the rest wait at home, and nothing is lost. Swap them in the Pack when no card is open.`,
+      `The step counter in Places sells four things a day for steps, from ${SHOP_PRICES.skill.toLocaleString('en-GB')} (about a kilometre) to ${SHOP_PRICES.item.toLocaleString('en-GB')} (about three).`,
       `Mythos cards are bought with steps — ${mythosCost(true).toLocaleString('en-GB')} for one — or come free on a road you walk often.`,
-      'Some cards mark a place on your map: a shop that sells for steps, a Mythos point, a place that remembers, a window that opens, something curious. Walk back to it another day and it deals its own card. The pack lists them.',
+      'Some cards mark a place on your map: a shop with a back shelf, a Mythos point, a place that remembers, a window that opens, something curious. Walk back to it another day and it deals its own card. Places lists them with the town’s own, nearest first.',
       'Sound, vibration and the calm pace switch on and off in the pack too.',
     ],
     see: ['tale-dice', 'tale-grow'],
