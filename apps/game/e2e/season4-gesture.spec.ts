@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { CDPSession, Page } from '@playwright/test';
+import type { CDPSession, Locator, Page } from '@playwright/test';
 import { openMap, wakeUp } from './hearth.js';
 
 /**
@@ -19,6 +19,26 @@ async function swipe(cdp: CDPSession, page: Page, dir: 'left' | 'right', y: numb
   await touch('touchStart', from);
   for (let i = 1; i <= 6; i += 1) await touch('touchMove', from + ((to - from) * i) / 6);
   await touch('touchEnd');
+}
+
+/**
+ * Swipe until `seen` counts `n`. The game leaves a stroke of over 1.6 s alone on purpose
+ * (`SWIPE_MS`), and a software-rendered browser can take that long over seven touch events:
+ * only such a stroke may be tried again. A quick one that nothing answers fails here.
+ */
+async function swipeTo(cdp: CDPSession, page: Page, dir: 'left' | 'right', at: Locator, seen: Locator, n: number): Promise<void> {
+  for (let tries = 1; ; tries += 1) {
+    await page.waitForTimeout(600); // settled (the half-second guard is unit-tested in gestures.test.ts)
+    await at.scrollIntoViewIfNeeded();
+    const box = (await at.boundingBox())!;
+    const from = Date.now();
+    await swipe(cdp, page, dir, box.y + box.height / 2);
+    const ms = Date.now() - from;
+    const done = await expect(seen).toHaveCount(n, { timeout: 2_500 }).then(() => true, () => false);
+    if (done) return;
+    expect(ms, `a swipe of ${ms} ms went unanswered`).toBeGreaterThan(1_550);
+    expect(tries, 'no stroke was quick enough to try the swipe').toBeLessThan(6);
+  }
 }
 
 /** Cards until one asks a second beat (scene, horror or gate); others are answered and passed. */
@@ -56,24 +76,14 @@ test('a touch swipe chooses the second beat’s way, and another walks on', asyn
   expect(await untilSecondBeat(page)).toBe(true);
 
   const cdp = await page.context().newCDPSession(page);
-  await page.locator('.tale-then').scrollIntoViewIfNeeded();
-  const text = await page.locator('.tale-then').boundingBox();
-  const y = text!.y + text!.height / 2;
-  // Settled (the half-second guard is unit-tested in gestures.test.ts): ← takes the steady
-  // way, and the outcome shows both rolls.
-  await page.waitForTimeout(600);
-  await swipe(cdp, page, 'left', y);
-  await expect(page.locator('.two-rolls__row')).toHaveCount(2);
+  // ← takes the steady way, and the outcome shows both rolls.
+  await swipeTo(cdp, page, 'left', page.locator('.tale-then'), page.locator('.two-rolls__row'), 2);
   // No text was selected by the stroke.
   expect(await page.evaluate(() => String(window.getSelection() ?? ''))).toBe('');
 
   // On the outcome, a swipe either way walks on — unless a reward waits to be chosen
   // (`.tale-choice`): then the swipe is left alone, so a reward is never skipped by accident.
   if (!(await page.locator('.tale-choice').count())) {
-    await page.waitForTimeout(600);
-    await page.locator('.tale-outcome').scrollIntoViewIfNeeded();
-    const outcome = await page.locator('.tale-outcome').boundingBox();
-    await swipe(cdp, page, 'right', outcome!.y + outcome!.height / 2);
-    await expect(page.locator('.tale-outcome')).toHaveCount(0);
+    await swipeTo(cdp, page, 'right', page.locator('.tale-outcome'), page.locator('.tale-outcome'), 0);
   }
 });

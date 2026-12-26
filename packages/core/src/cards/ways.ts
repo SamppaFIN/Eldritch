@@ -41,9 +41,6 @@ export function waysOf(card: Pick<EncounterCard, 'options' | 'foe'>): readonly W
   return card.foe?.special === 'shifts' ? ways.slice(0, 2) : ways;
 }
 
-/** An attack needs one hit to land; holding and fleeing need the card's own number. */
-export const wayNeed = (way: WayId, diff: number): number => (way === 'attack' ? 1 : diff);
-
 export const SPECIAL_TEXT: Readonly<Record<FoeSpecial, string>> = {
   'calls-help': 'Shouts for help: the first time it survives, another one arrives.',
   'eats-item': 'Beat it and it eats one thing you carry.',
@@ -56,15 +53,15 @@ export const SPECIAL_TEXT: Readonly<Record<FoeSpecial, string>> = {
 };
 
 /**
- * A last monster's hits to beat: three, at every level (play-test v0.25.0, finding 2 — a hit more
- * per level made growing harder, since a level does not always add a die to the fight). Other
- * monsters keep their own.
+ * A last monster's hits to beat: the same at every level (play-test v0.25.0, finding 2 — a hit
+ * more per level made growing harder). Five since it comes only once a campaign and its signs
+ * give dice against it (BRDC-STORY-009). Other monsters keep their own.
  */
 export const toughnessFor = (foe: Foe, _a: { levels: number }): number =>
   foe.tier === 3 ? Math.min(foe.toughness, BOSS_HITS) : foe.toughness;
 
 /** Hits to beat a last monster. */
-export const BOSS_HITS = 3;
+export const BOSS_HITS = 5;
 
 /**
  * Every calling has its own way against a last monster (BRDC-COMBAT-010, Infinite 2026-12-14):

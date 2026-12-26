@@ -1,3 +1,5 @@
+import { SIGNS } from './signs.js';
+
 /**
  * The rising dark (BRDC-STORY-004): every card says a little more about what is coming. The
  * queue outside the old hall leads to a counter, and behind the counter sits the Shadow
@@ -114,5 +116,11 @@ export const OMENS: Readonly<Record<string, string>> = {
   'place-portal': 'The window you marked opens from the other side now. The other side has learned where you live.',
 };
 
+/** A sign's own line is what it teaches (`signs.ts`). */
+const lessonOf = (id: string): string | undefined => {
+  const m = /^sign-(\w+)-(\d)$/.exec(id);
+  return m ? SIGNS[`boss-${m[1]}`]?.[Number(m[2]) - 1]?.lesson : undefined;
+};
+
 /** The card's omen; a card nobody has written one for gets the queue's own. */
-export const omenOf = (id: string): string => OMENS[id] ?? 'Somewhere outside the old hall the queue moves one place forward.';
+export const omenOf = (id: string): string => OMENS[id] ?? lessonOf(id) ?? 'Somewhere outside the old hall the queue moves one place forward.';

@@ -38,10 +38,17 @@ rakenne**. Nimet, tekstit ja grafiikka ovat omia (`BRDC-S4-000` kohta 6).
 | **Loppukortti** | Tulee aina, ilman testiä. Palkinto, jos yksikin akti valmistui, muuten +1 XP |
 | **Tuomio** | Jos Varjo kääntyi useammin kuin akteja valmistui, seikkailija saa kauhukortin |
 
-**Kohtauskortti:** kuvaus ja 2–3 valintaa. Ensimmäinen valinta testaa kortin omaa
-ominaisuutta; muut vaativat yhden menestyksen enemmän. Läpäisystä saa johtolangan (vaikeasta
-kaksi). Epäonnistuminen maksaa −1 Mielen tai antaa **haavan** (−1 noppa sille ominaisuudelle
-tämän kävelyn ajan) ja kasvattaa Varjoa yhdellä.
+**Kohtauskortti:** kuvaus ja 2–3 tietä, joilla on kullakin oma hinta ja palkinto
+(`BRDC-STORY-011`, `deals.ts`):
+
+| Tie | Vaatii | Antaa | Maksaa |
+|---|---|---|---|
+| **Varma** | kortin vaikeus | sen verran johtolankoja (kauhukortti: ei mitään) | — |
+| **Rohkea** | yhden enemmän | kaksi johtolankaa enemmän | huti: Varjo +1 heti |
+| **Kauppa** | kortin vaikeus | löytö, myytoskortti, +3 Mieltä tai Varjo −3 | heti: −1 Mieli, Seuraaja tai Varjo +1 |
+
+Epäonnistuminen maksaa −1 Mielen tai antaa **haavan** (−1 noppa sille ominaisuudelle tämän
+kävelyn ajan) ja kasvattaa Varjoa yhdellä.
 
 **Syvemmälle?** Läpäisyn jälkeen voi painaa: vaikeus 2, palkintona +1 johtolanka ja 30 %:n
 todennäköisyydellä löytö, hintana epäonnistuessa −1 Mieli.
@@ -54,10 +61,10 @@ todennäköisyydellä löytö, hintana epäonnistuessa −1 Mieli.
 | Löytö | 10 % | ei testiä | esine, taito tai loitsu |
 | Portti | 5 % | Tarkkaavaisuus 2 | Toinen maailma: +2 johtolankaa ja löytö / −2 Mieli |
 
-**Varjo** (agenda): kasvaa yhdellä jokaisesta kohtauksesta ja epäonnistumisesta. Kynnys on 6,
-sitten 7, 8… Kun kynnys täyttyy: −1 Mieli ja Seuraaja ilmestyy.
+**Varjo** (agenda): kasvaa yhdellä jokaisesta kohtauksesta ja epäonnistumisesta. Kynnys on 5,
+seuraavalla kierroksella 4, sitten 3 (`BRDC-BALANCE-001`). Kun kynnys täyttyy: −1 Mieli ja Seuraaja ilmestyy.
 
-**Akti:** johtolankoja 2, 3, 4, 4… Jokainen valmis akti antaa palkinnon, +1 XP ja +1 Mielen.
+**Akti:** johtolankoja 3, 5, 7, 7… Jokainen valmis akti antaa palkinnon, +1 XP ja +1 Mielen.
 
 **Myytoskortti:** ostetaan askelilla (`BRDC-STEPCOIN-001`), hinta 500 askelta, fast modessa
 750. Antaa +2 noppaa yhteen testiin, mutta Varjo kasvaa yhdellä.
@@ -67,22 +74,26 @@ jossa on kävelty edellisten seitsemän päivän aikana, mukana tulee ilmainen m
 todennäköisyydellä 10 % per toistopäivä, enintään 50 %. Käteen mahtuu kaksi ilmaista; ilmainen
 pelataan ennen askelia.
 
-**Yksin pelaava** (`BRDC-STEPCOIN-001`): jokainen Mielen menetys × 0,75. Murto-osa kulkee
-iskusta toiseen eikä sitä arvota: ensimmäinen isku osuu aina, neljä yhden iskua maksavat 3.
+**Isku maksaa sen, minkä kortti sanoo** (`BRDC-BALANCE-001`): yksin kävelevän × 0,75 poistui.
+
+**Loppuhirviö** (`BRDC-STORY-009`) tulee vain luvussa 7. Luvuissa 1–6 siitä näkyy yksi merkki:
+ääni, jälki, varjo, käsi, kasvot, nimi. Voitettu merkki on oppi, ja kaksi oppia antaa yhden
+nopan lisää loppuhirviötä vastaan. Loppuhirviö kestää viisi osumaa.
 
 ## 4. Mieli, kauhu ja hulluus
 
 - Kun Mieli putoaa nollaan kesken kävelyn, seikkailija saa **kauhukortin kuvapuoli alaspäin**
   ja Mieli palautuu puoleen. **Kävely jatkuu aina.**
 - Yhdellä kävelyllä voi saada enintään kaksi kauhukorttia.
-- **Kolme kauhukorttia kääntyy:** hulluus kasvaa yhdellä, ja yksi korteista jää
+- **Kaksi kauhukorttia kääntyy:** hulluus kasvaa yhdellä, ja yksi korteista jää
   **hulluuskortiksi**. Se on salainen tavoite tai pysyvä outous, esimerkiksi *"kävele huomenna
   reitti, jota et ole koskaan kulkenut"*.
-- Tarina, jossa valmistuu neljä aktia tai enemmän, pyyhkii yhden kauhukortin pois.
-- **Hulluus 5** päättää seikkailijan tarinan Chroniclesiin. Uusi seikkailija perii yhden esineen.
+- Tarina, jossa valmistuu kolme aktia tai enemmän, pyyhkii yhden kauhukortin pois.
+- **Hulluus 3** päättää seikkailijan tarinan Chroniclesiin. Uusi seikkailija perii yhden esineen.
   Pelaaja valitsee sen kantamistaan esineistä (tai ei mitään), ja se tulee aloituskortin rinnalle,
   enintään kaksi esinettä. Taidot ja loitsut eivät periydy.
-- Yön yli Mieli palautuu +3.
+- Yön yli Mieli palautuu +2.
+- Kortti varoittaa, kun yksi huti voi päättää tarinan (`peril.ts`), ja lopetusnappi kertoo hintansa.
 
 ## 5. Reppu ja eteneminen
 
@@ -107,8 +118,8 @@ Toteutettu 2026-12-05 (luvut oletuksia, ei pelitestattu):
 - **Reckoning:** kun kausi on Reckoningissa, jokainen tarina alkaa esinäytöksellä *It Is Awake*.
   Voitettu olento vie Muinaiselta 100 per menestys ja valmis akti 200 (Seal). Vahinko kulkee
   valtakunnan Reckoning-kirjanpidon kautta, joten se näkyy myös Legacyssä.
-- **Talvi** (`Season.overlay = 'winter'`): lumimyrskypäivinä (noin 20 %) jokainen testi vaatii
-  yhden menestyksen lisää. Revontulten kuuden päivän syklissä huippupäivänä loitsu saa +1 nopan,
+- **Talvi** (`Season.overlay = 'winter'`): lumimyrskypäivinä (noin 20 %) kortin yksi tie on suoja,
+  jolla riittää yksi menestys, ja rohkea tie vaatii yhden lisää (`BRDC-WINTER-002`). Revontulten kuuden päivän syklissä huippupäivänä loitsu saa +1 nopan,
   hiljaisena −1. Talvikauden Legacy × 1,3.
 
 ---

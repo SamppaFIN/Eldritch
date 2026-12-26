@@ -41,7 +41,7 @@ describe('talents bend a rule once a walk (BRDC-GROW-003, BRDC-S4-005 §3)', () 
   });
   it('mend: Mind falling to 2 comes back by 2, once', () => {
     const a = hero({ talents: ['lift-with-legs'], mind: 3 });
-    const s = hurt({ tale: { ...tale(), carry: 0 }, adventurer: a }, 2, () => 0.5, [], 'a test');
+    const s = hurt({ tale: tale(), adventurer: a }, 2, () => 0.5, [], 'a test');
     // Whatever the blow cost, Mind never ends this walk at 2 or less while the talent is unspent.
     if ((s.tale.talentsUsed ?? []).includes('mend')) expect(s.adventurer.mind).toBeGreaterThan(2);
     else expect(s.adventurer.mind).toBeGreaterThan(2);

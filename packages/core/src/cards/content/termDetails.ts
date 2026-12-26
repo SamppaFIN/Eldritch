@@ -4,6 +4,7 @@
  * says what moves it, what holds it back, what happens at its edge — and what it is, in the
  * town's own telling.
  */
+import { CLEAN_ACTS } from '../tale.js';
 import type { TermId } from '../terms.js';
 
 export interface TermDetail {
@@ -27,11 +28,11 @@ export const TERM_DETAILS: Partial<Readonly<Record<TermId, TermDetail>>> = {
   shadow: {
     rises: ['Every card moves it one step.', 'Every missed test moves it one more.', 'Pressing on and missing in a second beat, or playing a Mythos card.'],
     eases: ['Finish acts before it turns: the last card weighs your acts against its turns.', 'Some relics and callings hold it back by one.'],
-    edge: 'When it turns you lose a Mind and something follows you. Each later turn needs one more.',
+    edge: 'When it turns you lose a Mind and something follows you. If it has turned more often than you have finished acts when the walk ends, you take a Horror.',
     lore: 'The Shadow is the queue’s length, counted from the counter. Every card you meet, it takes a step toward you.',
   },
   act: {
-    rises: ['A won test pays the successes it needed as clues.', 'A beaten monster pays its toughness.', 'Pressing on in a second beat pays one or two more.'],
+    rises: ['A won way pays the clues it says.', 'A beaten monster pays its toughness.', 'Pressing on in a second beat pays one or two more.'],
     eases: ['A reroll spends a clue the act would have had.', 'A “Try again” from the map costs two.'],
     edge: 'Enough clues finish the act: a card for your pack, a Mind back, experience — and the next act asks for more.',
     lore: 'Each act is a page of the town’s file on what is coming. You are reading it before it is finished.',
@@ -43,14 +44,14 @@ export const TERM_DETAILS: Partial<Readonly<Record<TermId, TermDetail>>> = {
     lore: 'The pavement remembers every foot. The Department pays for the memory, in its own currency.',
   },
   horror: {
-    rises: ['A broken Mind leaves a Horror card face down.'],
-    eases: ['A shrine heals it.', 'A clean tale, without a broken Mind, lets one go.'],
+    rises: ['A broken Mind leaves a Horror card face down.', 'So does an evening the Shadow wins.'],
+    eases: ['A shrine heals it.', `A clean tale, ${CLEAN_ACTS} acts and the Shadow behind you, lets one go.`],
     edge: 'When the cards turn over, one stays as a madness and Insanity rises.',
     lore: 'Horror is what you saw and could not put back. It waits face down until there is enough of it to look at you.',
   },
   insanity: {
     rises: ['Horror cards turning over.'],
-    eases: ['Nothing brings it down. It is how far you have gone, for good.'],
+    eases: ['Nothing brings it down. The card warns you when one more break would be the last.'],
     edge: 'At its end the story is told: the adventurer goes into the Chronicles, hands one thing on, and someone new walks.',
     lore: 'Every walker in the Chronicles stopped here. None of them stopped walking.',
   },

@@ -75,6 +75,7 @@ export function TaleWelcome({ adventurer: a, tale, calm, seasoned, onReady }: { 
             <li><strong>Walk.</strong> A card comes about every {calm ? PACE_M_CALM : PACE_M} m, and the phone buzzes.</li>
             <li><strong>Choose a way.</strong> The game rolls the dice: each 5 or 6 is a success.</li>
             <li><strong>Stop when you like.</strong> The last card says who held tonight.</li>
+            <li><strong>It is a hard story.</strong> If your mind breaks too often, it ends, and someone else walks on.</li>
           </ol>
           <TaleMore label="Mind, cards and dice">
             <p><strong>Mind.</strong> You have {maxMind(a)}. At zero it breaks into a Horror card. {HORROR_FLIP} Horror cards turn into madness. At Insanity {INSANITY_END} your story is told.</p>

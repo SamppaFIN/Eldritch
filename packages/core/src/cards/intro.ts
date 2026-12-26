@@ -5,6 +5,7 @@
 import { CHAPTERS } from './content/chapters.js';
 import { WAKES_UNKNOWN, WAKE_STAKES } from './content/nemeses.js';
 import { nemesis, type Known } from './nemesis.js';
+import { SIGN_STAGES } from './content/signs.js';
 import { chapterOf } from './story.js';
 import type { Adventurer } from './types.js';
 
@@ -32,7 +33,7 @@ export interface WalkIntro {
     walksLeft: number;
     /** When it wakes for good, in chapter 7. */
     when: string;
-    /** Before then it prowls: it can cross the walk after the second act (`bossFor`). */
+    /** Before then it shows itself, a little more each chapter (`signs.ts`). */
     prowls: string | null;
   };
 }
@@ -55,8 +56,8 @@ export function walkIntro(a: Adventurer): WalkIntro {
       stakes: WAKE_STAKES,
       walksLeft,
       when: walksLeft === 0 ? 'It wakes tonight' : walksLeft === 1 ? 'It wakes on your next walking day' : `It wakes in ${walksLeft} walking days`,
-      // Play-test v0.40.0: the countdown said six walks, and it came on the first night's third card.
-      prowls: walksLeft === 0 ? null : 'Before then it prowls: after your second act it can cross your path on any walk.',
+      // It comes on the seventh day and never before (BRDC-STORY-009, play-tests v0.40.0 and v0.42.0).
+      prowls: walksLeft === 0 ? null : `Until then it only shows itself. Tonight: ${SIGN_STAGES[c.n - 1]}. Hold out, and you learn how to fight it.`,
     },
   };
 }

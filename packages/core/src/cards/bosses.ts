@@ -1,8 +1,7 @@
 /**
- * The three last monsters (Infinite 2026-12-05, "LOPPUHIRVIÖT"): one comes once the second
- * act is done — "ilmestyy vasta, kun tarpeeksi mytosta on kerätty". By the water it is the
- * Lord of the Deep; elsewhere the Envoy or the Dream-Weaver, by the tale's seed. Beat it and
- * the tale is won outright.
+ * The three last monsters (Infinite 2026-12-05, "LOPPUHIRVIÖT"). Which one comes is the
+ * campaign's own (`nemesis.ts`), and it comes only in chapter 7 (BRDC-STORY-009): before that it
+ * shows itself a little at a time (`signs.ts`). Beat it and the tale is won outright.
  *
  * Pure.
  */
@@ -31,15 +30,15 @@ export const BOSSES: readonly EncounterCard[] = [
     { foe: { might: 2, toughness: 5, tier: 3, special: 'dream' } }),
 ];
 
-/** Acts before the last monster comes: two, so a 25-minute walk can meet it (play-test 2026-12-09). */
-export const BOSS_ACTS = 2;
+/** In chapter 7 it comes when the first act is done, or as this card at the latest. */
+export const BOSS_BY = 5;
 
 export const isBoss = (id: string): boolean => BOSSES.some((b) => b.id === id);
 
 /** The last monster, when its time has come and it has not been met this tale; else nothing. */
-export function bossFor(t: Pick<TaleState, 'actsDone' | 'seen' | 'seed' | 'chapter' | 'nemesis'>, terrain: TerrainKind | undefined): EncounterCard | undefined {
-  // The campaign's last chapter wakes it after one act (BRDC-S4-005 §2).
-  if (t.actsDone < (t.chapter === 7 ? 1 : BOSS_ACTS) || t.seen.some(isBoss)) return undefined;
+export function bossFor(t: Pick<TaleState, 'actsDone' | 'encounters' | 'seen' | 'seed' | 'chapter' | 'nemesis'>, terrain: TerrainKind | undefined): EncounterCard | undefined {
+  if (t.chapter !== 7 || t.seen.some(isBoss)) return undefined;
+  if (t.actsDone < 1 && t.encounters < BOSS_BY - 1) return undefined;
   // The campaign's own nemesis, the same all seven chapters, so it can be learned (`nemesis.ts`).
   const own = t.nemesis ? BOSSES.find((b) => b.id === t.nemesis) : undefined;
   if (own) return own;

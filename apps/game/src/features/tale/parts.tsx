@@ -32,20 +32,22 @@ export interface TaleFrameProps {
   /** The card's picture (cardArt.ts): drawn at the top with the head's chips over it. */
   art?: string | undefined;
   /** A line over the picture's lower right: a monster's might and hits left. */
+  /** How much of the picture has come out of the dark, 0–1 (a sign of the last monster). */
+  artLight?: number | undefined;
   artNote?: ReactNode;
   /** The note's colour, as the outcome went (play-test v0.25.0: "Beaten" was coral). */
   artTone?: 'good' | 'bad' | 'away' | undefined;
   children: ReactNode;
 }
 
-export function TaleFrame({ kind, id, titleId, head, side, art, artNote, artTone, children }: TaleFrameProps) {
+export function TaleFrame({ kind, id, titleId, head, side, art, artLight, artNote, artTone, children }: TaleFrameProps) {
   return (
     <section className="tale-sheet" aria-labelledby={titleId} data-kind={kind} data-art={art ? '' : undefined} style={{ '--accent': SIGIL_ACCENT[kind] } as CSSProperties}>
       <div className="tale-rim">
         <div className="tale-face">
           {art ? (
             <div className="tale-art">
-              <img src={art} alt="" width={267} height={120} decoding="async" />
+              <img src={art} alt="" width={267} height={120} decoding="async" style={artLight === undefined ? undefined : { filter: `brightness(${artLight}) saturate(${artLight})` }} />
               {artNote ? <p className="tale-art__note" data-tone={artTone}>{artNote}</p> : null}
             </div>
           ) : null}

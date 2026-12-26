@@ -7,7 +7,7 @@
  * The numbers are read from the rules, so a balance change never leaves a page lying.
  */
 import {
-  ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, ITEM_CAP, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_FIRST,
+  ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, ITEM_CAP, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_TURNS,
   SKILL_CAP, SPELL_CAP, STREAK_WEEK, XP_ACT, XP_BOSS, XP_FIRST, XP_NIGHT, XP_STEP, XP_TEST, mythosCost,
 } from '@es3/core';
 import type { HelpEntry } from './help.js';
@@ -33,7 +33,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
     title: 'Dice, and What Helps',
     body: [
       `You roll your attribute for that way plus one die — ${ATTRIBUTES.map((k) => ATTRIBUTE_NAME[k]).join(', ')} — and whatever you bring. Each way shows what it pays and its chance in a word; tap Details for its dice and the successes it needs.`,
-      'The first way needs the card\'s own number of successes; the other ways need one more, and pay one clue more if you make it. A way you cannot make yet is greyed out.',
+      'The first way is the sure one. The second needs one more success and pays more, and a miss moves the Shadow at once. The third is a trade: it takes something first, a Mind or a quiet minute, and gives something that is not a clue. A way you cannot make yet is greyed out. In a snowstorm one way is shelter and needs one success; the bold way needs one more.',
       'Skills add one die and are spent. A spell adds two dice once a walk, and one time in three it costs a Mind. A Mythos card adds two dice and feeds the Shadow by one. Items add a die against their own kind of card.',
       'A monster is a fight, up to three rounds. Attack: every 5 or 6 is a hit, and its card says how many hits beat it. Hold your ground: its blow misses and your next attack has a die more. Flee: away with nothing, or it follows you. Whatever is still standing strikes back.',
       'Short by exactly one? Spend a clue to roll the first failed die again — or keep the clue and take the miss. Fail twice running and the next test gets a die back: a second wind.',
@@ -44,9 +44,9 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
     title: 'The Shadow and the Acts',
     body: [
       `Two tracks race each other. The Act needs ${acts} clues. Finish one and you take a card for your pack, a Mind back and some experience.`,
-      `The Shadow gains one with every card and every failed test — except a monster you fail, which follows you instead. At ${SHADOW_FIRST} it turns a page: you lose a Mind and something follows you. Each later turn needs one more.`,
+      `The Shadow gains one with every card and every failed test — except a monster you fail, which follows you instead. At ${SHADOW_TURNS} it turns a page: you lose a Mind and something follows you. If it has turned more often than you have finished acts when the walk ends, the evening is the Shadow\'s, and it costs a Horror.`,
       'A Follower bites at the next card. Walk well ahead before then to outwalk it, or face it with a Courage test on any card that is not a monster.',
-      'Finish the third act and the last monster comes: the Envoy, the Dream-Weaver, or by the water the Lord of the Deep. Beat it and the tale is yours, whatever the Shadow did.',
+      'In chapters 1 to 6 the campaign\'s last monster only shows itself: a sound, a trace, a shadow, a hand, a face, a name. Hold out against a sign and you learn how it is fought. In chapter 7 it comes itself.',
       'Every scene, horror and window has a second beat. Win the first roll and you may press on: the steady way needs 1 success for +1 clue, the bold way 2 for +2 and maybe a find; a miss raises the Shadow, and you keep what you won. Lose it and the harm waits: put it right and it never lands (the bold way finds a clue too); miss again and it does.',
       'Each card ends with the rising dark: one line of what is coming for the town.',
     ],
@@ -55,10 +55,10 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
   'tale-mind': {
     title: 'Mind, Horror and Insanity',
     body: [
-      `Mind is what you have left tonight; it starts between ${MIND_BASE} and ${MIND_BASE + 3}, by calling. Walking alone, a blow lands three times in four — sometimes you steady yourself and lose nothing.`,
+      `Mind is what you have left tonight; it starts between ${MIND_BASE} and ${MIND_BASE + 3}, by calling.`,
       `When Mind reaches zero it breaks: a Horror card goes face down and Mind comes back to half. At most ${HORROR_PER_TALE} break in one walk.`,
-      `At ${HORROR_FLIP} Horror the cards turn over and one stays as madness: Insanity rises by one and the madness gives you a goal to live with. A night\'s rest gives back ${OVERNIGHT_MIND} Mind. Horror heals only at a shrine, or a card washed away after a clean tale; Insanity never heals.`,
-      `At ${INSANITY_END} Insanity the story is told. The adventurer goes into the Chronicles, hands one thing on, and someone new walks from where they stood.`,
+      `An evening the Shadow wins leaves a Horror card too. At ${HORROR_FLIP} Horror the cards turn over and one stays as madness: Insanity rises by one and the madness gives you a goal to live with. A night\'s rest gives back ${OVERNIGHT_MIND} Mind. Horror heals only at a shrine, or a card washed away after a clean tale; Insanity never heals.`,
+      `This is a hard story and many walkers do not see its end; the card warns you when one miss could be the last. At ${INSANITY_END} Insanity the story is told. The adventurer goes into the Chronicles, hands one thing on, and someone new walks from where they stood.`,
     ],
     see: ['tale-race', 'tale-pack'],
   },
@@ -68,7 +68,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
       'A monster is a fight of up to three rounds. Attack: every 5 or 6 is a hit, and the card says how many hits beat it. Hold your ground: its blow misses and your next attack has a die more. Flee: away with nothing, or it follows you.',
       'Whatever is still standing strikes back for its might in Mind. Beat it and it pays clues by its toughness, sometimes a find.',
       'Some have a trick: the cultist calls for help, the ghoul eats something you carry, the fog is only fog, the librarian hands you a Mythos card if you lose, the guard wakes the Shadow.',
-      'Finish the second act and a last monster comes for you: the Envoy of the Shadow King, the Master of the Dream-Weave, or by the water the Lord of the Deep, who dies only by a Mythos card. Beat it and the tale is yours.',
+      'A last monster comes only in chapter 7: the Envoy of the Shadow King, the Master of the Dream-Weave, or the Lord of the Deep, who dies only by a Mythos card. Every two of its signs you held out against give a die against it. Beat it and the tale is yours.',
     ],
     see: ['tale-dice', 'tale-race'],
   },

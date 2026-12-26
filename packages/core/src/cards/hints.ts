@@ -6,7 +6,7 @@
  * Pure.
  */
 import { KEEP_CARDS } from './content/keep.js';
-import { ATTRIBUTE_NAME, type EncounterCard, type TaleState } from './types.js';
+import { ATTRIBUTE_NAME, type TaleState } from './types.js';
 
 const VS: Readonly<Record<string, string>> = { monster: 'monsters', horror: 'horrors', gate: 'frozen windows', scene: 'scenes' };
 
@@ -43,10 +43,6 @@ export function gainedWithEffect(id: string): string {
   const effect = cardEffect(id);
   return effect ? `${title} (${effect})` : title;
 }
-
-/** Clues a won option pays: a frozen window two, a horror none, anything else what it needed. */
-export const clueReward = (card: Pick<EncounterCard, 'kind'>, need: number): number =>
-  card.kind === 'gate' ? 2 : card.kind === 'horror' ? 0 : need;
 
 /** The tale's verdict, for the first line of the epilogue (play-test finding 7). */
 export function verdictOf(t: Pick<TaleState, 'actsDone' | 'agendas' | 'bossBeaten'>): { won: boolean; line: string } {

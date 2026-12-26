@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createAdventurer } from '@es3/core';
+import { OVERNIGHT_MIND, createAdventurer } from '@es3/core';
 import type { LatLng } from '@es3/core';
 import { DEMO_ORDER, WALK_MS, demoOrder, demoRoute, nextSpeed, pointAlong, routeLength, stepDemo } from './demoWalk.js';
 import { SIGIL_ACCENT, sigil, type SigilKind } from './sigil.js';
@@ -104,7 +104,7 @@ describe('the tale between fixes', () => {
 
   it('a new day rests the walker when the next tale opens', () => {
     const tired = story({ adventurer: { ...createAdventurer('', 'watchman', '2026-12-02'), mind: 2, restDay: '2026-12-01' } });
-    expect(drawNow(tired, A, new Date(2026, 11, 2, 12).getTime(), QUIET_SKY).adventurer?.mind).toBe(4);
+    expect(drawNow(tired, A, new Date(2026, 11, 2, 12).getTime(), QUIET_SKY).adventurer?.mind).toBe(2 + OVERNIGHT_MIND - 1); // Day Sleeper
   });
 });
 

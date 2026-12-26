@@ -8,7 +8,7 @@
  */
 import { useId, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { untilNext } from '@es3/core';
+import { endCost, untilNext } from '@es3/core';
 import type { Adventurer, TaleState } from '@es3/core';
 import { Liquid } from './parts.js';
 import type { DemoWalk } from './useDemoWalk.js';
@@ -65,6 +65,8 @@ export interface WalkBarProps {
 export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day' }: WalkBarProps) {
   const [why, setWhy] = useState(false);
   const gid = useId();
+  // Ending the walk while the Shadow leads has a price, said before it is paid (BRDC-BALANCE-001).
+  const cost = tale && !walk ? endCost(tale, a) : null;
   const until = tale && !tale.current && !a.ended ? untilNext(tale, clockMs, walkedM, calm) : null;
   const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : testing ? 'Test mode' : 'Walking';
 
@@ -119,6 +121,9 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
           <span className="walk-bar__stack-cards" aria-hidden="true">{Array.from({ length: Math.min(stacked, 4) }, (_, i) => <i key={i} />)}</span>
           <span><strong>{stacked} card{stacked === 1 ? '' : 's'} wait</strong> · turn over the next</span>
         </button>
+      ) : null}
+      {cost && !tale?.current ? (
+        <p className="walk-bar__cost">The Shadow leads {tale!.agendas}–{tale!.actsDone}. {cost === 'story' ? 'End now, and this story ends.' : 'End now, and it costs a Horror.'}</p>
       ) : null}
       <div className="walk-bar__do">
         {/* With cards stacked, the stack is the one card button (play-test v0.25.0). */}

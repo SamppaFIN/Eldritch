@@ -145,7 +145,7 @@ export function TalePack({ adventurer: a, sky, at, chronicles, places = [], poin
       <>
       {weather || aurora || sky.reckoning ? (
         <p className="tale-note pack-sky">
-          {[sky.reckoning ? 'The Reckoning: it is awake' : '', weather && weather !== 'calm' ? (weather === 'storm' ? 'Snowstorm: every test needs one more success' : WEATHER_NAME[weather]) : '',
+          {[sky.reckoning ? 'The Reckoning: it is awake' : '', weather && weather !== 'calm' ? (weather === 'storm' ? 'Snowstorm: one way is shelter, the bold way is harder' : WEATHER_NAME[weather]) : '',
             aurora ? `${aurora.name}${aurora.spell ? `: spells ${aurora.spell > 0 ? '+1 die' : '−1 die'}` : ''}` : ''].filter(Boolean).join(' · ')}
         </p>
       ) : null}

@@ -14,7 +14,7 @@ const fixed = (...xs: number[]) => {
   return () => xs[i++ % xs.length]!;
 };
 const SIX = 0.9, ONE = 0;
-const hero = (): Adventurer => ({ ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, items: [], tales: 1 });
+const hero = (): Adventurer => ({ ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 2, items: [], tales: 1 });
 const at = (id: string, over: Partial<TaleState> = {}): TaleState => ({
   ...beginTale({ cls: 'dockworker', seed: 's', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),
   ...over,
@@ -34,14 +34,14 @@ describe('two-stage encounters (BRDC-STORY-004)', () => {
     const first = choose(at('ticket-stub'), hero(), 0, {}, fixed(SIX));
     expect(first.tale.current!.phase).toBe('then');
     expect(first.tale.current!.first!.pass).toBe(true);
-    const clues = first.tale.clues + first.tale.actsDone * 2; // an act may have spent them
+    const gathered = first.tale.gathered ?? 0;
     const bold = follow(first.tale, first.adventurer, 1, fixed(SIX, SIX, SIX, 0.99));
     const p = bold.tale.current!;
     expect(p.phase).toBe('result');
     expect(p.pass).toBe(true);
     expect(p.message).toBe(thenOf(taleCard('ticket-stub')!, true).pass);
-    expect(p.events).toContain(`+${thenNeed(1)} clues`);
-    expect(bold.tale.clues + bold.tale.actsDone * 2).toBeGreaterThanOrEqual(clues);
+    expect((bold.tale.gathered ?? 0) - gathered).toBeGreaterThanOrEqual(thenNeed(1));
+    expect(p.events.some((e) => /^\+[23] clues/.test(e))).toBe(true);
   });
 
   it('pressing on and missing raises the Shadow, and the first reward stays', () => {

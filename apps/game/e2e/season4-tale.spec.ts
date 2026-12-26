@@ -121,7 +121,11 @@ test('the demo walk: tap a calling, the phone walks the lake, cards come (Infini
   await resolve(page);
 
   // Out of the demo, the real story is untouched: still no walker chosen.
-  await page.getByRole('button', { name: 'Exit demo' }).click();
+  // At ×16 the next card can open over the button on a busy machine: answer it, then leave.
+  await expect(async () => {
+    if (await card.isVisible()) await resolve(page);
+    await page.getByRole('button', { name: 'Exit demo' }).click({ timeout: 1_500 });
+  }).toPass({ timeout: 60_000 });
   await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Demo walk' })).toHaveCount(0);
 });
@@ -251,7 +255,7 @@ test('a new adventurer is welcomed in three pages; a card keeps its numbers behi
   await expect(page.getByRole('heading', { name: 'How a walk goes' })).toBeFocused();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByText('Chapter 1 of 7')).toBeVisible();
-  await expect(page.getByText(/^Act 1 · 0\/2 clues$/)).toBeVisible();
+  await expect(page.getByText(/^Act 1 · 0\/3 clues$/)).toBeVisible();
   await expect(page.getByText(/^Level 0 · 0\/\d+ XP$/)).toBeVisible();
   await page.getByRole('button', { name: 'I am awake' }).click();
 

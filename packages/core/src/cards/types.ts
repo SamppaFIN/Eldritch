@@ -19,9 +19,14 @@ export type Zone = ToneZone | 'any';
 
 export type TaleEncounterKind = 'scene' | 'monster' | 'horror' | 'find' | 'gate';
 
+/** What a card's third way takes and gives (`deals.ts`). */
+export type TradeId = 'dig' | 'dare' | 'rest' | 'hush';
+
 export interface TaleOption {
   attr: Attribute;
   label: string;
+  /** This way is a trade, whatever its place on the card. */
+  trade?: TradeId;
 }
 
 export interface EncounterCard {
@@ -30,7 +35,7 @@ export interface EncounterCard {
   zone: Zone;
   title: string;
   text: string;
-  /** The card's own test first; any others need one more success (SEASON4-RULES §3). A find has none. */
+  /** The sure way, the bold way, the trade (`deals.ts`). A find has none. */
   options: readonly TaleOption[];
   /** Successes the first option needs before the season's ramp. */
   diff: 1 | 2;
@@ -152,6 +157,8 @@ export interface Adventurer {
   streak?: { count: number; last: string };
   /** The last monsters met and beaten (`nemesis.ts`). */
   bestiary?: Record<string, { met: number; beaten: number }>;
+  /** Signs of this round's last monster, by chapter: seen, and won (`signs.ts`). */
+  signs?: { cycle: number; seen: readonly number[]; held: readonly number[] };
   /** The last night's card, for the next prelude (BRDC-ONBOARD-008). */
   lastNight?: { day: string; xp: number; acts: number; kept: string[]; won: boolean; /** The epilogue's own verdict, said again word for word (BRDC-LORE-010). */ line?: string };
 }
@@ -189,6 +196,8 @@ export interface PendingEncounter {
   phase: PendingPhase;
   /** Difficulty of the card's own option this time (the ramp may raise it). */
   diff: number;
+  /** Drawn in a snowstorm: one way is shelter, the bold one needs one more (BRDC-WINTER-002). */
+  storm?: boolean;
   optionIndex?: number;
   faces?: number[];
   need?: number;
@@ -278,8 +287,6 @@ export interface TaleState {
   talentsUsed?: string[];
   /** News for the prelude (a relic from the streak). */
   news?: string[];
-  /** Solo Mind loss ×0.75 (BRDC-STEPCOIN-001): the fraction carried from blow to blow. */
-  carry?: number;
   /** Dice the aurora gives (or takes from) a spell today (BRDC-WINTER-001). */
   aurora?: number;
   /** The Ancient One is awake: won monsters and finished acts hurt it (BRDC-DOOM-004). */

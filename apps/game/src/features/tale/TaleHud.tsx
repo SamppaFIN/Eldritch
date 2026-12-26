@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
-import { HORROR_FLIP, INSANITY_END, MADNESS, maxMind, mythosCost, taleActNeed, taleShadowThreshold } from '@es3/core';
+import { HORROR_FLIP, INSANITY_END, MADNESS, lastNerve, maxMind, mythosCost, taleActNeed, taleShadowThreshold } from '@es3/core';
 import type { Adventurer, AuroraDay, TaleState, TermId, Weather } from '@es3/core';
 import { Term, setTermNow } from './TaleTerms.js';
 
@@ -74,11 +74,11 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
       </dl>
       <div className="tale-hud__row">
         {tale?.reckoning ? <Term id="reckoning" className="tale-chip tale-chip--madness">The Reckoning{tale.dealt ? ` · dealt ${tale.dealt}` : ''}</Term> : null}
-        {weather === 'storm' ? <Term id="storm" className="tale-chip">Snowstorm · +1 success</Term> : null}
+        {weather === 'storm' ? <Term id="storm" className="tale-chip">Snowstorm</Term> : null}
         {aurora?.spell ? <Term id="aurora" className="tale-chip">Aurora {aurora.spell > 0 ? 'high · spells +1' : 'quiet · spells −1'}</Term> : null}
         {a.mythos ? <Term id="mythos" className="tale-chip">Mythos ×{a.mythos} free</Term> : null}
         {tale?.follower ? <Term id="follower" className="tale-chip tale-chip--madness">Followed</Term> : null}
-        <Term id="horror" className="tale-chip">Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</Term>
+        <Term id="horror" className={lastNerve(a) ? 'tale-chip tale-chip--madness' : 'tale-chip'}>Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}{lastNerve(a) ? ' · one break from the end' : ''}</Term>
         {goals.length ? <Term id="madness" className="tale-chip tale-chip--madness">{goals.map((g) => g.goal).join(' · ')}</Term> : null}
       </div>
     </div>

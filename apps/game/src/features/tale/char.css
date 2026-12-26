@@ -148,3 +148,11 @@
 .intro-monster__wake summary::after { content: ' ›'; margin-left: 4px; }
 .intro-monster__wake[open] summary::after { content: ' ⌄'; }
 .intro-monster__wake p { margin: 0 0 4px; }
+
+/* The last monster's signs, chapter by chapter (BRDC-STORY-009). */
+.nem-signs { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.nem-signs li { display: flex; flex-direction: column; padding: 6px 12px; border-left: 3px solid var(--ark-line); color: var(--ark-ink-dim); }
+.nem-signs li strong { color: var(--ark-ink); }
+.nem-signs li[data-state='held'] { border-color: var(--ark-clue); }
+.nem-signs li[data-state='seen'] { border-color: var(--ark-blood); }
+.nem-signs li[data-state='dark'] { opacity: 0.65; }

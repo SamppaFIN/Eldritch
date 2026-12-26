@@ -80,3 +80,7 @@ details.tale-new summary { display: flex; align-items: center; flex-wrap: wrap; 
 .tale-chapter__day { margin: 0; color: var(--ark-gold); font-size: var(--text-sm); }
 /* The Shadow turning, on its own line beside a finished act (BRDC-HUD-022). */
 .tale-act--dark { color: var(--danger); border-color: var(--danger); background: color-mix(in oklch, var(--danger) 10%, var(--ark-night)); }
+
+/* Death is seen coming (BRDC-BALANCE-001). */
+.tale-peril { margin: 0; padding: 8px 12px; border-left: 3px solid var(--ark-blood); border-radius: 4px; background: var(--ark-night); color: var(--ark-blood); font-weight: 700; }
+.walk-bar__cost { margin: 0; font-size: 0.95rem; color: var(--ark-blood); }

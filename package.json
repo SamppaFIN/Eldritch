@@ -21,6 +21,7 @@
     "typecheck": "tsc -b --force",
     "e2e": "pnpm --filter @es3/game e2e",
     "playtest": "pnpm --filter @es3/game playtest",
+    "sim:tale": "node scripts/sim-tale.mjs",
     "lint:lines": "node scripts/check-line-limit.mjs"
   },
   "devDependencies": {

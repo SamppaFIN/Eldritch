@@ -4,7 +4,7 @@ import { ENCOUNTERS } from './content/encounters.js';
 import { mythosCost } from './pace.js';
 import {
   follow, CLEAN_ACTS, acceptRoll, actNeed, addSteps, beginTale, canPress, choose, crossReference, dismiss, drawEncounter, gainedName,
-  optionDice, optionNeed, pressOn, rerollWithClue, shadowThreshold, spellSuits, taleActNeed, taleCard, taleShadowThreshold, type Step,
+  optionDice, pressOn, rerollWithClue, spellSuits, taleActNeed, taleCard, taleShadowThreshold, type Step,
 } from './tale.js';
 import { endTale } from './ending.js';
 import type { ClassId } from './classes.js';
@@ -18,7 +18,7 @@ const fixed = (...xs: number[]) => {
 const SIX = 0.9, ONE = 0.0;
 /** A Dockworker with an even build and an empty bag: only the class tests below rely on a class rule. */
 const hero = (over: Partial<Adventurer> = {}): Adventurer => ({
-  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, items: [], tales: 1, ...over,
+  ...createAdventurer('Agnes', 'dockworker', '2026-12-01'), attrs: { courage: 2, attention: 2, composure: 2 }, mind: 7, mindUp: 2, items: [], tales: 1, ...over,
 });
 const tale = (over: Partial<TaleState> = {}, cls: ClassId = 'dockworker'): TaleState => ({
   ...beginTale({ cls, seed: 's4', day: '2026-12-01', zone: 'northern', fast: true, now: 0, distanceM: 0 }),
@@ -28,11 +28,10 @@ const withCard = (id: string, over: Partial<TaleState> = {}, diff = 1): TaleStat
   tale({ ...over, current: { cardId: id, phase: 'choose', diff, events: [] } });
 
 describe('tale tracks', () => {
-  it('acts need 2, 3, 4, 4…; the Shadow 6, 7, 8…', () => {
-    expect([0, 1, 2, 3, 9].map(actNeed)).toEqual([2, 3, 4, 4, 4]);
-    expect([0, 1, 2].map(shadowThreshold)).toEqual([6, 7, 8]);
-    expect(optionNeed(1, 0)).toBe(1);
-    expect(optionNeed(1, 2)).toBe(2);
+  it('acts need 3, 5, 7, 7…; the Shadow turns every five, sooner each round, never under three', () => {
+    expect([0, 1, 2, 3, 9].map(actNeed)).toEqual([3, 5, 7, 7, 7]);
+    expect([1, 2, 3, 9].map((cycle) => taleShadowThreshold(tale({ cycle })))).toEqual([5, 4, 3, 3]);
+    expect(taleShadowThreshold(tale({ cycle: 9 }, 'smuggler'))).toBe(3);
   });
   it('begins with a prelude of the zone, or any prelude for an empty zone', () => {
     expect(['sky-takes-numbers', 'department-opens', 'choir-practice', 'two-tickets']).toContain(tale().prelude);
@@ -79,7 +78,7 @@ describe('drawing', () => {
     expect(fled.tale.current!.events).toContain('You outwalked the Follower.');
   });
   it('the Shadow turns a page at its threshold: −1 Mind and a Follower', () => {
-    const s = drawEncounter(tale({ shadow: 5 }), hero(), 'k', 0, 0, 0, fixed(0.5));
+    const s = drawEncounter(tale({ shadow: 4 }), hero(), 'k', 0, 0, 0, fixed(0.5));
     expect(s.tale.agendas).toBe(1);
     expect(s.tale.follower).toBe(true);
     expect(s.tale.shadow).toBe(0);
@@ -88,7 +87,7 @@ describe('drawing', () => {
 
 describe('choosing', () => {
   it('a pass on the own option gives clues and can open an act', () => {
-    const s = choose(withCard('ticket-stub', { clues: 1 }), hero(), 0, {}, fixed(SIX));
+    const s = choose(withCard('ticket-stub', { clues: actNeed(0) - 1 }), hero(), 0, {}, fixed(SIX));
     expect(s.tale.current!.pass).toBe(true);
     expect(s.tale.actsDone).toBe(1);
     expect(s.adventurer.xp).toBe(4); // the pass 1, the act 3 (BRDC-GROW-002)
@@ -96,7 +95,7 @@ describe('choosing', () => {
     expect(s.tale.current!.phase).toBe('then'); // a second beat, not Deeper? (BRDC-STORY-004)
     expect(canPress(s.tale)).toBe(false);
   });
-  it('alternatives need one more success', () => {
+  it('the bold way needs one more success', () => {
     const s = choose(withCard('ticket-stub'), hero(), 1, {}, fixed(SIX, ONE, ONE));
     expect(s.tale.current!.need).toBe(2);
     expect(s.tale.current!.pass).toBe(false);
@@ -107,7 +106,7 @@ describe('choosing', () => {
     expect(rolled.tale.current!.phase).toBe('rolled');
     const again = rerollWithClue(rolled.tale, rolled.adventurer, fixed(SIX));
     expect(again.tale.current!.pass).toBe(true);
-    expect(again.tale.clues).toBe(2 - actNeed(0) + 0);
+    expect(again.tale.clues).toBe(3 - actNeed(0)); // the bold way pays two over the sure one (BRDC-STORY-011)
     const kept = acceptRoll(rolled.tale, rolled.adventurer, fixed(0.9, 0.9));
     expect(kept.tale.current!.pass).toBe(false);
     expect(kept.tale.clues).toBe(1);
@@ -132,8 +131,8 @@ describe('choosing', () => {
     const h0 = choose(withCard('number-called', {}, 2), hero(), 0, {}, fixed(ONE));
     const h = follow(h0.tale, h0.adventurer, 0, fixed(ONE));
     expect(h.adventurer.mind).toBe(maxMind(hero()) - 2);
-    const g = choose(withCard('frozen-window', {}, 2), hero(), 0, {}, fixed(SIX));
-    expect(g.tale.actsDone).toBe(1); // two clues open the first act at once
+    const g = choose(withCard('frozen-window', { clues: actNeed(0) - 2 }, 2), hero(), 1, {}, fixed(SIX));
+    expect(g.tale.actsDone).toBe(1); // its two clues finish the first act
     expect(g.tale.current!.gained).toBeDefined();
     const hp = choose(withCard('number-called', {}, 1), hero(), 0, {}, fixed(SIX));
     expect(hp.tale.clues).toBe(0);
@@ -223,9 +222,9 @@ describe('the six classes', () => {
   };
   it('weaknesses: Overdue, Measured Twice, Known to Management, Something Answered', () => {
     expect(tale({}, 'librarian').shadow).toBe(1);
-    expect(taleActNeed(tale({}, 'surveyor'))).toBe(3);
-    expect(taleActNeed(tale({ actsDone: 1 }, 'surveyor'))).toBe(3);
-    expect(taleShadowThreshold(tale({}, 'smuggler'))).toBe(5);
+    expect(taleActNeed(tale({}, 'surveyor'))).toBe(actNeed(0) + 1);
+    expect(taleActNeed(tale({ actsDone: 1 }, 'surveyor'))).toBe(actNeed(1));
+    expect(taleShadowThreshold(tale({}, 'smuggler'))).toBe(taleShadowThreshold(tale()) - 1);
     expect(draw(tale({}, 'medium'), hero({ cls: 'medium' }), 'horror').tale.current!.diff).toBeGreaterThanOrEqual(2);
   });
   it('Seen Worse turns the first blow of a walk', () => {

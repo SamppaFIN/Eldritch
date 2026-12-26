@@ -12,10 +12,15 @@ export const ATTR_POINTS = 6;
 export const ATTR_MIN = 1;
 export const ATTR_START_MAX = 4;
 export const ATTR_CAP = 5;
-export const MIND_BASE = 6;
-export const OVERNIGHT_MIND = 3;
-export const HORROR_FLIP = 3;
-export const INSANITY_END = 5;
+/**
+ * How hard the story is (BRDC-BALANCE-001), measured with `pnpm sim:tale`: a careful player with
+ * eight cards an evening wins well over half of them, and about half of all walkers do not see
+ * the seventh chapter told.
+ */
+export const MIND_BASE = 4;
+export const OVERNIGHT_MIND = 2;
+export const HORROR_FLIP = 2;
+export const INSANITY_END = 3;
 /** A big pack (Infinite 2026-12-09, BRDC-S4-005 §1): past it the oldest goes, for rewards and finds alike. */
 export const ITEM_CAP = 10;
 export const SKILL_CAP = 8;
@@ -84,11 +89,11 @@ export interface MindChange {
   adventurer: Adventurer;
   /** The mind broke at least once: a horror card went face down. */
   broke: boolean;
-  /** Three horrors turned over: the madness card that stayed. */
+  /** The horrors turned over: the madness card that stayed. */
   madness?: string;
 }
 
-/** A horror card face down; three turn over together and one stays as madness. */
+/** A horror card face down; `HORROR_FLIP` turn over together and one stays as madness. */
 export function gainHorror(a: Adventurer, rng: () => number): MindChange {
   const horror = a.horror + 1;
   if (horror < HORROR_FLIP) return { adventurer: { ...a, horror }, broke: true };
@@ -115,6 +120,15 @@ export function loseMind(a: Adventurer, n: number, rng: () => number, allowHorro
   if (!allowHorror) return { adventurer: { ...a, mind: 1 }, broke: false };
   const changed = gainHorror({ ...a, mind: half }, rng);
   return changed;
+}
+
+/** A walker saved under gentler rules keeps the story: never over the edge just by loading it. */
+export function underTheseRules(a: Adventurer): Adventurer {
+  if (a.ended) return a;
+  const mind = Math.min(a.mind, maxMind(a));
+  const horror = Math.min(a.horror, HORROR_FLIP - 1);
+  const insanity = Math.min(a.insanity, INSANITY_END - 1);
+  return mind === a.mind && horror === a.horror && insanity === a.insanity ? a : { ...a, mind, horror, insanity };
 }
 
 export const healMind = (a: Adventurer, n: number): Adventurer => ({ ...a, mind: Math.min(maxMind(a), a.mind + n) });

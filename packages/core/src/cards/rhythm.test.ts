@@ -4,7 +4,7 @@ import { RELICS, giveRelic, hasRelic } from './relics.js';
 import { STREAK_WEEK, dayWord, streakDots, walkDay } from './rhythm.js';
 import { CHAPTERS, chapterOf, nextIsTomorrow, openChapter } from './story.js';
 import { endTale } from './ending.js';
-import { rest } from './adventurer.js';
+import { OVERNIGHT_MIND, rest } from './adventurer.js';
 import { beginTale, taleActNeed, taleShadowThreshold } from './tale.js';
 import type { Adventurer } from './types.js';
 
@@ -126,7 +126,7 @@ describe('one walking day, one chapter (BRDC-LORE-010)', () => {
     expect(dayWord('2026-12-14', '2026-12-26')).toBe('12 days ago');
   });
   it('the night says what it gave back', () => {
-    expect(rest(hero({ mind: 3 }), '2026-12-02').rested).toEqual({ day: '2026-12-02', mind: 3 });
+    expect(rest(hero({ mind: 1 }), '2026-12-02').rested).toEqual({ day: '2026-12-02', mind: OVERNIGHT_MIND });
     expect(rest(hero(), '2026-12-02').rested?.mind).toBe(0);
   });
 });

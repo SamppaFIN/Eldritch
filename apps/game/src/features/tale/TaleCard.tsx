@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { ATTRIBUTE_NAME, ROUNDS, chanceOf, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, wayNeed, waysOf, canPress, classOf, clueReward, gainedWithEffect, optionDice, optionNeed, spellDice as spellDiceOf, omenOf, taleActNeed, taleCard, wayAttr } from '@es3/core';
+import { ATTRIBUTE_NAME, ROUNDS, chapterOf, toughnessFor, SPECIAL_TEXT, canMythos, isBoss, foeOf, riskOf, waysOf, canPress, classOf, gainedWithEffect, optionDice, perilOf, SIGN_STAGES, lessons, signOf, dealOf, dealText, fightNeed, priceBlock, shelterOf, spellDice as spellDiceOf, omenOf, taleActNeed, taleCard, wayAttr } from '@es3/core';
 import type { Adventurer, Extras, TaleState } from '@es3/core';
 import { Liquid, TaleFrame } from './parts.js';
 import { TaleHand } from './TaleHand.js';
@@ -25,12 +25,12 @@ import { Changes, TaleMore, WaysHead, useDetails } from './TaleDetails.js';
 /** What each way of a fight does, beside its dice. */
 const WAY_NOTE: Readonly<Record<string, string>> = { attack: 'each 5–6 hits', defend: 'no blow, +1 die next', flee: 'away, no clue' };
 
+/** The last monster comes out of the dark a chapter at a time. */
+const SIGN_LIGHT = [0.1, 0.18, 0.28, 0.42, 0.6, 0.8] as const;
+
 const KIND: Readonly<Record<string, string>> = { scene: 'Scene', monster: 'Monster', horror: 'Horror', find: 'Find', gate: 'Frozen window' };
 
 export const gainedLabel = (id: string | undefined): string | null => (!id ? null : id === 'mind' ? '+1 Mind' : `Gained: ${gainedWithEffect(id)}`);
-
-/** What an option pays: always on its row. What it needs is behind Details (BRDC-UI2030-006). */
-const pays = (clues: number): string => (clues ? `+${clues} clue${clues === 1 ? '' : 's'}` : 'no clue');
 
 /** Pips on a bone die (Claude Design board 3), as a 3×3 grid of places. */
 const PIPS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
@@ -66,8 +66,6 @@ export function Milestones({ acts, turned, tale }: { acts: readonly string[]; tu
 /** A bad line gets a coral bullet, a good one green (play-test v0.21.1, finding 8). */
 const tone = (e: string): 'bad' | undefined => (/−|\blost\b|wins this tale|follows|turns a page|breaks|misses you not|You miss|Shadow \+|face down|madness|wakes something/.test(e) ? 'bad' : undefined);
 
-const RANK: Readonly<Record<string, number>> = { likely: 0, even: 1, 'long shot': 2, 'needs help': 3 };
-
 export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventurer: Adventurer; api: TaleApi }) {
   const p = tale.current;
   const card = p ? taleCard(p.cardId) : undefined;
@@ -90,6 +88,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const spellDice = spellDiceOf(tale, adventurer, card);
   const extraDice = (extras.skill ? 1 : 0) + (extras.spell ? spellDice : 0) + (extras.mythos ? 2 : 0);
   const shortByOne = p.need !== undefined && p.successes === p.need - 1 && tale.clues > 0;
+  const peril = p.phase === 'choose' ? perilOf(tale, adventurer, card) : null;
   const landmark = card.id.startsWith('anchor-');
   const deepPockets = classOf(tale.cls).ability.id === 'deep-pockets';
   const kind: SigilKind = landmark ? 'landmark' : card.kind;
@@ -99,35 +98,29 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
   const ways = (monster ? waysOf(card) : card.options).map((o, i) => {
     const way = monster ? waysOf(card)[i]! : null;
     const dice = optionDice(tale, adventurer, card, i) + extraDice + (way?.id === 'attack' && p.fight?.braced ? 1 : 0);
-    const need = way ? wayNeed(way.id, p.diff) : optionNeed(p.diff, i);
+    const deal = way ? null : dealOf(card, i, p.diff, p.storm);
+    const need = deal ? deal.need : fightNeed(card, i, p.diff, p.storm);
     // An attack's word is the chance to beat it this round, not of one hit (finding 3).
     const risk = way?.id === 'attack' ? riskOf(dice, Math.max(1, hitsLeft)) : riskOf(dice, need);
-    return { o, i, dice, need, risk, way: way?.id };
+    return { o, i, dice, need, risk, way: way?.id, deal, shut: deal ? priceBlock(deal, tale, adventurer) : null };
   });
   const special = monster ? foeOf(card).special : undefined;
   // Never a card with every way shut: then all of them stay open, long shots or not.
-  const stuck = monster || ways.every((w) => w.risk === 'needs help');
-  // The way forward in gold (board 3): the best odds, the first of equals.
-  // The way forward in gold is the best value, not the safest odds (play-test v0.23.0, finding 1):
-  // clues × chance; in a fight the blow that can beat it. Running or bracing only when Mind is
-  // nearly gone. No gold at all when nothing is better than a long shot.
-  const lowMind = adventurer.mind <= 2;
-  const value = (w: (typeof ways)[number]): number =>
-    w.way ? (w.way === 'attack' ? (lowMind ? 0.2 : 1) : lowMind ? 0.8 : 0) * chanceOf(w.dice, w.way === 'attack' ? Math.max(1, hitsLeft) : w.need)
-      : chanceOf(w.dice, w.need) * Math.max(1, clueReward(card, w.need));
-  const worth = ways.filter((w) => RANK[w.risk]! <= 1 && value(w) > 0);
-  const primary = worth.length ? worth.reduce((best, w) => (value(w) > value(best) ? w : best)).i : -1;
+  const stuck = monster || ways.every((w) => w.risk === 'needs help' || w.shut);
+  // No way is gold (BRDC-STORY-011): each has its own price and prize on its row, and the choice is yours.
+  // A sign of the last monster: its own picture, as much of it as the chapter lets out (BRDC-STORY-009).
+  const sign = signOf(card.id);
   const foe = monster ? foeOf(card) : null;
   const left = hitsLeft;
   const head = (
     <>
-      <span className="tale-chip-kind">{isBoss(card.id) ? 'Last monster' : `${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`}</span>
+      <span className="tale-chip-kind">{sign ? `Sign ${sign.chapter} of 6 · ${SIGN_STAGES[sign.chapter - 1]}` : isBoss(card.id) ? 'Last monster' : `${landmark ? 'Landmark · ' : ''}${KIND[card.kind]}`}</span>
       {p.fight ? <span className="tale-chip-round">Round {p.fight.round} of {ROUNDS}</span> : null}
     </>
   );
 
   return (
-    <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={head} side={`card ${tale.encounters}`} art={artFor(card.id, card.kind)}
+    <TaleFrame kind={kind} id={card.id} titleId="tale-card-title" head={head} side={`card ${tale.encounters}`} art={sign ? artFor(sign.boss, 'monster') : artFor(card.id, card.kind)} artLight={sign ? SIGN_LIGHT[sign.chapter - 1] : undefined}
       artTone={foe && p.phase === 'result' ? (p.pass ? 'good' : p.message?.startsWith('You get away') ? 'away' : 'bad') : undefined}
       artNote={foe ? (p.phase === 'result' ? (p.pass ? 'Beaten' : p.message?.startsWith('You get away') ? 'Left behind' : 'Still standing') : `Might ${foe.might} · ${left} hit${left === 1 ? '' : 's'} left`) : undefined}>
       <h2 id="tale-card-title" ref={heading} tabIndex={-1} className="tale-title">{card.title}</h2>
@@ -138,6 +131,8 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
       {/* Read once, when the card comes; after the roll it waits in What happened (BRDC-UI2030-006). */}
       {p.phase === 'choose' && !p.fight ? <p className="tale-text">{card.text}</p> : null}
       {p.phase === 'choose' && !p.fight ? <Changes events={p.events} /> : null}
+      {p.phase === 'choose' && sign ? <p className="tale-note">Win any way, and you learn how it is fought in chapter 7. Learned so far: {lessons(adventurer, tale.cycle ?? 1).length}.</p> : null}
+      {p.phase === 'choose' && peril ? <p className="tale-peril">{peril === 'now' ? 'A miss here can end this story.' : 'Your mind will not bear another break: at 0 Mind this story ends.'}</p> : null}
       {details && p.phase === 'choose' && !p.fight && p.events.length ? <ul className="tale-events">{p.events.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}
 
       {p.phase === 'choose' ? (
@@ -154,13 +149,14 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           ) : null}
           <div className="tale-options" role="group" aria-label="Choose a way">
             <WaysHead details={details} onDetails={toggleDetails}>Choose a way</WaysHead>
-            {ways.map(({ o, i, dice, need, risk, way }) => {
-              const sub = way === 'attack' ? `≈${Math.round(dice / 3)} hit${Math.round(dice / 3) === 1 ? '' : 's'} of ${hitsLeft}` : way ? WAY_NOTE[way] : pays(clueReward(card, need));
+            {ways.map(({ o, i, dice, need, risk, way, deal, shut }) => {
+              const sub = way === 'attack' ? `≈${Math.round(dice / 3)} hit${Math.round(dice / 3) === 1 ? '' : 's'} of ${hitsLeft}` : way ? WAY_NOTE[way] : deal ? dealText(deal, card.kind) : '';
+              const shelter = p.storm && i === shelterOf(card) ? 'shelter · ' : '';
               return (
-                <button key={o.label} type="button" className="tale-option" data-risk={risk} data-attr={o.attr} data-primary={i === primary || undefined} disabled={risk === 'needs help' && !stuck} onClick={() => api.choose(i, extras)}>
+                <button key={o.label} type="button" className="tale-option" data-risk={risk} data-attr={o.attr} data-deal={deal?.kind} disabled={!!shut || (risk === 'needs help' && !stuck)} onClick={() => api.choose(i, extras)}>
                   <span className="tale-option__main">
                     <span className="tale-option__label">{o.label}</span>
-                    <span className="tale-option__odds">{sub}</span>
+                    <span className="tale-option__odds">{shelter}{sub}{shut ? ` · ${shut}` : ''}</span>
                     {details ? <span className="tale-option__odds"><span className="tale-option__attr">{ATTRIBUTE_NAME[wayAttr(card, adventurer, i)]}</span> · {dice} {dice === 1 ? 'die' : 'dice'}{way ? '' : ` · need ${need}`}</span> : null}
                   </span>
                   <strong className="tale-option__risk">{risk}</strong>
@@ -196,7 +192,7 @@ export function TaleCard({ tale, adventurer, api }: { tale: TaleState; adventure
           {tale.offer ? <TaleChoice offer={tale.offer} onTake={api.take} /> : gainedLabel(p.gained) ? <p className="tale-note">{gainedLabel(p.gained)}</p> : null}
           <Changes events={rest.filter((e) => !TURN.test(e))} />
           {/* The rising dark (BRDC-STORY-004): every card says a little more of what is coming. */}
-          <p className="tale-omen"><span>The rising dark</span>{omenOf(card.id)}</p>
+          <p className="tale-omen"><span>{sign ? 'What it teaches' : 'The rising dark'}</span>{omenOf(card.id)}</p>
           <TaleMore label="What happened" open={details}>
             <p>{card.text}</p>
             {rest.length ? <ul className="tale-events">{rest.map((e, i) => <li key={i} data-tone={tone(e)}><Linked text={e} /></li>)}</ul> : null}

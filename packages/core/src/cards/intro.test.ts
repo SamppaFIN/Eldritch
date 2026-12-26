@@ -41,7 +41,7 @@ describe('the walk opens with the story and the monster (BRDC-STORY-006)', () =>
     expect(i.told).toHaveLength(6);
     expect(i.monster.walksLeft).toBe(0);
     expect(i.monster.prowls).toBeNull();
-    expect(walkIntro(hero()).monster.prowls).toMatch(/second act/);
+    expect(walkIntro(hero()).monster.prowls).toMatch(/^Until then it only shows itself\. Tonight: a sound\./);
     expect(i.monster.when).toBe('It wakes tonight');
     expect(walkIntro(hero({ tales: 5 })).monster.when).toBe('It wakes on your next walking day');
   });

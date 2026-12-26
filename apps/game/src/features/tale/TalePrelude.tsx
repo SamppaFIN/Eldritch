@@ -30,7 +30,7 @@ export function TalePrelude({ prelude, tale, adventurer: a, weather, aurora, onK
   const cls = classOf(a.cls);
   const colour = { '--calling': CALLING[a.cls].colour } as CSSProperties;
   const sky = [
-    weather === 'storm' ? 'Snowstorm tonight: every test needs one more success.' : '',
+    weather === 'storm' ? 'Snowstorm tonight: one way on every card is shelter, the bold way is harder.' : '',
     aurora?.spell ? `${aurora.name}: spells ${aurora.spell > 0 ? 'roll a die more' : 'roll a die fewer'}.` : '',
   ].filter(Boolean).join(' ');
   return (

@@ -7,52 +7,44 @@
  */
 import { rollTest, type Roll } from '../rules/investigator.js';
 import { SEAL_DAMAGE, STRIKE_PER_SUCCESS } from '../rules/reckoning.js';
-import { baseDice, healMind, loseMind, maxMind } from './adventurer.js';
+import { baseDice, healMind, loseMind } from './adventurer.js';
 import { grant } from './offer.js';
 import { XP_ACT, XP_TEST, earn } from './growth.js';
 import { hasRelic } from './relics.js';
 import { chapterOf } from './story.js';
-import { noteNemesis } from './nemesis.js';
 import { DAY_DICE } from './rhythm.js';
 import { once } from './talents.js';
 import { hasAbility, hasWeakness } from './classes.js';
 import { anchorCard } from './content/anchors.js';
 import { ENCOUNTERS } from './content/encounters.js';
-import { CARD_TERRAIN, TERRAIN_WEIGHT } from './content/terrain.js';
 import { KEEP_CARDS } from './content/keep.js';
-import { OUTWALK_M, OUTWALK_M_SURVEYOR, hardShare, mythosCost, stepsFor } from './pace.js';
+import { mythosCost, stepsFor } from './pace.js';
 import { gainedWithEffect } from './hints.js';
-import { mythosChance } from './route.js';
-import { seeded, weighted } from './rng.js';
 import { fight } from './combat.js';
 import { spendExtras } from './extras.js';
-import { amuletWard, bagFirst, has, promised, torchFind } from './itemfx.js';
-import { BOSSES, bossFor, isBoss } from './bosses.js';
-import { PLACE_CARDS, applyBoon, placeCard, type TalePlaceKind } from './places.js';
-import { foeOf, wayAttr } from './ways.js';
+import { amuletWard, bagFirst, has, torchFind } from './itemfx.js';
+import { BOSSES, isBoss } from './bosses.js';
+import { SIGN_CARDS, lessonDice, lessonLine, noteSign, signOf } from './signs.js';
+import { PLACE_CARDS } from './places.js';
+import { wayAttr } from './ways.js';
+import { BOLD_SHADOW, dealOf, payPrice, payTrade, priceBlock } from './deals.js';
 import { toThen, twoStage } from './twostage.js';
-import type { TerrainKind } from '../types/domain.js';
-import type { Adventurer, EncounterCard, TaleEncounterKind, TaleState } from './types.js';
+import type { Adventurer, EncounterCard, TaleState } from './types.js';
 import { ATTRIBUTE_NAME } from './types.js';
 
-export const MIX: Readonly<Record<TaleEncounterKind, number>> = { scene: 55, monster: 18, horror: 12, find: 10, gate: 5 };
-export const ACT_NEEDS: readonly number[] = [2, 3, 4];
-export const SHADOW_FIRST = 6;
+/** Acts and the Shadow race evenly for a careful player (`pnpm sim:tale`, BRDC-BALANCE-001). */
+export const ACT_NEEDS: readonly number[] = [3, 5, 7];
+export const SHADOW_TURNS = 5;
+/** However many rounds have been walked, the Shadow never turns sooner than this. */
+export const SHADOW_LEAST = 3;
 export const HORROR_PER_TALE = 2;
-export const CLEAN_ACTS = 4;
+export const CLEAN_ACTS = 3;
 export const PRESS_FIND = 0.3;
 export const SPELL_PRICE = 1 / 3;
-/** Alone, a blow lands three times in four (BRDC-STEPCOIN-001; every tale is walked solo). */
-export const SOLO_LOSS = 0.75;
-/** Free Mythos cards a familiar route can put in the hand at once. */
-export const MYTHOS_HELD = 2;
-/** A new adventurer's first cards ask one success, whatever the deck or the weather (play-test 2026-12-05). */
-export const GENTLE_CARDS = 2;
 
 export const actNeed = (actsDone: number): number => ACT_NEEDS[Math.min(actsDone, ACT_NEEDS.length - 1)]!;
-export const shadowThreshold = (agendas: number): number => SHADOW_FIRST + agendas;
 export const taleCard = (id: string): EncounterCard | undefined =>
-  ENCOUNTERS.find((c) => c.id === id) ?? BOSSES.find((c) => c.id === id) ?? PLACE_CARDS.find((c) => c.id === id) ?? (id.startsWith('anchor-') ? anchorCard(id.slice(7)) : undefined);
+  ENCOUNTERS.find((c) => c.id === id) ?? BOSSES.find((c) => c.id === id) ?? SIGN_CARDS.find((c) => c.id === id) ?? PLACE_CARDS.find((c) => c.id === id) ?? (id.startsWith('anchor-') ? anchorCard(id.slice(7)) : undefined);
 /** A kept card's name for the news line. */
 export const gainedName = gainedWithEffect;
 
@@ -60,8 +52,8 @@ export const gainedName = gainedWithEffect;
 export const taleActNeed = (t: Pick<TaleState, 'actsDone' | 'cls' | 'relics'>): number =>
   actNeed(t.actsDone) + (t.actsDone === 0 && hasWeakness(t.cls, 'measured') ? 1 : 0) - (t.actsDone === 0 && hasRelic(t, 'second-ticket') ? 1 : 0);
 /** This tale's Shadow threshold: Management turns the page sooner for the Smuggler. */
-export const taleShadowThreshold = (t: Pick<TaleState, 'agendas' | 'cls' | 'relics' | 'cycle'>): number =>
-  shadowThreshold(t.agendas) - (hasWeakness(t.cls, 'wanted') ? 1 : 0) + (hasRelic(t, 'unwound-clock') ? 1 : 0) - Math.min(2, Math.max(0, (t.cycle ?? 1) - 1));
+export const taleShadowThreshold = (t: Pick<TaleState, 'cls' | 'relics' | 'cycle'>): number =>
+  Math.max(SHADOW_LEAST, SHADOW_TURNS - (hasWeakness(t.cls, 'wanted') ? 1 : 0) + (hasRelic(t, 'unwound-clock') ? 1 : 0) - Math.min(2, Math.max(0, (t.cycle ?? 1) - 1)));
 
 export interface Step {
   tale: TaleState;
@@ -69,6 +61,7 @@ export interface Step {
 }
 
 export { beginTale, type BeginInput } from './begin.js';
+export { GENTLE_CARDS, MIX, MYTHOS_HELD, drawEncounter, type AnchorVisit, type Where } from './draw.js';
 
 /** Lose mind inside a tale: the walk's horror cap, and the news for the card. */
 export function hurt(s: Step, n: number, rng: () => number, events: string[], why: string): Step {
@@ -76,19 +69,15 @@ export function hurt(s: Step, n: number, rng: () => number, events: string[], wh
     events.push('Seen worse: the first blow of the walk misses.');
     return { ...s, tale: { ...s.tale, wardUsed: true } };
   }
-  // The fraction is carried from blow to blow, never rolled: four blows of 1 cost 3 Mind.
-  const owed = (s.tale.carry ?? 0) + n * SOLO_LOSS;
-  const lost = Math.max(0, Math.round(owed));
-  let tale: TaleState = { ...s.tale, carry: owed - lost };
-  if (lost === 0) {
-    events.push(`No Mind lost to ${why}: alone, you steady yourself.`);
-    return { ...s, tale };
-  }
+  const lost = Math.max(0, n);
+  let tale: TaleState = s.tale;
+  if (!lost) return s;
   const allow = s.tale.horrorThisTale < HORROR_PER_TALE;
   const bagged = bagFirst({ tale, adventurer: s.adventurer }, lost, events);
   tale = bagged.tale;
   const c = loseMind(bagged.adventurer, lost, rng, allow);
-  events.push(`−${lost} Mind (${why})`);
+  const took = c.broke ? lost : bagged.adventurer.mind - c.adventurer.mind;
+  events.push(took > 0 || c.broke ? `−${took} Mind (${why})` : `Your mind bends but holds (${why}).`);
   if (!c.broke && c.adventurer.mind <= 2) {
     const m = once({ tale, adventurer: c.adventurer }, 'mend', events);
     if (m.fired) {
@@ -100,7 +89,7 @@ export function hurt(s: Step, n: number, rng: () => number, events: string[], wh
     tale = { ...tale, horrorThisTale: tale.horrorThisTale + 1 };
     events.push('Your mind breaks: a horror card goes face down.');
   }
-  if (c.madness) events.push(`Three horrors turn over. One stays: madness (${c.madness}).`);
+  if (c.madness) events.push(`The horrors turn over. One stays: madness (${c.madness}).`);
   return { tale, adventurer: c.adventurer };
 }
 
@@ -132,99 +121,6 @@ export function actsCheck(s: Step, rng: () => number, events: string[]): Step {
   return { tale, adventurer };
 }
 
-/** The next card, drawn from the season, the day and where you stand (`key`). */
-/** A fixed place within reach, and the local day it is drawn on (BRDC-ANCHOR-001). */
-export interface AnchorVisit {
-  site: string;
-  day: string;
-}
-
-/** Where the card is drawn: the ground underfoot weights the deck, a fixed place replaces it. */
-export interface Where {
-  terrain?: TerrainKind;
-  anchor?: AnchorVisit;
-  /** A winter snowstorm: every test needs one more success (BRDC-WINTER-001). */
-  storm?: boolean;
-  /** Earlier days this week the route came this way (BRDC-FAST-001). */
-  familiar?: number;
-  /** A place you found before, within reach (`places.ts`): it deals its own card. */
-  place?: TalePlaceKind;
-}
-
-function fromDeck(t: TaleState, r: () => number, terrain: TerrainKind | undefined, first = false): EncounterCard {
-  // A new adventurer's first card is a scene that pays, and finds never come twice in a row (play-test 2026-12-09, finding 2).
-  const last = t.seen.length ? ENCOUNTERS.find((c) => c.id === t.seen[t.seen.length - 1]) : undefined;
-  const drawn = weighted(MIX, r());
-  const kind = first || (drawn === 'find' && last?.kind === 'find') ? 'scene' : drawn;
-  const ofKind = ENCOUNTERS.filter((c) => c.kind === kind && (c.zone === t.zone || c.zone === 'any'));
-  // Monsters come in tiers: small ones first, bigger ones once acts are done ("kerroksittain").
-  const tiered = kind === 'monster' ? ofKind.filter((c) => foeOf(c).tier <= 1 + t.actsDone) : ofKind;
-  const fresh = (tiered.length ? tiered : ofKind).filter((c) => !t.seen.includes(c.id));
-  const pool = fresh.length ? fresh : ofKind.length ? ofKind : ENCOUNTERS.filter((c) => c.kind === kind);
-  const weights = Object.fromEntries(pool.map((c, i) => [i, terrain && CARD_TERRAIN[c.id]?.includes(terrain) ? TERRAIN_WEIGHT : 1]));
-  return pool[Number(weighted(weights, r()))]!;
-}
-
-
-export function drawEncounter(
-  t: TaleState, a0: Adventurer, key: string, now: number, distanceM: number, doom: number, rng: () => number, where: Where = {},
-): Step {
-  // The calling and the tale number in the seed: the demo deals each investigator their own evening (finding 2).
-  if (t.offer) {
-    const { offer: _done, ...rest } = t;
-    t = rest;
-  }
-  const r = seeded(`${t.seed}:${t.cls}:${a0.tales}:${key}:${t.encounters}`);
-  const { anchor, terrain } = where;
-  const fixed = anchor ? anchorCard(anchor.site) : where.place ? placeCard(where.place) : undefined;
-  const card = fixed ?? bossFor(t, terrain) ?? fromDeck(t, r, terrain, a0.tales === 0 && t.encounters === 0);
-  let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
-  if (isBoss(card.id)) a = noteNemesis(a, card.id, false);
-  const ramp = (hardShare(doom) - hardShare(0)) / (1 - hardShare(0));
-  const ramped = card.diff === 1 && card.kind !== 'find' && r() < ramp ? 2 : card.diff;
-  const gentle = a0.tales === 0 && t.encounters < GENTLE_CARDS;
-  const storm = where.storm && card.kind !== 'find' && !gentle ? 1 : 0;
-  const diff = gentle ? Math.min(1, card.diff) : ramped + storm + (card.kind === 'horror' && hasWeakness(t.cls, 'something-answered') ? 1 : 0);
-  const events: string[] = storm ? ['Snowstorm: this test needs one more success.'] : [];
-  if (where.familiar && (a.mythos ?? 0) < MYTHOS_HELD && r() < mythosChance(where.familiar)) {
-    a = { ...a, mythos: (a.mythos ?? 0) + 1 };
-    events.push('This road remembers you: a Mythos card, free.');
-  }
-  if (hasAbility(t.cls, 'house-call') && t.encounters % 3 === 2 && a.mind < maxMind(a)) {
-    a = healMind(a, 1);
-    events.push('House call: you tend yourself. Mind +1.');
-  }
-  let s: Step = {
-    adventurer: a,
-    tale: {
-      ...t, encounters: t.encounters + 1, lastAt: now, lastDistanceM: distanceM,
-      seen: [...t.seen, card.id], shadow: t.shadow + 1, wounds: t.wounds,
-    },
-  };
-  if (t.follower) {
-    if (distanceM - t.lastDistanceM >= (hasAbility(t.cls, 'pace-count') ? OUTWALK_M_SURVEYOR : OUTWALK_M)) {
-      s = { ...s, tale: { ...s.tale, follower: false } };
-      events.push('You outwalked the Follower.');
-    } else {
-      events.push('The Follower catches up.');
-      s = hurt(s, 1, rng, events, 'the Follower');
-    }
-  }
-  s = shadowCheck(s, rng, events);
-  if (card.kind === 'find' && card.boon) {
-    const b = applyBoon(s, card.boon, events);
-    const paid = b.bought === true ? grant(b.tale, b.adventurer, rng) : null;
-    const pass = b.bought !== false;
-    return { adventurer: paid?.adventurer ?? b.adventurer, tale: { ...(paid?.tale ?? b.tale), current: { cardId: card.id, phase: 'result', diff, pass, message: pass ? card.pass : card.fail, events, ...(paid ? { gained: paid.gained } : {}) } } };
-  }
-  if (card.kind === 'find') {
-    const got = card.gives ? { ...promised(s.adventurer, card.gives, events), tale: s.tale } : grant(s.tale, s.adventurer, rng);
-    s = { adventurer: got.adventurer, tale: got.tale };
-    return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, gained: got.gained, events } } };
-  }
-  return { ...s, tale: { ...s.tale, current: { cardId: card.id, phase: 'choose', diff, events, arrived: events.length } } };
-}
-
 export interface Extras {
   skill?: boolean;
   spell?: boolean;
@@ -244,16 +140,15 @@ export const spellDice = (t: Pick<TaleState, 'aurora'>, a: Adventurer, card: Enc
 /** A Mythos card can be played: one held free, or the steps to buy one. */
 export const canMythos = (t: Pick<TaleState, 'fast'>, a: Adventurer): boolean => (a.mythos ?? 0) > 0 || a.steps >= mythosCost(t.fast);
 
-/** Successes an option needs: the card's own first, any other one more. */
-export const optionNeed = (diff: number, index: number): number => (index === 0 ? diff : diff + 1);
-
 /** Dice an option would roll now, before the player's extras. */
 export function optionDice(t: TaleState, a: Adventurer, card: EncounterCard, index: number): number {
   const attr = wayAttr(card, a, index);
   const crowbar = card.kind === 'monster' && hasAbility(t.cls, 'crowbar') ? 1 : 0;
   const against = a.items.filter((id) => KEEP_CARDS.find((k) => k.id === id)?.vs === card.kind).length;
   const day = t.firstToday && t.encounters === 1 ? DAY_DICE : 0;
-  return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against + day);
+  // What the signs taught, on the last day (BRDC-STORY-009).
+  const learned = isBoss(card.id) ? lessonDice(a, t.cycle ?? 1) : 0;
+  return Math.max(1, baseDice(a, attr) - (t.wounds[attr] ?? 0) + (t.streak >= 2 ? 1 : 0) + crowbar + against + day + learned);
 }
 
 export function choose(t: TaleState, a: Adventurer, index: number, extras: Extras, rng: () => number): Step {
@@ -261,11 +156,13 @@ export function choose(t: TaleState, a: Adventurer, index: number, extras: Extra
   const card = p ? taleCard(p.cardId) : undefined;
   if (p?.phase === 'choose' && card?.kind === 'monster') return fight(t, a, index, extras, rng);
   if (!p || p.phase !== 'choose' || !card || !card.options[index]) return { tale: t, adventurer: a };
+  const deal = dealOf(card, index, p.diff, p.storm);
+  if (priceBlock(deal, t, a)) return { tale: t, adventurer: a };
   const events = [...p.events];
   const spent = spendExtras({ tale: t, adventurer: a }, card, extras, rng, events);
   const dice = optionDice(t, a, card, index) + spent.bonus;
-  let roll = rollTest(dice, optionNeed(p.diff, index), 'normal', rng);
-  let s = spent.s;
+  let roll = rollTest(dice, deal.need, 'normal', rng);
+  let s = payPrice(spent.s, deal, events);
   if (!roll.pass) {
     const r = once(s, 'retry', events);
     if (r.fired) {
@@ -294,12 +191,19 @@ export { BOLD_FIND, THEN_DICE, follow, thenCard, thenChance, thenDice, thenNeed,
  */
 export function settle(s0: Step, card: EncounterCard, index: number, roll: Roll, rng: () => number, events: string[], pressed: boolean, final = false): Step {
   const staged = !pressed && !final && twoStage(card);
-  if (staged && !roll.pass) return toThen(s0, card, index, roll, events);
+  if (staged && !roll.pass) {
+    // The bold way's own risk lands at once; the card's harm waits for the second beat.
+    if (dealOf(card, index, card.diff).kind !== 'bold') return toThen(s0, card, index, roll, events);
+    events.push(`You reached too far: Shadow +${BOLD_SHADOW}.`);
+    return toThen(shadowCheck({ ...s0, tale: { ...s0.tale, shadow: s0.tale.shadow + BOLD_SHADOW } }, rng, events), card, index, roll, events);
+  }
   const attr = card.options[index]!.attr;
   let s = s0;
   let gained: string | undefined;
   if (roll.pass) {
-    const base = pressed ? 1 : card.kind === 'gate' ? 2 : card.kind === 'horror' ? 0 : roll.need;
+    const table = s0.tale.current;
+    const deal = dealOf(card, index, table?.diff ?? card.diff, table?.storm);
+    const base = pressed ? 1 : card.kind === 'monster' ? roll.need : deal.clues;
     const windfall = base > 0 ? once(s, 'windfall', events) : { s, fired: false };
     s = windfall.s;
     const clues = windfall.fired ? base * 2 : base;
@@ -310,16 +214,21 @@ export function settle(s0: Step, card: EncounterCard, index: number, roll: Roll,
       s = { ...s, tale: { ...s.tale, dealt: (s.tale.dealt ?? 0) + dmg } };
       events.push(`It was one of the Ancient One’s: ${dmg} damage to it.`);
     }
-    if (card.kind === 'gate' || (pressed && rng() < PRESS_FIND)) {
+    if (!pressed) s = payTrade(s, deal, events);
+    if (pressed ? rng() < PRESS_FIND : deal.find) {
       const got = grant(s.tale, s.adventurer, rng);
       s = { tale: got.tale, adventurer: got.adventurer };
       gained = got.gained;
     }
-    if (attr === 'courage' && s.tale.follower && card.kind !== 'monster') {
+    if (attr === 'courage' && s.tale.follower && card.kind !== 'monster' && deal.trade !== 'dare') {
       s = { ...s, tale: { ...s.tale, follower: false } };
       events.push('You turn and face the Follower. It goes.');
     }
     s = torchFind(s, card.kind, events);
+    if (signOf(card.id)) {
+      s = { ...s, adventurer: noteSign(s.adventurer, card.id, s.tale.cycle ?? 1, 'held') };
+      events.push(lessonLine(s.adventurer, s.tale.cycle ?? 1));
+    }
     s = actsCheck(s, rng, events);
   } else {
     s = { ...s, tale: { ...s.tale, streak: s.tale.streak + 1 } };

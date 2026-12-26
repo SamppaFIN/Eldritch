@@ -57,7 +57,7 @@ export const PLACE_CARDS: readonly EncounterCard[] = [
     [], 'You know a little more than you did.', '', { boon: { clue: 1 } }),
   card('gate', 'place-portal', 'any', 2, PLACE_NAME.portal,
     'The window you marked is open again, from the other side. Cold comes through it that does not belong to this winter.',
-    [['attention', 'Read the frost before it reads you'], ['courage', 'Close it with both hands']],
+    [['attention', 'Read the frost before it reads you'], ['courage', 'Close it with both hands', 'hush']],
     'It closes. Behind the glass something presses its palm to yours, then lets go.',
     'It stays open a moment too long. Something small and quick comes through and walks with you.'),
   card('find', 'place-curio', 'any', 1, PLACE_NAME.curio,

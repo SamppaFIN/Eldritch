@@ -7,7 +7,7 @@
  */
 import type { QueuedCard } from './pocket.js';
 import type { JournalEntry } from './journal.js';
-import { load, remove, saveNow } from '@es3/core';
+import { load, remove, saveNow, underTheseRules } from '@es3/core';
 import type { Adventurer, Chronicle, RouteMemory, TaleState, TalePlace } from '@es3/core';
 
 const FLAG = 'preview-s4';
@@ -70,7 +70,7 @@ export const TALE_GEN = 2;
 export const loadAdventurer = (ns = ''): Adventurer | null => {
   const a = load<Adventurer | null>(ns + ADVENTURER, null);
   // A walker made before the anchors (v0.12.0) has none visited yet.
-  return a && a.cls && a.gen === TALE_GEN ? { ...a, anchors: a.anchors ?? {} } : null;
+  return a && a.cls && a.gen === TALE_GEN ? underTheseRules({ ...a, anchors: a.anchors ?? {} }) : null;
 };
 export const saveAdventurer = (a: Adventurer | null, ns = ''): void => {
   if (a) saveNow(ns + ADVENTURER, { ...a, gen: TALE_GEN });

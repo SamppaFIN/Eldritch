@@ -63,7 +63,7 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
     const h = gainHorror(adventurer, rng);
     adventurer = h.adventurer;
     events.push('The Shadow won this tale: a horror card goes face down.');
-    if (h.madness) events.push(`Three horrors turn over. One stays: madness (${h.madness}).`);
+    if (h.madness) events.push(`The horrors turn over. One stays: madness (${h.madness}).`);
   } else if (t.actsDone >= CLEAN_ACTS && adventurer.horror > 0) {
     adventurer = { ...adventurer, horror: adventurer.horror - 1 };
     events.push('A clean tale: one horror card is washed away.');

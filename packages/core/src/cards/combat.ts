@@ -21,7 +21,8 @@ import { KEEP_CARDS } from './content/keep.js';
 import { actsCheck, hurt, optionDice, shadowCheck, taleCard, type Extras, type Step } from './tale.js';
 import { spendExtras } from './extras.js';
 import { isBoss } from './bosses.js';
-import { ROUNDS, SPOILS, foeOf, toughnessFor, wayNeed, waysOf } from './ways.js';
+import { ROUNDS, SPOILS, foeOf, toughnessFor, waysOf } from './ways.js';
+import { fightNeed } from './deals.js';
 import { mythosCost } from './pace.js';
 import { foeAgainst } from './itemfx.js';
 import { hasAbility } from './classes.js';
@@ -100,7 +101,7 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   let s = spent.s;
   const dream = foe.special === 'dream' && extras.spell && spent.bonus > 0 ? 1 : 0;
   const dice = optionDice(t, a, card, index) + spent.bonus + dream + (way.id === 'attack' && f.braced ? 1 : 0);
-  const roll = rollTest(dice, wayNeed(way.id, p.diff), 'normal', rng);
+  const roll = rollTest(dice, fightNeed(card, index, p.diff, p.storm), 'normal', rng);
   let blocked = false;
   let landed = 0;
   if (extras.sacrifice && hasAbility(t.cls, 'crowbar') && t.cls === 'soldier' && s.adventurer.items.length) {

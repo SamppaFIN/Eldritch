@@ -2,18 +2,20 @@
  * Monsters, horrors, finds and frozen windows — *The Call of the Aurora*
  * (`docs/backlog/cards-lore.md`). Own mythology only (`BRDC-S4-000` §6).
  */
-import { card } from './build.js';
+import { card, type Opt } from './build.js';
 import { SCENES } from './scenes.js';
 import { FOES } from './foes.js';
 import type { EncounterCard } from '../types.js';
 
 const monster = (id: string, zone: 'any' | 'northern', title: string, text: string, label: string, pass: string, fail: string, footnote?: string) =>
   card('monster', id, zone, 2, title, text, [['courage', label]], pass, fail, footnote ? { footnote } : {});
-const horror = (id: string, zone: 'any' | 'northern', diff: 1 | 2, title: string, text: string, label: string, pass: string, fail: string, footnote?: string) =>
-  card('horror', id, zone, diff, title, text, [['composure', label]], pass, fail, footnote ? { footnote } : {});
+/** A horror's sure way is always Composure; the bold way and the trade are its own (BRDC-STORY-011). */
+type Ways = readonly [string, Opt, Opt];
+const horror = (id: string, zone: 'any' | 'northern', diff: 1 | 2, title: string, text: string, [label, bold, trade]: Ways, pass: string, fail: string, footnote?: string) =>
+  card('horror', id, zone, diff, title, text, [['composure', label], bold, trade], pass, fail, footnote ? { footnote } : {});
 const find = (id: string, zone: 'any' | 'northern', title: string, text: string, pass: string) => card('find', id, zone, 1, title, text, [], pass, '');
-const gate = (id: string, zone: 'any' | 'northern', title: string, text: string, label: string, pass: string, fail: string) =>
-  card('gate', id, zone, 2, title, text, [['attention', label]], pass, fail);
+const gate = (id: string, zone: 'any' | 'northern', title: string, text: string, [label, bold, trade]: Ways, pass: string, fail: string) =>
+  card('gate', id, zone, 2, title, text, [['attention', label], bold, trade], pass, fail);
 
 export const MONSTERS: readonly EncounterCard[] = [
   monster('grug-ice', 'northern', 'Grug on the Ice',
@@ -43,31 +45,41 @@ export const MONSTERS: readonly EncounterCard[] = [
 export const HORRORS: readonly EncounterCard[] = [
   horror('number-called', 'any', 2, 'The Number That Was Called',
     'A man in a long coat stands under a streetlight, holding a ticket. He has just been called. He looks up, smiles like someone hearing their own name, and is gone.',
-    'Do not look up', 'You saw his number. Yours is higher.', 'You looked up. Just for a moment. Just long enough.'),
+    ['Do not look up', ['courage', 'Pick up his ticket'], ['attention', 'Follow his eyes, once']],
+    'You saw his number. Yours is higher.', 'You looked up. Just for a moment. Just long enough.'),
   horror('wrong-colour', 'any', 2, 'Wrong Colour',
     'The aurora has a colour in it that is not green, not red, not anything you have a word for. It never got a wavelength, and it would like yours.',
-    'Name it, quietly', 'The colour accepts a provisional name.', 'There is no word for it, and now you know that.',
+    ['Name it, quietly', ['attention', 'Look until it has edges'], ['courage', 'Give it yours']],
+    'The colour accepts a provisional name.', 'There is no word for it, and now you know that.',
     'Lovecraft wrote of a colour out of space in 1927. It is still looking for a form to fill in.'),
   horror('choir-counts', 'northern', 1, 'The Choir Counts', 'Under the ice of Pyhäjärvi the Drowned Choir is counting. It has reached a number you recognise.',
-    'Hum something else', 'You hum louder. The choir loses its place.', 'You hear your number. They sing it beautifully.'),
+    ['Hum something else', ['courage', 'Shout the wrong number'], ['attention', 'Lie down and listen']],
+    'You hum louder. The choir loses its place.', 'You hear your number. They sing it beautifully.'),
   horror('second-statue', 'northern', 2, 'The Second Statue',
     'Under the ice of the Fuming Lake the second statue faces the first. Its propeller is turning. You can hear it through your boots.',
-    'Walk on, steadily', 'You walk on before it finishes the turn.', 'It finishes the turn.'),
+    ['Walk on, steadily', ['attention', 'Count the blades'], ['courage', 'Stamp on the ice']],
+    'You walk on before it finishes the turn.', 'It finishes the turn.'),
   horror('ledger-entry', 'northern', 1, 'The Ferryman’s Ledger',
     'A page of the ferryman’s ledger blows against your leg. One passenger has crossed every night since 1923. Tonight’s line is blank, waiting.',
-    'Let the page go', 'The wind takes the page back where it belongs.', 'Your hand twitches toward a pen.'),
+    ['Let the page go', ['attention', 'Read the last name'], ['courage', 'Write a false one']],
+    'The wind takes the page back where it belongs.', 'Your hand twitches toward a pen.'),
   horror('your-handwriting', 'any', 1, 'Your Own Handwriting',
     'A note on your door, in your own handwriting: Do not go out tonight. You do not remember writing it. You are already out.',
-    'Decide it was a joke', 'You decide you wrote it as a joke. You almost believe it.', 'There is a second note in your pocket.'),
+    ['Decide it was a joke', ['courage', 'Answer it in ink'], ['attention', 'Compare the handwriting']],
+    'You decide you wrote it as a joke. You almost believe it.', 'There is a second note in your pocket.'),
   horror('sky-blinks', 'any', 2, 'The Sky Blinks',
     'For one moment the whole aurora closes, like an eye, and opens again. Everyone on the street saw it. Nobody says anything.',
-    'Say nothing', 'You say nothing too. It seems safest.', 'You said something. The sky heard.'),
+    ['Say nothing', ['courage', 'Ask the crowd aloud'], ['attention', 'Wait for the second blink']],
+    'You say nothing too. It seems safest.', 'You said something. The sky heard.'),
   horror('empty-coat', 'any', 1, 'The Empty Coat', 'A coat stands under a streetlight, buttoned up, one empty sleeve raised as if hailing a tram that stopped running in 1976.',
-    'Walk past, eyes level', 'You walk past. The coat does not turn.', 'The coat turns.'),
+    ['Walk past, eyes level', ['courage', 'Shake its hand'], ['courage', 'Go through the pockets']],
+    'You walk past. The coat does not turn.', 'The coat turns.'),
   horror('lake-breathes', 'northern', 2, 'The Lake Breathes', 'The ice of Pyhäjärvi rises and falls, slowly, like a chest. The lake is not a lake. It is a lid.',
-    'Count your own breaths', 'You count until your breathing stops matching it.', 'Your breathing matches it.'),
+    ['Count your own breaths', ['attention', 'Put your ear to the ice'], ['courage', 'Breathe the other way']],
+    'You count until your breathing stops matching it.', 'Your breathing matches it.'),
   horror('late-reflection', 'any', 1, 'The Late Reflection', 'In a dark shop window your reflection is half a second late, and it is looking up.',
-    'Stare it down', 'You stare until it catches up.', 'It is now a whole second late.'),
+    ['Stare it down', ['attention', 'See what it sees'], ['courage', 'Knock on the glass']],
+    'You stare until it catches up.', 'It is now a whole second late.'),
 ];
 
 export const FINDS: readonly EncounterCard[] = [
@@ -83,17 +95,23 @@ export const FINDS: readonly EncounterCard[] = [
 
 export const GATES: readonly EncounterCard[] = [
   gate('frozen-window', 'any', 'A Frozen Window', 'A service window hangs in the air above the path, frosted shut. Behind the ice: a counter, and a bell nobody has rung since 1936.',
-    'Read the sign behind the glass', 'CLOSED FOR LUNCH, says the sign. Lunch has lasted ninety years. You slip a note under the glass.', 'The window opens. Something says: Next.'),
+    ['Read the sign behind the glass', ['courage', 'Ring the bell'], ['composure', 'Frost it over again']],
+    'CLOSED FOR LUNCH, says the sign. Lunch has lasted ninety years. You slip a note under the glass.', 'The window opens. Something says: Next.'),
   gate('window-thaws', 'northern', 'The Window Thaws', 'Drip by drip, a window in the air is thawing. When it is open, it will be open for business.',
-    'Find the latch', 'You find the latch first, and lock it from this side.', 'It opens a crack. Enough for a voice. Enough for your number.'),
+    ['Find the latch', ['courage', 'Reach through'], ['composure', 'Hold it shut till it freezes']],
+    'You find the latch first, and lock it from this side.', 'It opens a crack. Enough for a voice. Enough for your number.'),
   gate('window-seven', 'northern', 'Window Number 7', 'A ticket window in a snowbank, lit from within. NOW SERVING 1882. The clerk behind it has no face, only a stamp.',
-    'Read the counter', 'You read the counter backwards and it closes, confused.', 'Window 7 calls your name.'),
+    ['Read the counter', ['courage', 'Take the stamp'], ['composure', 'Turn the sign to CLOSED']],
+    'You read the counter backwards and it closes, confused.', 'Window 7 calls your name.'),
   gate('kiosk-otherside', 'any', 'The Kiosk on the Other Side', 'A kiosk with its shutter up on the wrong side. Through it the street is the same, but the aurora lies on the ground and the snow is in the sky.',
-    'Find the shutter’s catch', 'You bring the shutter down. The snow falls the right way again.', 'You looked too long. Your feet feel light.'),
+    ['Find the shutter’s catch', ['courage', 'Step up to the counter'], ['composure', 'Pull the shutter down slowly']],
+    'You bring the shutter down. The snow falls the right way again.', 'You looked too long. Your feet feel light.'),
   gate('ice-door', 'northern', 'A Door in the Ice', 'On Pyhäjärvi a door frame stands in the ice. Through it the lake is summer, and the choir waits on the shore.',
-    'Find the hinge', 'You lift the door off its hinges. The summer goes out like a light.', 'Through the door, the choir turns to you.'),
+    ['Find the hinge', ['courage', 'Put one foot in summer'], ['composure', 'Close the door politely']],
+    'You lift the door off its hinges. The summer goes out like a light.', 'Through the door, the choir turns to you.'),
   gate('lift-up', 'any', 'A Lift Going Up', 'A lift stands alone in a car park, doors open, one button: UP. The display shows a number climbing toward yours.',
-    'Read the display', 'You read the wiring, not the display, and the lift goes down for good.', 'The doors close. On you, briefly.'),
+    ['Read the display', ['courage', 'Hold the doors open'], ['composure', 'Send it down empty']],
+    'You read the wiring, not the display, and the lift goes down for good.', 'The doors close. On you, briefly.'),
 ];
 
 export const ENCOUNTERS: readonly EncounterCard[] = [...SCENES, ...MONSTERS, ...FOES, ...HORRORS, ...FINDS, ...GATES];

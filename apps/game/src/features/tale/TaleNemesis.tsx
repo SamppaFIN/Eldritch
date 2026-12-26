@@ -4,7 +4,7 @@
  * Its picture comes out of the dark a layer at a time; each locked layer says what opens it.
  */
 import type { CSSProperties } from 'react';
-import { SPECIAL_TEXT, WAKES_UNKNOWN, WAKE_STAKES, foeOf, nemesis, toughnessFor } from '@es3/core';
+import { SIGNS, SIGN_STAGES, SPECIAL_TEXT, WAKES_UNKNOWN, WAKE_STAKES, chapterOf, foeOf, lessonDice, lessons, nemesis, signsSeen, toughnessFor } from '@es3/core';
 import type { Adventurer } from '@es3/core';
 import { artFor } from './cardArt.js';
 
@@ -28,6 +28,8 @@ export function NemesisTeaser({ adventurer, onOpen }: { adventurer: Adventurer; 
 export function TaleNemesis({ adventurer }: { adventurer: Adventurer }) {
   const n = nemesis(adventurer);
   const special = foeOf(n.card).special;
+  const { cycle } = chapterOf(adventurer);
+  const dice = lessonDice(adventurer, cycle);
   return (
     <div className="nem" style={{ '--light': LIGHT[n.known] } as CSSProperties}>
       <div className="nem-art"><img src={artFor(n.card.id, 'monster')} alt="" width={552} height={200} /></div>
@@ -43,13 +45,29 @@ export function TaleNemesis({ adventurer }: { adventurer: Adventurer }) {
       <p className="tale-text">{n.known >= 2 ? n.lore.wakes : WAKES_UNKNOWN}</p>
       <p className="tale-foot">{WAKE_STAKES}</p>
 
+      <p className="char-label">Its signs{dice ? ` · +${dice} ${dice === 1 ? 'die' : 'dice'} against it` : ''}</p>
+      <ol className="nem-signs">
+        {SIGN_STAGES.map((stage, i) => {
+          const s = SIGNS[n.card.id]![i]!;
+          const held = lessons(adventurer, cycle).includes(i + 1);
+          const seen = signsSeen(adventurer, cycle).includes(i + 1);
+          return (
+            <li key={stage} data-state={held ? 'held' : seen ? 'seen' : 'dark'}>
+              <strong>{seen ? s.title : `Chapter ${i + 1}: ${stage}`}</strong>
+              <span>{held ? s.lesson : seen ? 'You saw it, and learned nothing.' : 'Not yet.'}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="tale-foot">Every two signs you hold out against are a die more against it.</p>
+
       <p className="char-label">Its numbers</p>
       {n.known >= 3 ? (
         <>
           <dl className="char-attrs nem-stats">
             <div><dt>Might</dt><dd>{n.might}</dd><dd className="char-attrs__does">Mind a blow</dd></div>
             <div><dt>Hits</dt><dd>{toughnessFor(foeOf(n.card), adventurer)}</dd><dd className="char-attrs__does">at your level</dd></div>
-            <div><dt>Comes</dt><dd>{n.card.id === 'boss-deep' ? 'Rite' : 'Act 2'}</dd><dd className="char-attrs__does">{n.card.id === 'boss-deep' ? 'a Mythos card' : 'in ch. 7 after act 1'}</dd></div>
+            <div><dt>Comes</dt><dd>{n.card.id === 'boss-deep' ? 'Rite' : 'Ch. 7'}</dd><dd className="char-attrs__does">{n.card.id === 'boss-deep' ? 'a Mythos card' : 'and never before'}</dd></div>
           </dl>
           {special ? <p className="tale-foe"><strong>Special.</strong> {SPECIAL_TEXT[special]}</p> : null}
           <p className="tale-text">{n.lore.ending}</p>
@@ -59,7 +77,7 @@ export function TaleNemesis({ adventurer }: { adventurer: Adventurer }) {
       <p className="char-label">Its end</p>
       {n.known >= 4 ? <p className="tale-text nem-epitaph">{n.lore.epitaph}</p> : <Locked what="Its end" when="when you beat it" />}
 
-      <p className="tale-foot">Met {n.met} time{n.met === 1 ? '' : 's'} · beaten {n.beaten}. It wakes after the second act of a tale — in the seventh chapter, after the first.</p>
+      <p className="tale-foot">Met {n.met} time{n.met === 1 ? '' : 's'} · beaten {n.beaten}. It comes only in chapter 7.</p>
     </div>
   );
 }

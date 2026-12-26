@@ -42,8 +42,6 @@ export function TaleThen({ tale, card, acts, turned, rest, tone, onFollow, detai
     const need = thenNeed(i);
     return { attr, label, i, dice, need, risk: riskOf(dice, need) };
   });
-  // Gold on the bold way only when it is no worse than even; otherwise on the steady one.
-  const primary = first.pass && ways[1]!.risk !== 'long shot' && ways[1]!.risk !== 'needs help' ? 1 : 0;
   return (
     <>
       {/* Short and ways first (BRDC-STORY-010, play-test v0.40.0): the first roll on one line, the
@@ -55,7 +53,7 @@ export function TaleThen({ tale, card, acts, turned, rest, tone, onFollow, detai
       <div className="tale-options" role="group" aria-label="What now">
         <WaysHead details={details} onDetails={onDetails}>What now <span className="tale-swipe" data-teach={!load<boolean>(SWIPED_KEY, false) || undefined}>swipe ← steady · bold →</span></WaysHead>
         {ways.map((w) => (
-          <button key={w.label} type="button" className="tale-option" data-risk={w.risk} data-attr={w.attr} data-primary={w.i === primary || undefined} onClick={() => onFollow(w.i)}>
+          <button key={w.label} type="button" className="tale-option" data-risk={w.risk} data-attr={w.attr} onClick={() => onFollow(w.i)}>
             <span className="tale-option__main">
               <span className="tale-option__label">{w.label}</span>
               <span className="tale-option__odds">{first.pass ? (w.i === 0 ? '+1 clue' : '+2 clues, maybe a find') : w.i === 0 ? 'no harm' : 'no harm, +1 clue'}</span>

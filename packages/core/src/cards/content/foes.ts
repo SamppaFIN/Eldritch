@@ -40,7 +40,7 @@ export const FOES: readonly EncounterCard[] = [
     { foe: { might: 2, toughness: 3, tier: 2, special: 'wakes' }, footnote: 'Strength 3. He has had a lot of practice.' }),
   card('horror', 'neighbour-watching', 'any', 1, 'The Neighbour Who Just Watches',
     'Third floor, left window. He is always there. He does nothing. He only watches you go by, every time, and today he has a cup of coffee and nowhere to be.',
-    [['composure', 'Wave at him']],
+    [['composure', 'Wave at him'], ['courage', 'Ring his doorbell'], ['attention', 'Watch him back']],
     'He waves back. That is worse, somehow, but you keep your nerve.',
     'You walk faster. You can feel him finishing the coffee.'),
   card('scene', 'philosopher-doubts', 'any', 1, 'The Philosopher Who Questions Everything',

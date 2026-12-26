@@ -31,7 +31,7 @@ describe('monster fights (design plan 2026-12-05: "HIRVIÖTAISTELU")', () => {
     const s = choose(fightAt('hungry-ghoul'), hero(), 0, {}, fixed(SIX));
     expect(s.tale.current!.phase).toBe('result');
     expect(s.tale.current!.pass).toBe(true);
-    expect(s.tale.actsDone).toBe(1); // its two clues finish the first act at once
+    expect(s.tale.clues).toBe(2);
     expect(s.tale.follower).toBe(false);
   });
 
@@ -88,10 +88,14 @@ describe('monster fights (design plan 2026-12-05: "HIRVIÖTAISTELU")', () => {
 describe('the last monsters (design plan: "LOPPUHIRVIÖT")', () => {
   it('come once the second act is done, by the water the Lord of the Deep', () => {
     const t = { ...fightAt('x'), current: null };
-    expect(bossFor({ ...t, actsDone: 1 }, undefined)).toBeUndefined();
-    expect(bossFor({ ...t, actsDone: 2 }, 'lake')!.id).toBe('boss-deep');
-    expect(['boss-envoy', 'boss-dream']).toContain(bossFor({ ...t, actsDone: 2 }, 'forest')!.id);
-    expect(bossFor({ ...t, actsDone: 2, seen: ['boss-deep'] }, 'lake')).toBeUndefined();
+    const last = { ...t, chapter: 7 };
+    expect(bossFor(last, undefined)).toBeUndefined();
+    expect(bossFor({ ...last, actsDone: 1 }, 'lake')!.id).toBe('boss-deep');
+    expect(['boss-envoy', 'boss-dream']).toContain(bossFor({ ...last, actsDone: 1 }, 'forest')!.id);
+    expect(bossFor({ ...last, actsDone: 1, seen: ['boss-deep'] }, 'lake')).toBeUndefined();
+    // A slow evening meets it too: the fifth card at the latest.
+    expect(bossFor({ ...last, encounters: 4 }, 'lake')!.id).toBe('boss-deep');
+    for (let n = 1; n < 7; n += 1) expect(bossFor({ ...t, chapter: n, actsDone: 5, encounters: 9 }, 'lake')).toBeUndefined();
   });
 
   it('the Dream-Weaver is fought with Composure', () => {
@@ -104,11 +108,11 @@ describe('the last monsters (design plan: "LOPPUHIRVIÖT")', () => {
   });
 
   it('the Lord of the Deep dies only by the rite, and beating a last monster wins the tale', () => {
-    // Three hits at every level (`toughnessFor`); without the rite it stays at one short.
+    // Five hits at every level (`toughnessFor`); without the rite it stays at one short.
     const strong = hero({ attrs: { courage: 5, attention: 2, composure: 2 }, mind: 9, levels: 4 });
     const noRite = choose(fightAt('boss-deep'), { ...strong, steps: 0 }, 0, {}, fixed(SIX));
     expect(noRite.tale.current!.phase).toBe('choose');
-    expect(noRite.tale.current!.fight!.wounds).toBe(2);
+    expect(noRite.tale.current!.fight!.wounds).toBe(4);
     const rite = choose(fightAt('boss-deep'), { ...strong, mythos: 1 }, 0, {}, fixed(SIX));
     expect(rite.tale.current!.pass).toBe(true);
     expect(rite.tale.bossBeaten).toBe('The Lord of the Deep');
@@ -162,7 +166,7 @@ describe('the pocket torch', () => {
   it('a won scene gives one clue more, once a walk', () => {
     const t = { ...beginTale({ cls: 'medium', seed: 's4', day: 'd', zone: 'northern', fast: true, now: 0, distanceM: 0 }), current: { cardId: 'philosopher-doubts', phase: 'choose' as const, diff: 1, events: [] } };
     const s = choose(t, hero({ items: ['pocket-torch'] }), 0, {}, fixed(SIX));
-    expect(s.tale.actsDone).toBe(1); // one clue from the scene + one from the torch finish the first act
+    expect(s.tale.clues).toBe(2); // one from the scene, one from the torch
     expect(s.tale.spent).toContain('pocket-torch');
   });
 });

@@ -15,7 +15,7 @@ describe('the last monster, learned a layer at a time (Infinite 2026-12-11)', ()
     const a = hero();
     expect(nemesisOf({ ...a, tales: 6 }).id).toBe(nemesisOf(a).id);
     const t = beginTale({ seed: 's', cls: 'dockworker', day: '2026-12-11', zone: 'northern', fast: false, now: 0, distanceM: 0, nemesis: nemesisOf(a).id });
-    expect(bossFor({ ...t, actsDone: 2 }, 'lake')?.id).toBe(nemesisOf(a).id);
+    expect(bossFor({ ...t, chapter: 7, actsDone: 1 }, 'lake')?.id).toBe(nemesisOf(a).id);
   });
   it('a rumour, then its name, its nature, its numbers, its end', () => {
     const a = hero();
@@ -31,12 +31,12 @@ describe('the last monster, learned a layer at a time (Infinite 2026-12-11)', ()
 });
 
 describe('the finale (BRDC-STORY-002)', () => {
-  it('a last monster takes three hits at every level, so growing never makes it harder', async () => {
-    const { toughnessFor, foeOf } = await import('./ways.js');
+  it('a last monster takes the same hits at every level, so growing never makes it harder', async () => {
+    const { BOSS_HITS, toughnessFor, foeOf } = await import('./ways.js');
     const foe = foeOf(BOSSES[0]!);
-    expect(toughnessFor(foe, { levels: 1 })).toBe(3);
-    expect(toughnessFor(foe, { levels: 4 })).toBe(3);
-    expect(toughnessFor(foe, { levels: 9 })).toBe(3);
+    expect(toughnessFor(foe, { levels: 1 })).toBe(BOSS_HITS);
+    expect(toughnessFor(foe, { levels: 4 })).toBe(BOSS_HITS);
+    expect(toughnessFor(foe, { levels: 9 })).toBe(BOSS_HITS);
   });
   it('the seventh chapter ends with its own epilogue and the next round', async () => {
     const { endTale, FINALE_WON, FINALE_LOST } = await import('./ending.js');

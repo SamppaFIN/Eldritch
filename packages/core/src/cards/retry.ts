@@ -10,7 +10,8 @@
  * Pure.
  */
 import { rollTest, type Roll } from '../rules/investigator.js';
-import { optionDice, optionNeed, settle, taleCard, type Step } from './tale.js';
+import { optionDice, settle, taleCard, type Step } from './tale.js';
+import { optionNeed } from './deals.js';
 import { isBoss } from './bosses.js';
 import type { Adventurer, TaleState } from './types.js';
 
@@ -51,7 +52,7 @@ export function retryPast(t: TaleState, a: Adventurer, past: PastCard, rng: () =
   const diff = past.diff ?? card.diff;
   const events = [`−${RETRY_COST} clues: you go back to it.`];
   const paid: TaleState = { ...t, clues: t.clues - RETRY_COST };
-  const roll = rollTest(optionDice(paid, a, card, past.way), optionNeed(diff, past.way), 'normal', rng);
+  const roll = rollTest(optionDice(paid, a, card, past.way), optionNeed(card, past.way, diff), 'normal', rng);
   const held = t.current;
   if (!roll.pass) {
     events.push('Not this time either.');

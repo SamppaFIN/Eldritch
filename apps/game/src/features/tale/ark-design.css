@@ -78,9 +78,6 @@
 .tale-option__risk { flex: none; padding: 4px 10px; border-radius: 10px; background: var(--ark-night); font-size: 0.9rem; font-weight: 600; white-space: nowrap; color: var(--ark-gold); }
 .tale-option[data-risk='likely'] .tale-option__risk { color: var(--ark-clue); }
 .tale-option[data-risk='long shot'] .tale-option__risk, .tale-option[data-risk='needs help'] .tale-option__risk { color: var(--ark-blood); }
-.tale-option[data-primary] { background: var(--ark-gold); border-color: var(--ark-gold); color: var(--ark-gold-ink); }
-.tale-option[data-primary] .tale-option__odds, .tale-option[data-primary] .tale-option__attr { color: var(--ark-gold-dim); }
-.tale-option[data-primary] .tale-option__risk { background: var(--ark-gold-ink); }
 .tale-option:disabled { opacity: 0.5; }
 
 /* --- Bone dice with pips ------------------------------------------------------ */

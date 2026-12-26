@@ -30,6 +30,7 @@ const NAMED: readonly (readonly [RegExp, (m: RegExpExecArray) => string])[] = [
   [/A wound: −1 die to (\w+)/, (m) => `Wound: −1 die, ${m[1]}`],
   [/it eats your (.+?)\. It leaves/, (m) => `Lost: ${m[1]}`],
   [/You throw (.+) in its way/, (m) => `Spent: ${m[1]}`],
+  [/^Snowstorm: “(.+)” is shelter/, (m) => `Snowstorm · shelter: ${m[1]}`],
 ];
 
 export function changesOf(events: readonly string[]): Change[] {
@@ -44,7 +45,7 @@ export function changesOf(events: readonly string[]): Change[] {
     for (const m of e.matchAll(/([+−])(\d+) clue/g)) clues += n(m[1], m[2]!);
     for (const m of e.matchAll(/([+−])(\d+) Mind\b/g)) mind += n(m[1], m[2]!);
     for (const m of e.matchAll(/\bMind \+(\d+)/g)) mind += Number(m[1]);
-    for (const m of e.matchAll(/\bShadow \+(\d+)/g)) shadow += Number(m[1]);
+    for (const m of e.matchAll(/\bShadow ([+−])(\d+)/g)) shadow += n(m[1], m[2]!);
     for (const m of e.matchAll(/−([\d,]+) steps/g)) steps += Number(m[1]!.replace(/,/g, ''));
     for (const [re, label, tone] of FLAGS) if (re.test(e)) put(label, tone);
     for (const [re, label] of NAMED) {
@@ -55,7 +56,7 @@ export function changesOf(events: readonly string[]): Change[] {
   return [
     ...(clues ? [{ key: 'clues', label: `${signed(clues)} clue${Math.abs(clues) === 1 ? '' : 's'}`, tone: clues > 0 ? 'good' as const : 'bad' as const }] : []),
     ...(mind ? [{ key: 'mind', label: `${signed(mind)} Mind`, tone: mind > 0 ? 'good' as const : 'bad' as const }] : []),
-    ...(shadow ? [{ key: 'shadow', label: `Shadow +${shadow}`, tone: 'bad' as const }] : []),
+    ...(shadow ? [{ key: 'shadow', label: `Shadow ${signed(shadow)}`, tone: shadow > 0 ? 'bad' as const : 'good' as const }] : []),
     ...(steps ? [{ key: 'steps', label: `−${steps.toLocaleString('en-GB')} steps`, tone: 'bad' as const }] : []),
     ...rest,
   ];

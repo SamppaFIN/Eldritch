@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ATTR_POINTS, HORROR_FLIP, INSANITY_END, ITEM_CAP, SKILL_CAP, SPELL_CAP, baseDice, buildProblem, createAdventurer,
   gainHorror, healMind, levelUp, loseMind, maxMind, rest, reward, xpForNext,
+  MIND_BASE, OVERNIGHT_MIND,
 } from './adventurer.js';
 import { CLASSES } from './classes.js';
 import { ANCHOR_CARDS } from './content/anchors.js';
@@ -97,9 +98,9 @@ describe('adventurer', () => {
     }
     const medium = createAdventurer('  Elias  ', 'medium', 'd');
     expect(medium.name).toBe('Elias');
-    expect(medium.mind).toBe(9);
+    expect(medium.mind).toBe(MIND_BASE + 3);
     expect(medium.spells).toEqual(['table-rap']);
-    expect(maxMind(createAdventurer('', 'dockworker', 'd'))).toBe(6); // Night Shift
+    expect(maxMind(createAdventurer('', 'dockworker', 'd'))).toBe(MIND_BASE + 1 - 1); // Night Shift
   });
   it('dice: attribute + 1, plus items for that attribute', () => {
     const a = hero({ items: ['number-1882', 'thermos', 'ice-pick'] });
@@ -135,10 +136,10 @@ describe('adventurer', () => {
     const a = hero({ mind: 2, horror: 2, restDay: '2026-12-01' });
     expect(rest(a, '2026-12-01')).toBe(a);
     const b = rest(a, '2026-12-02');
-    expect(b.mind).toBe(5);
+    expect(b.mind).toBe(2 + OVERNIGHT_MIND);
     expect(b.horror).toBe(2);
     expect(healMind(hero(), 5).mind).toBe(maxMind(hero()));
-    expect(rest(hero({ cls: 'watchman', mind: 2, restDay: 'x' }), 'y').mind).toBe(4); // Day Sleeper
+    expect(rest(hero({ cls: 'watchman', mind: 2, restDay: 'x' }), 'y').mind).toBe(2 + OVERNIGHT_MIND - 1); // Day Sleeper
   });
   it('rewards fill skills, items, spells, then mind — never past the caps', () => {
     expect(reward(hero(), fixed(0.1, 0)).gained).toBe('counting-steps');
