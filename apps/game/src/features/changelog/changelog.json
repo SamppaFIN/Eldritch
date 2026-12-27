@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.43.1",
+    "date": "2026-12-27",
+    "notes": [
+      "End the walk no longer starts the story over. Walk again the same day and you go on from the same act, with its clues and the Shadow where you left them.",
+      "An ended walk stays ended while you walk home. Tap Go on when you want more, or just walk again half an hour later.",
+      "Each new day opens the next chapter from its first act, also when you tap Begin now before taking a step."
+    ]
+  },
+  {
     "version": "0.43.0",
     "date": "2026-12-26",
     "notes": [

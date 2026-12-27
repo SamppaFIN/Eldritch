@@ -88,8 +88,9 @@ test('Season 4 preview: a story begins, a card arrives on the walk, the tale end
   await expect(page.locator('.tale-sheet[data-kind="epilogue"]')).toBeVisible();
   await shot(page, 'tale-epilogue');
   await page.locator('.tale-sheet[data-kind="epilogue"]').getByRole('button', { name: 'Close' }).click();
-  // No button to begin again: the next tale starts by itself after 20 m.
-  await expect(page.getByText('Walk, and a tale begins.')).toBeVisible();
+  // Ended is ended: today's act waits, and goes on with a tap (BRDC-FAST-007).
+  await expect(page.locator('.walk-bar__next')).toContainText(/^Act \d waits at \d\/\d clues$/);
+  await expect(page.getByRole('button', { name: /^Go on with Act \d$/ })).toBeVisible();
   await shot(page, 'tale-bar');
 });
 

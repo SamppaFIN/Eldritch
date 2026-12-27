@@ -294,6 +294,8 @@ export interface TaleState {
   wounds: Partial<Record<Attribute, number>>;
   spellUsed: boolean;
   horrorThisTale: number;
+  /** What the day's earlier walks in this tale already paid for (`resume.ts`): its night, the act reward, the Shadow's Horror, a clean tale. */
+  settled?: { acts: number; lost?: boolean; clean?: boolean };
   lastAt: number;
   lastDistanceM: number;
   seen: string[];

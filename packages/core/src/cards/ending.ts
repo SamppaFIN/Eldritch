@@ -9,7 +9,7 @@ import { gainHorror, reward } from './adventurer.js';
 import { XP_NIGHT, canLevel } from './growth.js';
 import { EPILOGUES, KEEP_CARDS } from './content/keep.js';
 import { verdictOf } from './hints.js';
-import { isBoss } from './bosses.js';
+import { setDown, unmetFinale } from './resume.js';
 import { seeded } from './rng.js';
 import { CLEAN_ACTS, HORROR_PER_TALE } from './tale.js';
 import { type Adventurer, type EpilogueCard, type TaleState } from './types.js';
@@ -40,6 +40,8 @@ export interface Ending {
   /** For the season: the tale's clues found, and the damage it dealt the Ancient One. */
   gathered: number;
   dealt: number;
+  /** The tale set down for the day's next walk (`resume.ts`); null when it is told for good. */
+  paused: TaleState | null;
 }
 
 /** The epilogue: never a test. A reward if any act was finished, the verdict, and the night's ledger. */
@@ -47,30 +49,36 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
   const events: string[] = [];
   // The last chapter is told only when its last monster was met; a walk that ended before it
   // comes tells chapter 7 again next time (play-test v0.25.0, finding 1).
-  const unmet = t.chapter === 7 && !t.seen.some(isBoss);
+  const unmet = unmetFinale(t);
+  // A tale picked up again on the same day: its night and its act reward are paid once.
+  const had = t.settled;
   let adventurer = { ...a, tales: a.tales + 1, ...(unmet ? { retold: (a.retold ?? 0) + 1 } : {}) };
   let gained: string | undefined;
-  if (t.actsDone > 0) {
+  if (t.actsDone > 0 && !had?.acts) {
     const r = reward(adventurer, rng);
     adventurer = r.adventurer;
     gained = r.gained;
   }
   // Every walk pays: a lost evening too (Arkham LCG), at least XP_NIGHT in all.
-  const night = Math.max(1, XP_NIGHT - (t.xpEarned ?? 0));
+  const night = had ? 0 : Math.max(1, XP_NIGHT - (t.xpEarned ?? 0));
   adventurer = { ...adventurer, xp: adventurer.xp + night };
   const xp = (t.xpEarned ?? 0) + night;
-  if (t.agendas > t.actsDone && t.horrorThisTale < HORROR_PER_TALE && !adventurer.ended) {
+  const lost = t.agendas > t.actsDone && t.horrorThisTale < HORROR_PER_TALE && !adventurer.ended && !had?.lost;
+  const clean = !lost && t.actsDone >= CLEAN_ACTS && adventurer.horror > 0 && !had?.clean && !(had?.lost && t.agendas > t.actsDone);
+  if (lost) {
     const h = gainHorror(adventurer, rng);
     adventurer = h.adventurer;
     events.push('The Shadow won this tale: a horror card goes face down.');
     if (h.madness) events.push(`The horrors turn over. One stays: madness (${h.madness}).`);
-  } else if (t.actsDone >= CLEAN_ACTS && adventurer.horror > 0) {
+  } else if (clean) {
     adventurer = { ...adventurer, horror: adventurer.horror - 1 };
     events.push('A clean tale: one horror card is washed away.');
   }
   const kept = [...(t.kept ?? []), ...(gained ? [gained] : [])].filter((id) => id !== 'mind');
   events.unshift(`Tonight: +${xp} XP · ${t.actsDone} act${t.actsDone === 1 ? '' : 's'}${kept.length ? ` · kept ${kept.map((id) => KEEP_CARDS.find((k) => k.id === id)?.title ?? id).join(', ')}` : ''}.`);
-  adventurer = { ...adventurer, lastNight: { day: t.id.slice(0, 10), xp, acts: t.actsDone, kept, won: verdictOf(t).won, line: verdictOf(t).line } };
+  // The day's ledger: a second walk adds to the first ("What you got today").
+  const before = had && a.lastNight?.day === t.id.slice(0, 10) ? a.lastNight : undefined;
+  adventurer = { ...adventurer, lastNight: { day: t.id.slice(0, 10), xp: xp + (before?.xp ?? 0), acts: t.actsDone, kept: [...(before?.kept ?? []), ...kept], won: verdictOf(t).won, line: verdictOf(t).line } };
   const levelReady = canLevel(adventurer);
   if (levelReady) events.push('A level is ready: choose what grows.');
   if (t.dealt) events.push(`This tale dealt the Ancient One ${t.dealt}.`);
@@ -85,6 +93,6 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
   const storyOver = adventurer.ended;
   if (storyOver) events.push('Insanity has reached its end. The story goes to the Chronicles.');
   return {
-    adventurer, epilogue, verdict: verdict.line, events, xp, ...(levelReady ? { levelReady } : {}), gathered: t.gathered ?? 0, dealt: t.dealt ?? 0, ...(gained ? { gained } : {}), ...(storyOver ? { storyOver } : {}),
+    adventurer, epilogue, verdict: verdict.line, events, xp, ...(levelReady ? { levelReady } : {}), gathered: t.gathered ?? 0, dealt: t.dealt ?? 0, paused: setDown(t, storyOver, { horror: lost, clean }), ...(gained ? { gained } : {}), ...(storyOver ? { storyOver } : {}),
   };
 }

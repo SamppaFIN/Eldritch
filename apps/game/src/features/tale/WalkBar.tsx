@@ -8,7 +8,7 @@
  */
 import { useId, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { endCost, handLimit, handSize, untilNext } from '@es3/core';
+import { endCost, handLimit, handSize, taleActNeed, untilNext } from '@es3/core';
 import type { Adventurer, TaleState } from '@es3/core';
 import { Liquid } from './parts.js';
 import type { DemoWalk } from './useDemoWalk.js';
@@ -30,6 +30,10 @@ const CURTAINS = [0, 1, 2]
 export interface WalkBarProps {
   adventurer: Adventurer;
   tale: TaleState | null;
+  /** Between walks: today's tale, set down and waiting (BRDC-FAST-007). */
+  kept?: TaleState | null;
+  /** The walk was just ended: nothing begins by itself for a while. */
+  ended?: boolean;
   clockMs: number;
   walkedM: number;
   /** The *calm pace*: 80 m between cards, not 130. */
@@ -62,13 +66,13 @@ export interface WalkBarProps {
   onPocket?: () => void;
 }
 
-export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day' }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day' }: WalkBarProps) {
   const [why, setWhy] = useState(false);
   const gid = useId();
   // Ending the walk while the Shadow leads has a price, said before it is paid (BRDC-BALANCE-001).
   const cost = tale && !walk ? endCost(tale, a) : null;
   const until = tale && !tale.current && !a.ended ? untilNext(tale, clockMs, walkedM, calm) : null;
-  const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : testing ? 'Test mode' : 'Walking';
+  const where = walk ? `Demo · ${km(walk.distanceM)} / ${km(walk.totalM)} km${walk.done ? ' · walked' : ''}` : testing ? 'Test mode' : tale || !(kept || ended) ? 'Walking' : 'Walk ended';
 
   return (
     <div className="walk-bar" role="group" aria-label={walk ? 'Demo walk' : 'Walk'}>
@@ -106,7 +110,9 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
           <p className="walk-bar__next">
             {pocket ? 'In pocket · cards stack up' : `Next card ${until.share >= 1 ? 'any moment' : `≈ ${clock(until.ms)} · ${Math.ceil(until.m)} m`}`}
           </p>
-        ) : !tale && !a.ended ? (
+        ) : !tale && kept ? (
+          <p className="walk-bar__next">Act {kept.actsDone + 1} waits at {kept.clues}/{taleActNeed(kept)} clues</p>
+        ) : !tale && ended ? null : !tale && !a.ended ? (
           <p className="walk-bar__next">Walk, and a tale begins.</p>
         ) : a.ended && tale ? (
           <p className="walk-bar__next">The story is told. End the walk.</p>
@@ -130,7 +136,7 @@ export function WalkBar({ adventurer: a, tale, clockMs, walkedM, calm, onNext, o
         {a.ended || (tale && !canSkip) || (tale && stacked > 0 && !tale.current) ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
         ) : (
-          <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : 'Begin now'}</Liquid>
+          <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : kept ? `Go on with Act ${kept.actsDone + 1}` : 'Begin now'}</Liquid>
         )}
         {walk && !walk.done ? (
           <>

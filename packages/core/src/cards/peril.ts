@@ -33,7 +33,7 @@ export function perilOf(t: TaleState, a: Adventurer, card: Pick<EncounterCard, '
 }
 
 /** What ending the walk now would cost: the Shadow leads, and its win is a Horror. */
-export function endCost(t: Pick<TaleState, 'agendas' | 'actsDone' | 'horrorThisTale' | 'bossBeaten'>, a: Adventurer): 'horror' | 'story' | null {
-  if (t.bossBeaten || t.agendas <= t.actsDone || t.horrorThisTale >= HORROR_PER_TALE) return null;
+export function endCost(t: Pick<TaleState, 'agendas' | 'actsDone' | 'horrorThisTale' | 'bossBeaten' | 'settled'>, a: Adventurer): 'horror' | 'story' | null {
+  if (t.bossBeaten || t.settled?.lost || t.agendas <= t.actsDone || t.horrorThisTale >= HORROR_PER_TALE) return null;
   return lastNerve(a) ? 'story' : 'horror';
 }

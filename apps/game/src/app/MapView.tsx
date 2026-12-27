@@ -358,7 +358,7 @@ export function MapView({ onLeave }: MapViewProps) {
       {/* Spelled out, not imported: only a literal lets the build drop the panel (BRDC-SIM-002). */}
       {import.meta.env.DEV || import.meta.env.MODE === 'e2e' ? <PlaybackDev playback={playback} walked={trail.points} /> : null}
       {taleOn ? null : <PouchGain collected={latestGain(latestGain(collected, discovery.revealGain), aside.landsGain)} settings={settings} />}
-      {taleOn ? <TaleLayer distanceM={trail.distanceM} ready={trail.ready} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} point={point} settings={settings} onSettings={onSettingsChange} repository={repository} onDemoPosition={setDemoAt} onPlaces={setTalePlaces} onSight={setSight} onJournal={setTaleCards} onShow={(h3) => mapRef.current?.focusCell(h3, 0.12)} /> : null}
+      {taleOn ? <TaleLayer distanceM={trail.distanceM} ready={trail.ready} at={trail.points[trail.points.length - 1]?.t ?? clock.now()} now={clock.now} point={point} settings={settings} onSettings={onSettingsChange} repository={repository} onDemoPosition={setDemoAt} onPlaces={setTalePlaces} onSight={setSight} onJournal={setTaleCards} onShow={(h3) => mapRef.current?.focusCell(h3, 0.12)} /> : null}
 
       <SettingsMenu
         settings={settings}

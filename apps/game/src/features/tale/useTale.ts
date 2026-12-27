@@ -18,10 +18,10 @@
  * under the coming season's sky: winter, on the preview's own seed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { acceptRoll, buy, choose, follow, leaveHome, takeWith, replayPast, retryPast, crossReference, dismiss, endTale, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
+import { acceptRoll, buy, choose, follow, leaveHome, takeWith, replayPast, retryPast, crossReference, dismiss, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
 import type { Adventurer, ClassId, Counter, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
-import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, freshStory, retire, turnOver, visit, type Sky, type Story } from './taleFlow.js';
+import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, endWalk, freshStory, held, retire, turnOver, visit, waiting, type Sky, type Story } from './taleFlow.js';
 import { noteReplay, noteResult, noteRetry, replayable, retryable, type JournalEntry } from './journal.js';
 import type { QueuedCard } from './pocket.js';
 import { sendTale } from './seasonLink.js';
@@ -42,6 +42,11 @@ export interface UseTaleInput {
   ready?: boolean;
   /** The latest accepted fix's time, or the clock. */
   at: number;
+  /**
+   * The clock a tap goes by. `at` is the trail's last fix, and in the morning that is still
+   * yesterday's: a tale begun by it told yesterday's chapter again (BRDC-FAST-007).
+   */
+  now?: (() => number) | undefined;
   point: LatLng | null;
   sound: boolean;
   vibration: boolean;
@@ -63,6 +68,10 @@ const NO_JOURNAL: readonly JournalEntry[] = [];
 export interface TaleApi {
   adventurer: Adventurer | null;
   tale: TaleState | null;
+  /** Between walks: today's tale, waiting to go on. */
+  kept: TaleState | null;
+  /** Just ended: the next walk waits for a tap. */
+  held: boolean;
   ending: Ending | null;
   walkedM: number;
   /** The tale's own clock, for "how long until the next card". */
@@ -121,7 +130,7 @@ export function skyOf(season: Season | null): Sky {
   return { ...QUIET_SKY, seed: PREVIEW_SEED, winter: true, doom: season?.phase === 'open' ? season.doom : 0 };
 }
 
-export function useTale({ distanceM, ready = true, at, point, sound, vibration, calm = false, ns = '', repository = null, pocket = false, test = false }: UseTaleInput): TaleApi {
+export function useTale({ distanceM, ready = true, at, now, point, sound, vibration, calm = false, ns = '', repository = null, pocket = false, test = false }: UseTaleInput): TaleApi {
   const [story, setStory] = useState<Story>(() => {
     const a = loadAdventurer(ns);
     const saved = loadTale(distanceM, at, ns);
@@ -132,8 +141,11 @@ export function useTale({ distanceM, ready = true, at, point, sound, vibration, 
   });
   const [season, setSeason] = useState<Season | null>(null);
   const sky = { ...skyOf(season), test };
-  const here = useRef({ at, point, sky });
-  here.current = { at, point, sky };
+  const clock = () => Math.max(at, now?.() ?? at);
+  const tapAt = clock();
+  const here = useRef({ at: tapAt, point, sky });
+  // Read when tapped, not when drawn: the screen may have been open since before midnight.
+  here.current = { get at() { return clock(); }, point, sky };
 
   useEffect(() => {
     let live = true;
@@ -215,20 +227,13 @@ export function useTale({ distanceM, ready = true, at, point, sound, vibration, 
   const between = (f: (a: Adventurer) => Adventurer): void =>
     setStory((cur) => (cur.adventurer && !cur.saved.tale?.current ? { ...cur, adventurer: f(cur.adventurer) } : cur));
 
-  const end = useCallback(() => {
-    setStory((cur) => {
-      const a = cur.adventurer;
-      if (!a || !cur.saved.tale) return cur;
-      const e = endTale(cur.saved.tale, a, Math.random);
-      // The pocket's stack ends with its walk (Infinite 2026-12-15: cards left waiting kept
-      // the next walk's button from coming back).
-      return { ...cur, adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null, queue: [] }, idleFrom: cur.saved.walkedM };
-    });
-  }, []);
+  const end = useCallback(() => setStory((cur) => endWalk(cur, here.current.at)), []);
 
   return {
     adventurer: story.adventurer,
     tale,
+    kept: waiting(story, tapAt, sky),
+    held: !tale && held(story.saved, tapAt),
     ending: story.ending,
     walkedM: story.saved.walkedM,
     clockMs: story.saved.clockMs,

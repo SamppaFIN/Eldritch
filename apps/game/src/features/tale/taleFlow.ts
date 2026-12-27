@@ -7,10 +7,10 @@
  * winter's snowstorms and aurora (BRDC-WINTER-001), and the Reckoning (BRDC-DOOM-004).
  */
 import {
-  addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chapterOf, nemesisOf, openChapter, walkDay, chronicleOf, createAdventurer, drawEncounter, encounterDue,
+  addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chapterOf, nemesisOf, openChapter, walkDay, chronicleOf, createAdventurer, drawEncounter, encounterDue, endTale, goesOn, pickUp,
   PLACE_NAME, discoverPlace, familiarDays, inscribe, openBack, placeNear, placeReach, placeRows, remember, rest, routeKey, terrainAt, toneZone, visitPlace, winterWeather,
 } from '@es3/core';
-import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Step, Where } from '@es3/core';
+import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Step, TaleState, Where } from '@es3/core';
 import { taleAnchorSites } from './anchorSites.js';
 import { clockDelta, localDay, walkedDelta, type SavedTale } from './taleStore.js';
 import { keepPace, stack } from './pocket.js';
@@ -18,6 +18,14 @@ import { noteDraw } from './journal.js';
 
 /** Until the Worker opens Season 4 with its own seed (BRDC-RULESET-001). */
 export const PREVIEW_SEED = 's4-preview';
+
+/**
+ * A walk ended stays ended while you walk home (BRDC-FAST-007): for this long the next one waits
+ * for a tap. After it, walking begins a tale by itself, as always.
+ */
+export const END_HOLDS_MS = 30 * 60_000;
+/** Just ended, and not to begin by itself. A fix from before the end counts as held too. */
+export const held = (s: Pick<SavedTale, 'endedAt'>, at: number): boolean => s.endedAt != null && at - s.endedAt < END_HOLDS_MS;
 
 /** Metres walked, with no tale running, before the next tale starts by itself. */
 export const AUTO_BEGIN_M = 20;
@@ -76,10 +84,29 @@ function placesAfter(step: Step, saved: SavedTale, cell: string, day: string, de
   return { tale: { ...step.tale, current }, places: d.places };
 }
 
-/** A tale opens: the night's rest first, if a new day has come since the last one. */
+/** The day's tale, set down by an ended walk and still this walker's to go on with; or null. */
+export const waiting = (cur: Pick<Story, 'adventurer' | 'saved'>, at: number, sky: Pick<Sky, 'test'>): TaleState | null =>
+  !cur.saved.tale && cur.adventurer && goesOn(cur.saved.paused, cur.adventurer, localDay(at), sky.test) ? cur.saved.paused! : null;
+
+/** The walk ends: what it paid, and the tale set down for the day's next walk. */
+export function endWalk(cur: Story, at: number, rng: () => number = Math.random): Story {
+  const a = cur.adventurer;
+  if (!a || !cur.saved.tale) return cur;
+  const e = endTale(cur.saved.tale, a, rng);
+  // The pocket's stack ends with its walk (Infinite 2026-12-15: cards left waiting kept
+  // the next walk's button from coming back).
+  return { ...cur, adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null, queue: [], paused: e.paused, endedAt: at }, idleFrom: cur.saved.walkedM };
+}
+
+/** A tale opens: today's own, where it was set down; or the next, after the night's rest if a new day has come. */
 function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story {
   const a0 = cur.adventurer;
   if (!a0 || a0.ended) return cur;
+  const kept = waiting(cur, at, sky);
+  if (kept) {
+    const up = pickUp(kept, a0, cur.saved.clockMs, cur.saved.walkedM);
+    return { ...cur, adventurer: up.adventurer, saved: { ...cur.saved, tale: up.tale, paused: null, endedAt: null } };
+  }
   const day = localDay(at);
   // The day's rhythm (BRDC-GROW-004): the first walk brings a clue, the seventh day a relic.
   const w = walkDay(rest(a0, day), day);
@@ -90,7 +117,7 @@ function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story
     cls: a.cls, seed: sky.seed, day, zone: point ? toneZone(point.lat) : 'northern', fast: true, now: cur.saved.clockMs, distanceM: cur.saved.walkedM,
     ...(sky.winter ? { aurora: auroraOn(sky.seed, at).spell } : {}), ...(sky.reckoning ? { reckoning: true } : {}),
   });
-  return { ...cur, adventurer: a, saved: { ...cur.saved, tale } };
+  return { ...cur, adventurer: a, saved: { ...cur.saved, tale, paused: null, endedAt: null } };
 }
 
 /** A new fix: steps for the purse, the road remembered, a tale begun after 20 m, a card when one is due. */
@@ -108,6 +135,7 @@ export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = 
   const next = a && delta > 0 ? addSteps(a, delta) : a;
   const moved = { ...cur, adventurer: next, saved };
   if (!next || next.ended) return moved;
+  if (!s.tale && held(s, at)) return { ...moved, idleFrom: walkedM };
   if (!s.tale) return walkedM - cur.idleFrom >= AUTO_BEGIN_M ? openTale(moved, at, point, sky) : moved;
   if (s.tale.current || !point || !cell) return moved;
   // A fixed place within reach deals its own card, early; otherwise the deck, at its pace.
@@ -188,7 +216,7 @@ export function turnOver(cur: Story, sky: Sky): Story {
 /** Choosing a calling is the start of the story: the first tale opens with it, the heirloom in the bag. */
 export function create(cur: Story, name: string, cls: ClassId, at: number, point: LatLng | null, sky: Sky): Story {
   const a = createAdventurer(name, cls, localDay(at), cur.heirloom ?? undefined);
-  return openTale({ ...cur, adventurer: a, ending: null, heirloom: null }, at, point, sky);
+  return openTale({ ...cur, adventurer: a, ending: null, heirloom: null, saved: { ...cur.saved, paused: null, endedAt: null } }, at, point, sky);
 }
 
 /**
@@ -197,7 +225,7 @@ export function create(cur: Story, name: string, cls: ClassId, at: number, point
  * — distance and clock — carries on.
  */
 export const freshStory = (cur: Story): Story => ({
-  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, memory: {}, places: [], queue: [], journal: [] },
+  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, paused: null, endedAt: null, memory: {}, places: [], queue: [], journal: [] },
 });
 
 /** The story is told: one line in the Chronicles, and the item handed on (or none). */
@@ -206,6 +234,6 @@ export function retire(cur: Story, passed: string | undefined, at: number): Stor
   if (!a || !a.ended) return cur;
   return {
     ...cur, adventurer: null, ending: null, heirloom: passed ?? null, idleFrom: cur.saved.walkedM,
-    chronicles: inscribe(cur.chronicles, chronicleOf(a, localDay(at)), passed), saved: { ...cur.saved, tale: null },
+    chronicles: inscribe(cur.chronicles, chronicleOf(a, localDay(at)), passed), saved: { ...cur.saved, tale: null, paused: null, endedAt: null },
   };
 }

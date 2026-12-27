@@ -48,6 +48,8 @@ export interface TaleLayerProps {
   /** The trail has restored its run: until then its distance is not the walk's (`useTrail`). */
   ready?: boolean;
   at: number;
+  /** The clock on the wall, for what is tapped: `at` is the trail's last fix (BRDC-FAST-007). */
+  now?: () => number;
   point: LatLng | null;
   settings: Settings;
   onSettings: (s: Settings) => void;
@@ -72,6 +74,7 @@ interface StageProps {
   distanceM: number;
   ready: boolean;
   at: number;
+  now: (() => number) | undefined;
   point: LatLng | null;
   settings: Settings;
   onSettings: (s: Settings) => void;
@@ -87,12 +90,15 @@ interface StageProps {
   onShow?: ((h3: string) => void) | undefined;
 }
 
-function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight, onShow, onJournal }: StageProps) {
+function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSettings, repository, walk, onHold, onDemo, onAgain, onExit, onPlaces, onSight, onShow, onJournal }: StageProps) {
   const demo = walk !== null;
+  // What the screen calls today: the wall's clock, once the last fix is behind it.
+  const at = Math.max(fixAt, now?.() ?? fixAt);
   const demoDone = walk?.done ?? false;
   const { sound, vibration, calmPace: calm, testMode } = settings;
   const pocket = usePocket();
-  const api = useTale({ distanceM, ready, at, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket, test: testMode });
+  const api = useTale({ distanceM, ready, at: fixAt, now, point, sound, vibration, calm, ns, repository: demo ? null : repository, pocket: pocket.pocket, test: testMode });
+  const kept = demo ? null : api.kept; // the demo's next lap is a new walk, not the rest of this one
   useHallSync(api.chronicles, !demo); // every told story goes to the shared Hall of Fame (BRDC-HALL-004)
   useEffect(() => onJournal?.(marksOf(api.journal, Date.now())), [api.journal, onJournal]);
   // The place asked for in the Places list stays lit on the map until the walker stands there.
@@ -187,9 +193,9 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
     <>
       <div className="ark-fog" aria-hidden="true" />
       <TermSheet />
-      <TaleHud adventurer={a} tale={tale} weather={weather} aurora={aurora} />
+      <TaleHud adventurer={a} tale={tale ?? kept} weather={weather} aurora={aurora} />
       <WalkBar
-        adventurer={a} tale={tale} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
+        adventurer={a} tale={tale} kept={kept} ended={api.held} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
         onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} walk={walk} onAgain={onAgain} onExit={onExit}
         canSkip={demo || settings.testMode || previewOn()} testing={settings.testMode && !demo} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
         needs={needsYou(tale, api.queue.length)} light={light}
@@ -229,7 +235,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
           <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
-          <NightLedger adventurer={a} test={testMode} />
+          <NightLedger adventurer={a} kept={kept} test={testMode} />
           {ending.events.some((e) => !e.startsWith('Tonight:')) ? <ul className="tale-events">{ending.events.filter((e) => !e.startsWith('Tonight:')).map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           <TaleLevel adventurer={a} onRaise={raise} />
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
@@ -243,7 +249,7 @@ function TaleStage({ ns, distanceM, ready, at, point, settings, onSettings, repo
   );
 }
 
-export function TaleLayer({ distanceM, ready = true, at, point, settings, onSettings, repository, onDemoPosition, onPlaces, onSight, onShow, onJournal }: TaleLayerProps) {
+export function TaleLayer({ distanceM, ready = true, at, now, point, settings, onSettings, repository, onDemoPosition, onPlaces, onSight, onShow, onJournal }: TaleLayerProps) {
   // `?s4=demo` opens straight into a fresh demo.
   const [demo, setDemo] = useState(() => {
     const asked = demoAsked();
@@ -263,7 +269,7 @@ export function TaleLayer({ distanceM, ready = true, at, point, settings, onSett
     setRun((r) => r + 1);
     setDemo(true);
   };
-  const feed = demo ? { distanceM: walk.distanceM, ready: true, at: walk.at, point: walk.point } : { distanceM, ready, at, point };
+  const feed = demo ? { distanceM: walk.distanceM, ready: true, at: walk.at, now: undefined, point: walk.point } : { distanceM, ready, at, now, point };
 
   return (
     <>

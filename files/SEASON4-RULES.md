@@ -38,6 +38,12 @@ rakenne**. Nimet, tekstit ja grafiikka ovat omia (`BRDC-S4-000` kohta 6).
 | **Loppukortti** | Tulee aina, ilman testiä. Palkinto, jos yksikin akti valmistui, muuten +1 XP |
 | **Tuomio** | Jos Varjo kääntyi useammin kuin akteja valmistui, seikkailija saa kauhukortin |
 
+**Kävelyn päättäminen** (`BRDC-FAST-007`, `resume.ts`): päivän tarina jää kesken, ei ala alusta.
+Saman päivän seuraava kävely jatkaa samasta aktista: johtolangat, Varjo, haavat, Seuraaja ja
+käytetyt kyvyt säilyvät. Jokainen päätös maksaa vain sen, mikä on uutta edellisen jälkeen, joten
+viisi lyhyttä kävelyä antaa saman kuin yksi pitkä. Uusi päivä avaa seuraavan luvun, ja sen aktit
+alkavat ensimmäisestä. Päätetty kävely ei jatku itsestään 30 minuuttiin, jotta kotimatka on rauhassa.
+
 **Kohtauskortti:** kuvaus ja 2–3 tietä, joilla on kullakin oma hinta ja palkinto
 (`BRDC-STORY-011`, `deals.ts`):
 

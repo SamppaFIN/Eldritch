@@ -67,7 +67,7 @@ export const MADNESS: readonly MadnessCard[] = [
 ];
 
 export const EPILOGUES: readonly EpilogueCard[] = [
-  { id: 'home-again', won: true, title: 'Home Again', text: 'The tale is told. The streetlights look ordinary, which is suspicious, but you will take it.' },
+  { id: 'home-again', won: true, title: 'Home Again', text: 'The walk is over. The streetlights look ordinary, which is suspicious, but you will take it.' },
   { id: 'terminal-sleeps', won: true, title: 'The Terminal Sleeps', text: 'The terminal lights go out one by one. Tuulikki locks the door behind you and, for the first time, smiles.' },
   { id: 'number-moved-up', won: false, title: 'The Number Moved Up', text: 'You did not win tonight, but you were not called either. Your ticket now says a slightly higher number. Tuulikki calls that progress.' },
   { id: 'kept-waiting', won: false, title: 'Kept Waiting', text: 'The queue moved without you tonight. That is fine. The queue is patient. So, it turns out, are you.' },
