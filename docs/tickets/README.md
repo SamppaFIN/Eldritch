@@ -709,6 +709,7 @@ iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
 | 4 | [BRDC-EVENT-003](BRDC-EVENT-003.md) | ✅ Hauskoja välitapahtumia | M | STORY-011 |
 | 5 | [BRDC-IOS-001](BRDC-IOS-001.md) | ✅ iPhone: kuvake ja ohje. Oikeaa sovellusta ei tehdä | S + L | APK-002 |
 | + | [BRDC-FAST-007](BRDC-FAST-007.md) | ✅ Päätetty kävely jatkuu samana päivänä samasta aktista | S–M | LORE-010 |
+| + | [BRDC-STATS-002](BRDC-STATS-002.md) | ✅ Välitilastot päivien väliin | S–M | FAST-007 |
 
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`
 

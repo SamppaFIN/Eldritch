@@ -22,6 +22,7 @@ import { acceptRoll, buy, choose, follow, leaveHome, takeWith, replayPast, retry
 import type { Adventurer, ClassId, Counter, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
 import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, endWalk, freshStory, held, retire, turnOver, visit, waiting, type Sky, type Story } from './taleFlow.js';
+import { daysFrom, type DayRow } from './days.js';
 import { noteReplay, noteResult, noteRetry, replayable, retryable, type JournalEntry } from './journal.js';
 import type { QueuedCard } from './pocket.js';
 import { sendTale } from './seasonLink.js';
@@ -64,6 +65,7 @@ export interface UseTaleInput {
 const NO_PLACES: readonly TalePlace[] = [];
 const NO_QUEUE: readonly QueuedCard[] = [];
 const NO_JOURNAL: readonly JournalEntry[] = [];
+const NO_DAYS: readonly DayRow[] = [];
 
 export interface TaleApi {
   adventurer: Adventurer | null;
@@ -82,6 +84,8 @@ export interface TaleApi {
   queue: readonly QueuedCard[];
   /** Every card dealt on the walk and how it came out (`journal.ts`). */
   journal: readonly JournalEntry[];
+  /** The walking days behind the walker (`days.ts`). */
+  days: readonly DayRow[];
   /** Turn over the oldest stacked card. */
   turnOver: () => void;
   sky: Sky;
@@ -133,7 +137,8 @@ export function skyOf(season: Season | null): Sky {
 export function useTale({ distanceM, ready = true, at, now, point, sound, vibration, calm = false, ns = '', repository = null, pocket = false, test = false }: UseTaleInput): TaleApi {
   const [story, setStory] = useState<Story>(() => {
     const a = loadAdventurer(ns);
-    const saved = loadTale(distanceM, at, ns);
+    const old = loadTale(distanceM, at, ns);
+    const saved = old.days ? old : { ...old, days: daysFrom(old.journal ?? [], a, old.tale?.id) };
     return {
       adventurer: a ? rest(a, localDay(Date.now())) : null, saved, ending: null, idleFrom: saved.walkedM,
       chronicles: loadChronicles(ns), heirloom: loadHeirloom(ns),
@@ -244,6 +249,7 @@ export function useTale({ distanceM, ready = true, at, now, point, sound, vibrat
     places: story.saved.places ?? NO_PLACES,
     queue: story.saved.queue ?? NO_QUEUE,
     journal: story.saved.journal ?? NO_JOURNAL,
+    days: story.saved.days ?? NO_DAYS,
     turnOver: () => {
       unlockAudio();
       setStory((cur) => turnOver(cur, here.current.sky));

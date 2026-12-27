@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.44.0",
+    "date": "2026-12-27",
+    "notes": [
+      "Between the days: before a new day’s chapter, one page counts the last day beside your whole story — cards met, tests passed, monsters beaten, places visited, acts, and what you got.",
+      "When a walk ends, today’s count is there too: how many cards you met, and how many tests you passed.",
+      "Days you walked before this version are counted from your Journal."
+    ]
+  },
+  {
     "version": "0.43.1",
     "date": "2026-12-27",
     "notes": [
