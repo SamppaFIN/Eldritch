@@ -34,6 +34,10 @@ export const earn = (s: Earned, n: number): Earned => ({
 
 export const canLevel = (a: Adventurer): boolean => !a.ended && a.xp >= xpForNext(a) && levelChoices(a).length > 0;
 
+/** Every point of experience the story has paid, the levels' price included. */
+export const xpInAll = (a: Pick<Adventurer, 'xp' | 'levels'>): number =>
+  Array.from({ length: a.levels }, (_, i) => xpForNext({ levels: i })).reduce((n, x) => n + x, a.xp);
+
 /** What a level can raise: an attribute under the cap, or the mind. */
 export function levelChoices(a: Adventurer): LevelChoice[] {
   const attrs: LevelChoice[] = ATTRIBUTES.filter((k) => a.attrs[k] < ATTR_CAP);

@@ -125,11 +125,14 @@ test('the demo walk: tap a calling, the phone walks the lake, cards come (Infini
 
   // Out of the demo, the real story is untouched: still no walker chosen.
   // At ×16 the next card can open over the button on a busy machine: answer it, then leave.
+  // A slow click can have left already: then there is no button to try again.
+  const out = page.getByRole('heading', { name: 'Who walks tonight?' });
   await expect(async () => {
+    if (await out.isVisible()) return;
     if (await card.isVisible()) await resolve(page);
     await page.getByRole('button', { name: 'Exit demo' }).click({ timeout: 1_500 });
   }).toPass({ timeout: 60_000 });
-  await expect(page.getByRole('heading', { name: 'Who walks tonight?' })).toBeVisible();
+  await expect(out).toBeVisible();
   await expect(page.getByRole('group', { name: 'Demo walk' })).toHaveCount(0);
 });
 

@@ -40,6 +40,7 @@ import { TalePastCard } from './TalePastCard.js';
 import { useSoundscape } from '../sound/useSoundscape.js';
 import { lightOf, needsYou, sunElevation, type Light } from './ambient.js';
 import { useCardGestures } from './useCardGestures.js';
+import { TaleDays } from './TaleDays.js';
 import { TalePrelude } from './TalePrelude.js';
 import { useHallSync } from './useHall.js';
 
@@ -115,6 +116,7 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
   const { adventurer: a, tale, ending, sky } = api;
   useSoundscape(tale, settings); // the drone, the bells and the narrator (BRDC-SOUND-001)
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
+  const [daysRead, setDaysRead] = useState<string | null>(null);
   const [packView, setPackView] = useState<PackView | null>(null);
   const [grown, setGrown] = useState<Adventurer | null>(null);
   // A level chosen gets its moment: a card, a cue (BRDC-GROW-006).
@@ -149,6 +151,10 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
   const welcomeKey = a ? `${a.cls}:${a.born ?? ''}` : '';
   const welcome = !!a && !!tale && !a.ended && tale.encounters === 0 && welcomed !== welcomeKey;
   const prelude = a && tale && tale.encounters === 0 && preludeRead !== tale.id ? preludeOf(tale.prelude) : undefined;
+  // A new day's chapter opens after the days behind it (BRDC-STATS-002); not on the same day's
+  // next walk, nor after a walk that met no card: a page of noughts says nothing.
+  const lastDay = api.days[api.days.length - 1];
+  const between = !!prelude && !tale?.again && !!lastDay?.cards;
   const told = !!a?.ended && !tale && !ending;
   // A card is read standing still: the demo walker waits while one is open.
   const held = !a || welcome || !!prelude || !!tale?.current || !!ending || packOpen || told || !!past;
@@ -214,8 +220,11 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
         <TaleWelcome adventurer={a} tale={tale} calm={calm} seasoned={api.chronicles.length > 0} onReady={(name) => { if (name !== a.name) api.rename(name); saveNow(`${ns}tale-welcomed`, welcomeKey); setWelcomed(welcomeKey); }} />
       ) : null}
 
-      {prelude && tale && !packOpen && !welcome ? (
+      {prelude && tale && !packOpen && !welcome ? between && daysRead !== tale.id ? (
+        <TaleDays adventurer={a} tale={tale} days={api.days} onGo={() => setDaysRead(tale.id)} />
+      ) : (
         <TalePrelude
+          brief={between}
           prelude={prelude} tale={tale} adventurer={a} weather={weather} aurora={aurora} test={testMode}
           onKind={(k) => {
             onSettings({ ...settings, calmPace: k.calm, narrator: k.narrator });
@@ -235,7 +244,7 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
           <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
-          <NightLedger adventurer={a} kept={kept} test={testMode} />
+          <NightLedger adventurer={a} kept={kept} row={lastDay} test={testMode} />
           {ending.events.some((e) => !e.startsWith('Tonight:')) ? <ul className="tale-events">{ending.events.filter((e) => !e.startsWith('Tonight:')).map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           <TaleLevel adventurer={a} onRaise={raise} />
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>

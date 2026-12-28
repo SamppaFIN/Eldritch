@@ -15,6 +15,7 @@ import { taleAnchorSites } from './anchorSites.js';
 import { clockDelta, localDay, walkedDelta, type SavedTale } from './taleStore.js';
 import { keepPace, stack } from './pocket.js';
 import { noteDraw } from './journal.js';
+import { dayEnded } from './days.js';
 
 /** Until the Worker opens Season 4 with its own seed (BRDC-RULESET-001). */
 export const PREVIEW_SEED = 's4-preview';
@@ -93,9 +94,10 @@ export function endWalk(cur: Story, at: number, rng: () => number = Math.random)
   const a = cur.adventurer;
   if (!a || !cur.saved.tale) return cur;
   const e = endTale(cur.saved.tale, a, rng);
+  const days = dayEnded(cur.saved.days ?? [], cur.saved.journal ?? [], cur.saved.tale, e.adventurer);
   // The pocket's stack ends with its walk (Infinite 2026-12-15: cards left waiting kept
   // the next walk's button from coming back).
-  return { ...cur, adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null, queue: [], paused: e.paused, endedAt: at }, idleFrom: cur.saved.walkedM };
+  return { ...cur, adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null, queue: [], paused: e.paused, endedAt: at, days }, idleFrom: cur.saved.walkedM };
 }
 
 /** A tale opens: today's own, where it was set down; or the next, after the night's rest if a new day has come. */
@@ -216,7 +218,7 @@ export function turnOver(cur: Story, sky: Sky): Story {
 /** Choosing a calling is the start of the story: the first tale opens with it, the heirloom in the bag. */
 export function create(cur: Story, name: string, cls: ClassId, at: number, point: LatLng | null, sky: Sky): Story {
   const a = createAdventurer(name, cls, localDay(at), cur.heirloom ?? undefined);
-  return openTale({ ...cur, adventurer: a, ending: null, heirloom: null, saved: { ...cur.saved, paused: null, endedAt: null } }, at, point, sky);
+  return openTale({ ...cur, adventurer: a, ending: null, heirloom: null, saved: { ...cur.saved, paused: null, endedAt: null, days: [] } }, at, point, sky);
 }
 
 /**
@@ -225,7 +227,7 @@ export function create(cur: Story, name: string, cls: ClassId, at: number, point
  * — distance and clock — carries on.
  */
 export const freshStory = (cur: Story): Story => ({
-  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, paused: null, endedAt: null, memory: {}, places: [], queue: [], journal: [] },
+  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, paused: null, endedAt: null, memory: {}, places: [], queue: [], journal: [], days: [] },
 });
 
 /** The story is told: one line in the Chronicles, and the item handed on (or none). */

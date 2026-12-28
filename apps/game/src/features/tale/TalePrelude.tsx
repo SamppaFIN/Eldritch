@@ -24,9 +24,11 @@ export interface TalePreludeProps {
   onWalk: () => void;
   /** Test mode: a chapter for every tale (BRDC-SIM-004). */
   test?: boolean;
+  /** The days behind were read just now (`TaleDays`): no greeting and no last night again. */
+  brief?: boolean;
 }
 
-export function TalePrelude({ prelude, tale, adventurer: a, weather, aurora, onKind, onMonster, onWalk, test = false }: TalePreludeProps) {
+export function TalePrelude({ prelude, tale, adventurer: a, weather, aurora, onKind, onMonster, onWalk, test = false, brief = false }: TalePreludeProps) {
   const cls = classOf(a.cls);
   const colour = { '--calling': CALLING[a.cls].colour } as CSSProperties;
   const sky = [
@@ -36,10 +38,10 @@ export function TalePrelude({ prelude, tale, adventurer: a, weather, aurora, onK
   return (
     <TaleFrame kind="prelude" id={prelude.id} titleId="tale-prelude-title" head="Prelude" side={<span className="tale-who" style={colour}>{cls.name}</span>}>
       {/* A returning walker is greeted first; the kind of walk stays right under the story (BRDC-UI2030-005). */}
-      {a.tales > 0 ? <TaleSince adventurer={a} tale={tale} /> : null}
+      {a.tales > 0 && !brief ? <TaleSince adventurer={a} tale={tale} /> : null}
       <TaleChapter adventurer={a} tale={tale} titleId="tale-prelude-title" test={test} />
       <TaleWalkKind onPick={onKind} />
-      {a.tales > 0 ? null : <TaleSince adventurer={a} tale={tale} />}
+      {a.tales > 0 && !brief ? null : <TaleSince adventurer={a} tale={tale} brief={brief} />}
       <TaleMonster adventurer={a} onOpen={onMonster} />
       {sky ? <p className="tale-note pack-sky">{sky}</p> : null}
       <TaleMore label="More about tonight">

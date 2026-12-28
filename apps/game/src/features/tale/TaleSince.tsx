@@ -6,10 +6,11 @@ import type { CSSProperties } from 'react';
 import { KEEP_CARDS, STREAK_WEEK, canLevel, chapterOf, dayWord, gainedWithEffect, nextIsTomorrow, relicOf, streakDots, taleActNeed, xpForNext } from '@es3/core';
 import { artUrl } from './cardArt.js';
 import type { Adventurer, TaleState } from '@es3/core';
+import type { DayRow } from './days.js';
 
-export function TaleSince({ adventurer: a, tale }: { adventurer: Adventurer; tale: TaleState }) {
-  const n = a.lastNight;
-  const back = a.tales > 0;
+export function TaleSince({ adventurer: a, tale, brief = false }: { adventurer: Adventurer; tale: TaleState; /** The greeting and last night were on the page before (`TaleDays`). */ brief?: boolean }) {
+  const n = brief ? undefined : a.lastNight;
+  const back = a.tales > 0 && !brief;
   const today = tale.id.slice(0, 10);
   const streak = a.streak?.count ?? 0;
   const lines = [
@@ -90,7 +91,7 @@ export function tally(names: readonly string[]): string {
 }
 
 /** The night's ledger (Claude Design board 5): what the walk paid, and the level bar. */
-export function NightLedger({ adventurer: a, kept = null, test = false }: { adventurer: Adventurer; /** Today's tale, when it can still go on (BRDC-FAST-007). */ kept?: TaleState | null; test?: boolean }) {
+export function NightLedger({ adventurer: a, kept = null, row, test = false }: { adventurer: Adventurer; /** The day's cards, counted (BRDC-STATS-002). */ row?: DayRow | undefined; /** Today's tale, when it can still go on (BRDC-FAST-007). */ kept?: TaleState | null; test?: boolean }) {
   const n = a.lastNight;
   if (!n) return null;
   const need = xpForNext(a);
@@ -100,6 +101,8 @@ export function NightLedger({ adventurer: a, kept = null, test = false }: { adve
   return (
     <section className="night-ledger" aria-label="What you got today">
       <p className="night-ledger__head">What you got today</p>
+      {row?.cards ? <p><span>Cards met</span><strong>{row.cards}</strong></p> : null}
+      {row?.tests ? <p><span>Tests passed</span><strong>{row.passed} of {row.tests}</strong></p> : null}
       <p><span>Experience</span><strong>+{n.xp} XP</strong></p>
       <p><span>Acts finished</span><strong>{n.acts}</strong></p>
       {n.kept.length ? <p><span>Kept tonight</span><strong className="night-ledger__gold">{tally(n.kept.map(title))}</strong></p> : null}

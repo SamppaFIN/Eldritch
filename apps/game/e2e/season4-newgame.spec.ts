@@ -26,8 +26,8 @@ async function setTestMode(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Close' }).click();
 }
 
-/** Play the open card to its end; true if an act was finished on it. */
-async function playCard(page: Page): Promise<boolean> {
+/** Play the open card to its end; the acts finished on it. */
+async function playCard(page: Page): Promise<number> {
   const walkOn = page.getByRole('button', { name: 'Walk on' });
   for (let i = 0; i < 8 && !(await walkOn.isVisible()); i += 1) {
     const keep = page.getByRole('button', { name: 'Keep it' });
@@ -44,8 +44,10 @@ async function playCard(page: Page): Promise<boolean> {
     expect(a.y + a.height).toBeLessThanOrEqual(w.y + 1);
     await shot(page, 'r1-act');
   }
+  // The Shadow's turn stands in the same place, and is no act.
+  const finished = await page.locator('.tale-sheet .tale-act:not(.tale-act--dark)').count();
   await walkOn.click();
-  return had;
+  return finished;
 }
 
 /** One evening in test mode, from the prelude to the epilogue. */
@@ -56,7 +58,7 @@ async function evening(page: Page, cards: number): Promise<{ verdict: string; ac
     const next = page.getByRole('button', { name: 'Next card →' });
     if (!(await next.isVisible())) break; // the last monster beaten: the tale is over
     await next.click();
-    if (await playCard(page)) acts += 1;
+    acts += await playCard(page);
   }
   const end = page.getByRole('button', { name: 'End the walk' });
   const epilogue = page.locator('.tale-sheet[data-kind="epilogue"]');
@@ -95,7 +97,12 @@ test('test mode deals cards without a step; the verdict is said again; a new gam
   await expect(page.locator('.tale-chapter')).toHaveAttribute('aria-label', 'Chapter 2 of 7');
   const first = await evening(page, 9);
   await page.getByRole('button', { name: 'Begin now' }).click();
-  await expect(page.locator('.tale-since')).toContainText(`Earlier today · ${first.verdict}`);
+  // Between the tales, what the last one came to (BRDC-STATS-002).
+  const between = page.locator('.tale-sheet[data-kind="prelude"]');
+  await expect(between).toContainText(`Earlier today: ${first.verdict}`);
+  await expect(between.getByRole('row', { name: /^Acts finished/ })).toHaveText(`Acts finished${first.acts}${first.acts}`);
+  await shot(page, 'r1-days');
+  await page.getByRole('button', { name: 'On to Chapter 3' }).click();
   await shot(page, 'r1-prelude');
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
 
