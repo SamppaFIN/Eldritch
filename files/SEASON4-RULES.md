@@ -38,6 +38,10 @@ rakenne**. Nimet, tekstit ja grafiikka ovat omia (`BRDC-S4-000` kohta 6).
 | **Loppukortti** | Tulee aina, ilman testiä. Palkinto, jos yksikin akti valmistui, muuten +1 XP |
 | **Tuomio** | Jos Varjo kääntyi useammin kuin akteja valmistui, seikkailija saa kauhukortin |
 
+**Lempeä alku** (`BRDC-BALANCE-002`, `horrorCap`): ensimmäisen kierroksen luvuissa 1 ja 2 yksi kävely
+antaa enintään yhden kauhukortin, sen jälkeen enintään kaksi. Raja koskee mielen murtumista ja
+Varjon voittamaa iltaa yhdessä.
+
 **Kävelyn päättäminen** (`BRDC-FAST-007`, `resume.ts`): päivän tarina jää kesken, ei ala alusta.
 Saman päivän seuraava kävely jatkaa samasta aktista: johtolangat, Varjo, haavat, Seuraaja ja
 käytetyt kyvyt säilyvät. Jokainen päätös maksaa vain sen, mikä on uutta edellisen jälkeen, joten

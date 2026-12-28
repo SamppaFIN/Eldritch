@@ -7,7 +7,7 @@
  * The numbers are read from the rules, so a balance change never leaves a page lying.
  */
 import {
-  ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, HAND_MAX, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_TURNS,
+  ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, GENTLE_CHAPTERS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, HAND_MAX, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_TURNS,
   SHOP_PRICES, STREAK_WEEK, XP_ACT, XP_BOSS, XP_FIRST, XP_NIGHT, XP_STEP, XP_TEST, mythosCost,
 } from '@es3/core';
 import type { HelpEntry } from './help.js';
@@ -56,7 +56,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
     title: 'Mind, Horror and Insanity',
     body: [
       `Mind is what you have left tonight; it starts between ${MIND_BASE} and ${MIND_BASE + 3}, by calling.`,
-      `When Mind reaches zero it breaks: a Horror card goes face down and Mind comes back to a third. At most ${HORROR_PER_TALE} break in one walk.`,
+      `When Mind reaches zero it breaks: a Horror card goes face down and Mind comes back to a third. It breaks at most ${HORROR_PER_TALE} times in one walk, and only once in each of your first ${GENTLE_CHAPTERS} chapters.`,
       `An evening the Shadow wins leaves a Horror card too. At ${HORROR_FLIP} Horror the cards turn over and one stays as madness: Insanity rises by one and the madness gives you a goal to live with. A night\'s rest gives back ${OVERNIGHT_MIND} Mind. Horror heals only at a shrine, or a card washed away after a clean tale; Insanity never heals.`,
       `This is a hard story and many walkers do not see its end; the card warns you when one miss could be the last. At ${INSANITY_END} Insanity the story is told. The adventurer goes into the Chronicles, hands one thing on, and someone new walks from where they stood.`,
     ],

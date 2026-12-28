@@ -6,7 +6,7 @@
  * Pure.
  */
 import { HORROR_FLIP, INSANITY_END } from './adventurer.js';
-import { HORROR_PER_TALE, taleShadowThreshold } from './tale.js';
+import { horrorCap, taleShadowThreshold } from './tale.js';
 import { worstBlow } from './foefx.js';
 import { foeOf } from './ways.js';
 import type { Adventurer, EncounterCard, TaleState } from './types.js';
@@ -27,13 +27,13 @@ export function worstMiss(t: Pick<TaleState, 'shadow' | 'cls' | 'relics' | 'cycl
 export type Peril = 'now' | 'near' | null;
 
 export function perilOf(t: TaleState, a: Adventurer, card: Pick<EncounterCard, 'kind' | 'foe'>): Peril {
-  // A walk takes at most two Horrors; past them the mind bends but does not break.
-  if (!lastNerve(a) || t.horrorThisTale >= HORROR_PER_TALE) return null;
+  // A walk takes at most two Horrors, one in the first chapters; past them the mind bends but does not break.
+  if (!lastNerve(a) || t.horrorThisTale >= horrorCap(t)) return null;
   return a.mind <= worstMiss(t, card) ? 'now' : 'near';
 }
 
 /** What ending the walk now would cost: the Shadow leads, and its win is a Horror. */
-export function endCost(t: Pick<TaleState, 'agendas' | 'actsDone' | 'horrorThisTale' | 'bossBeaten' | 'settled'>, a: Adventurer): 'horror' | 'story' | null {
-  if (t.bossBeaten || t.settled?.lost || t.agendas <= t.actsDone || t.horrorThisTale >= HORROR_PER_TALE) return null;
+export function endCost(t: Pick<TaleState, 'agendas' | 'actsDone' | 'horrorThisTale' | 'bossBeaten' | 'settled' | 'chapter' | 'cycle'>, a: Adventurer): 'horror' | 'story' | null {
+  if (t.bossBeaten || t.settled?.lost || t.agendas <= t.actsDone || t.horrorThisTale >= horrorCap(t)) return null;
   return lastNerve(a) ? 'story' : 'horror';
 }

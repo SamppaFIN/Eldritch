@@ -11,7 +11,7 @@ import { EPILOGUES, KEEP_CARDS } from './content/keep.js';
 import { verdictOf } from './hints.js';
 import { setDown, unmetFinale } from './resume.js';
 import { seeded } from './rng.js';
-import { CLEAN_ACTS, HORROR_PER_TALE } from './tale.js';
+import { CLEAN_ACTS, horrorCap } from './tale.js';
 import { type Adventurer, type EpilogueCard, type TaleState } from './types.js';
 
 /** The seventh chapter's own ends (BRDC-STORY-002, play-test v0.23.0 finding 2). */
@@ -63,7 +63,7 @@ export function endTale(t: TaleState, a: Adventurer, rng: () => number): Ending 
   const night = had ? 0 : Math.max(1, XP_NIGHT - (t.xpEarned ?? 0));
   adventurer = { ...adventurer, xp: adventurer.xp + night };
   const xp = (t.xpEarned ?? 0) + night;
-  const lost = t.agendas > t.actsDone && t.horrorThisTale < HORROR_PER_TALE && !adventurer.ended && !had?.lost;
+  const lost = t.agendas > t.actsDone && t.horrorThisTale < horrorCap(t) && !adventurer.ended && !had?.lost;
   const clean = !lost && t.actsDone >= CLEAN_ACTS && adventurer.horror > 0 && !had?.clean && !(had?.lost && t.agendas > t.actsDone);
   if (lost) {
     const h = gainHorror(adventurer, rng);

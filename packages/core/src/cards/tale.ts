@@ -38,6 +38,10 @@ export const SHADOW_TURNS = 5;
 /** However many rounds have been walked, the Shadow never turns sooner than this. */
 export const SHADOW_LEAST = 3;
 export const HORROR_PER_TALE = 2;
+/** The first round begins gently: a walk in these chapters takes at most one Horror (BRDC-BALANCE-002). */
+export const GENTLE_CHAPTERS = 2;
+export const horrorCap = (t: Pick<TaleState, 'chapter' | 'cycle'>): number =>
+  (t.cycle ?? 1) === 1 && (t.chapter ?? 1) <= GENTLE_CHAPTERS ? 1 : HORROR_PER_TALE;
 export const CLEAN_ACTS = 3;
 export const PRESS_FIND = 0.3;
 export const SPELL_PRICE = 1 / 3;
@@ -73,7 +77,7 @@ export function hurt(s: Step, n: number, rng: () => number, events: string[], wh
   const lost = Math.max(0, n);
   let tale: TaleState = s.tale;
   if (!lost) return s;
-  const allow = s.tale.horrorThisTale < HORROR_PER_TALE;
+  const allow = s.tale.horrorThisTale < horrorCap(s.tale);
   const bagged = bagFirst({ tale, adventurer: s.adventurer }, lost, events);
   tale = bagged.tale;
   const c = loseMind(bagged.adventurer, lost, rng, allow);
