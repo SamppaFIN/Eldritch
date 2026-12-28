@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.43.3",
+    "date": "2026-12-28",
+    "notes": [
+      "When a retired kingdom gets only its plain record, you can have its chronicle told on your own device. A small language model is downloaded once, and only if you ask for it. Nothing about your kingdom is sent anywhere."
+    ]
+  },
+  {
     "version": "0.43.2",
     "date": "2026-12-28",
     "notes": [
