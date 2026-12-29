@@ -1,6 +1,6 @@
 {
   "name": "eldritch-sanctuary-v3",
-  "version": "0.45.2",
+  "version": "0.46.1",
   "private": true,
   "type": "module",
   "description": "GPS territory-capture game. Walk a closed loop, claim the land inside it.",
@@ -22,6 +22,7 @@
     "e2e": "pnpm --filter @es3/game e2e",
     "playtest": "pnpm --filter @es3/game playtest",
     "sim:tale": "node scripts/sim-tale.mjs",
+    "cards:pairs": "node scripts/card-pairs.mjs",
     "lint:lines": "node scripts/check-line-limit.mjs"
   },
   "devDependencies": {

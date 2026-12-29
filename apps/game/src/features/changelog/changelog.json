@@ -1,11 +1,20 @@
 [
   {
-    "version": "0.45.2",
+    "version": "0.46.1",
     "date": "2026-12-29",
     "notes": [
       "If you set out from the same door every day, the same place no longer opens every walk. A place that has given you its card stays quiet for a week by itself.",
       "You can still ask it: stand there and open Places, once a day as before. The Places button now says “here” when you are at one.",
       "In pocket mode a place you pass twice waits in the stack once."
+    ]
+  },
+  {
+    "version": "0.46.0",
+    "date": "2026-12-29",
+    "notes": [
+      "Your story holds together now. About every third card answers one you have met before, and says so: which day it was, and how it went.",
+      "Prints like the ones you followed on Tuesday, a second glove without a hand in it, the queue coming round again. There are more than a hundred such links to find.",
+      "Everything a card remembers comes from your own journal, on your own phone. No connection is needed."
     ]
   },
   {

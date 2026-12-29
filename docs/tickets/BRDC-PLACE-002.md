@@ -6,7 +6,7 @@
 | **Effort** | S–M |
 | **Lähde** | Pelitesti v0.44.0, löydös 1 · Infinite 2026-12-29: *"korjaa korttien toisto"* |
 | **Riippuvuudet** | PLACE-001, ANCHOR-001 |
-| **Status** | `done` 2026-12-29 (v0.45.2) — kentällä kokeilematta |
+| **Status** | `done` 2026-12-29 (v0.46.1) — kentällä kokeilematta |
 
 ## 🔴 RED
 

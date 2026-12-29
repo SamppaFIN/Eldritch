@@ -17,6 +17,7 @@ import { seeded, weighted } from './rng.js';
 import { promised } from './itemfx.js';
 import { bossFor, isBoss } from './bosses.js';
 import { noteMet, unmetFirst } from './memory.js';
+import { answers, threaded } from './thread.js';
 import { noteSign, signFor } from './signs.js';
 import { applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf } from './ways.js';
@@ -54,7 +55,7 @@ export interface Where {
   place?: TalePlaceKind;
 }
 
-function fromDeck(t: TaleState, met: readonly string[] | undefined, r: () => number, terrain: TerrainKind | undefined, first = false): EncounterCard {
+function fromDeck(t: TaleState, met: readonly string[] | undefined, r: () => number, terrain: TerrainKind | undefined, first = false, roll = 1): EncounterCard {
   // A new adventurer's first card is a scene that pays, and finds never come twice in a row (play-test 2026-12-09, finding 2).
   const last = t.seen.length ? ENCOUNTERS.find((c) => c.id === t.seen[t.seen.length - 1]) : undefined;
   const drawn = weighted(MIX, r());
@@ -63,7 +64,8 @@ function fromDeck(t: TaleState, met: readonly string[] | undefined, r: () => num
   // Monsters come in tiers: small ones first, bigger ones once acts are done ("kerroksittain").
   const tiered = kind === 'monster' ? ofKind.filter((c) => foeOf(c).tier <= 1 + t.actsDone) : ofKind;
   const fresh = (tiered.length ? tiered : ofKind).filter((c) => !t.seen.includes(c.id));
-  const pool = unmetFirst(fresh.length ? fresh : ofKind.length ? ofKind : ENCOUNTERS.filter((c) => c.kind === kind), met);
+  const unmet = unmetFirst(fresh.length ? fresh : ofKind.length ? ofKind : ENCOUNTERS.filter((c) => c.kind === kind), met);
+  const pool = threaded(unmet, met, t.seen, roll);
   const weights = Object.fromEntries(pool.map((c, i) => [i, terrain && CARD_TERRAIN[c.id]?.includes(terrain) ? TERRAIN_WEIGHT : 1]));
   return pool[Number(weighted(weights, r()))]!;
 }
@@ -83,7 +85,8 @@ export function drawEncounter(
   const last = t.seen[t.seen.length - 1];
   const light = fixed ? undefined : interludeFor(t, a0, last && taleCard(last)?.kind, seeded(`${t.seed}:light:${a0.tales}:${key}:${t.encounters}`));
   const set = fixed ?? signFor(t, a0) ?? bossFor(t, terrain) ?? light;
-  const card = set ?? fromDeck(t, a0.met, r, terrain, a0.tales === 0 && t.encounters === 0);
+  const card = set ?? fromDeck(t, a0.met, r, terrain, a0.tales === 0 && t.encounters === 0, seeded(`${t.seed}:thread:${a0.tales}:${key}:${t.encounters}`)());
+  const thread = set ? undefined : answers(card.id, a0.met, t.seen);
   let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : set ? a0 : noteMet(a0, card.id);
   const outwalk = hasAbility(t.cls, 'pace-count') ? OUTWALK_M_SURVEYOR : OUTWALK_M;
   if (card === light) {
@@ -127,7 +130,7 @@ export function drawEncounter(
   s = shadowCheck(s, rng, events);
   const old = comesBack(s, rng, events);
   s = old.s;
-  const back = old.back ? { back: old.back } : {};
+  const back = { ...(old.back ? { back: old.back } : {}), ...(thread ? { thread } : {}) };
   if (card.kind === 'find' && card.boon) {
     const b = applyBoon(s, card.boon, events);
     return { adventurer: b.adventurer, tale: { ...b.tale, current: { cardId: card.id, phase: 'result', diff, pass: true, message: card.pass, events, ...back } } };

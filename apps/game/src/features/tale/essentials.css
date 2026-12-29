@@ -92,6 +92,18 @@ details.tale-new summary { display: flex; align-items: center; flex-wrap: wrap; 
 /* The Shadow turning, on its own line beside a finished act (BRDC-HUD-022). */
 .tale-act--dark { color: var(--danger); border-color: var(--danger); background: color-mix(in oklch, var(--danger) 10%, var(--ark-night)); }
 
+/* The card answers an earlier one (BRDC-STORY-015). The picture gives way to it, so the ways stay where they were. */
+.tale-thread { margin: 0; padding-left: 10px; border-left: 2px solid var(--ark-blood); font-style: italic; font-size: var(--text-sm); line-height: 1.35; color: var(--ark-ink); }
+.tale-thread small { display: block; font-style: normal; font-size: 0.86rem; opacity: 0.8; }
+:root[data-tale] .tale-sheet:has(.tale-thread) .tale-art img { max-height: 10vh; object-position: 50% 50%; }
+/* Short phones: the day and the card; how it went stays in the Journal. */
+@media (max-height: 640px) {
+  :root[data-tale] .tale-sheet:has(.tale-thread) .tale-art img { max-height: 5vh; }
+  .tale-thread__did { display: none; }
+  /* A monster's might needs the corner more than the card's number does. */
+  .tale-sheet:has(.tale-thread):has(.tale-art__note) .tale-side { display: none; }
+}
+
 /* Death is seen coming (BRDC-BALANCE-001). */
 .tale-peril { margin: 0; padding: 8px 12px; border-left: 3px solid var(--ark-blood); border-radius: 4px; background: var(--ark-night); color: var(--ark-blood); font-weight: 700; }
 .walk-bar__cost { margin: 0; font-size: 0.95rem; color: var(--ark-blood); }

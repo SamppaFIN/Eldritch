@@ -240,7 +240,7 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
 
       {past ? (
         <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={closePastCard} narrate={settings.narrator} onNarrateAlways={() => onSettings({ ...settings, narrator: true })} adventurer={a} onReplay={api.replay} />
-      ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} onShelf={() => { api.walkOn(); setPackView('backshelf'); }} /> : null}
+      ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} now={at} onShelf={() => { api.walkOn(); setPackView('backshelf'); }} /> : null}
 
       {ending && !packOpen && !grown ? (
         <TaleFrame kind="epilogue" id={ending.epilogue.id} titleId="tale-end-title" head="Epilogue" side={a.name}>
