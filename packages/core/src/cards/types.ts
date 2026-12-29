@@ -180,6 +180,8 @@ export interface Adventurer {
   streak?: { count: number; last: string };
   /** The last monsters met and beaten (`nemesis.ts`). */
   bestiary?: Record<string, { met: number; beaten: number }>;
+  /** Cards dealt from the deck in this story, the newest last (`memory.ts`). */
+  met?: string[];
   /** Interludes met since they last all came round, and answers that may still come back (`interludes.ts`). */
   laughs?: string[];
   owed?: { id: string; way: number; on: number }[];

@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.45.1",
+    "date": "2026-12-29",
+    "notes": [
+      "The deck remembers your whole story now, not only today. A card you have not met comes first, and an old one returns only when every one of its kind has been dealt."
+    ]
+  },
+  {
     "version": "0.45.0",
     "date": "2026-12-29",
     "notes": [
