@@ -19,6 +19,7 @@ import { Linked } from './TaleTerms.js';
 import type { SigilKind } from './sigil.js';
 import type { TaleApi } from './useTale.js';
 import { artFor } from './cardArt.js';
+import { threadNote } from './thread.js';
 import { TaleInterlude } from './TaleInterlude.js';
 import { TaleThen, TwoRolls, outcomeTone } from './TaleThen.js';
 import { Changes, TaleMore, WaysHead, useDetails } from './TaleDetails.js';
@@ -67,7 +68,7 @@ export function Milestones({ acts, turned, tale }: { acts: readonly string[]; tu
 /** A bad line gets a coral bullet, a good one green (play-test v0.21.1, finding 8). */
 const tone = (e: string): 'bad' | undefined => (/^Shadow −/.test(e) ? undefined : /−|\blost\b|wins this tale|follows|turns a page|breaks|misses you not|You miss|Shadow \+|face down|madness|wakes something/.test(e) ? 'bad' : undefined);
 
-export function TaleCard({ tale, adventurer, api, onShelf }: { tale: TaleState; adventurer: Adventurer; api: TaleApi; /** A shop's card opens its back shelf. */ onShelf?: () => void }) {
+export function TaleCard({ tale, adventurer, api, now, onShelf }: { tale: TaleState; adventurer: Adventurer; api: TaleApi; now: number; /** A shop's card opens its back shelf. */ onShelf?: () => void }) {
   const p = tale.current;
   const card = p ? taleCard(p.cardId) : undefined;
   const [extras, setExtras] = useState<Extras>({});
@@ -90,6 +91,8 @@ export function TaleCard({ tale, adventurer, api, onShelf }: { tale: TaleState; 
   const spellDice = spellDiceOf(tale, adventurer, card);
   const extraDice = (extras.skill ? 1 : 0) + (extras.spell ? spellDice : 0) + (extras.mythos ? 2 : 0);
   const shortByOne = p.need !== undefined && p.successes === p.need - 1 && tale.clues > 0;
+  // The card answers one from before: said once, when it comes.
+  const thread = !p.fight && !p.back && (p.phase === 'choose' || card.kind === 'find') ? threadNote(p, api.journal, now) : null;
   const peril = p.phase === 'choose' ? perilOf(tale, adventurer, card) : null;
   const landmark = card.id.startsWith('anchor-');
   const deepPockets = classOf(tale.cls).ability.id === 'deep-pockets';
@@ -133,6 +136,7 @@ export function TaleCard({ tale, adventurer, api, onShelf }: { tale: TaleState; 
       {/* Read once, when the card comes; after the roll it waits in What happened (BRDC-UI2030-006). */}
       {p.phase === 'choose' && !p.fight ? <p className="tale-text">{card.text}</p> : null}
       {p.back && !p.fight && (p.phase === 'choose' || card.kind === 'find') ? <p className="tale-note tale-back">{p.back}</p> : null}
+      {thread ? <p className="tale-thread">{thread.line}{thread.past ? <small>{thread.past}{thread.did ? <span className="tale-thread__did"> {thread.did}</span> : null}</small> : null}</p> : null}
       {p.phase === 'choose' && !p.fight ? <Changes events={p.events} /> : null}
       {p.phase === 'choose' && sign ? <p className="tale-note">Win any way, and you learn how it is fought in chapter 7. Learned so far: {lessons(adventurer, tale.cycle ?? 1).length}.</p> : null}
       {p.phase === 'choose' && peril ? <p className="tale-peril">{peril === 'now' ? 'A miss here can end this story.' : 'Your mind will not bear another break: at 0 Mind this story ends.'}</p> : null}

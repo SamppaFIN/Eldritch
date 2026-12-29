@@ -20,6 +20,7 @@ export * from './route.js';
 export * from './ways.js';
 export { fight, foeLine } from './combat.js';
 export { INTERLUDE_CARDS } from './interludes.js';
+export { threadLine } from './thread.js';
 export { goesOn, pickUp } from './resume.js';
 export { TOLL_STEPS, mightNow, mightText, roundsOf, worstBlow } from './foefx.js';
 export * from './terms.js';

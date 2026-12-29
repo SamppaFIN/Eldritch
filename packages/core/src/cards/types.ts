@@ -247,6 +247,8 @@ export interface PendingEncounter {
   first?: FirstBeat;
   /** An old answer that came back with this card, in its own words (`interludes.ts`). */
   back?: string;
+  /** The earlier card of this story that this one answers (`thread.ts`). */
+  thread?: string;
   /** The way taken in the second beat. */
   thenIndex?: number;
   /** A card played again from the Journal (`retry.ts`): the entry it settles. */

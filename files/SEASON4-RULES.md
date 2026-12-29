@@ -107,6 +107,14 @@ yhteiset neljä, eikä sama tule kahdesti yhdellä kävelyllä; viidellä uudell
 Enintään yksi kävelyllä, useimmin kovan kortin jälkeen (30 %, muuten 6 %). Osa vastauksista palaa
 seuraavalla kävelyllä.
 
+### Pakan muisti ja punainen lanka (BRDC-CARD-008, BRDC-STORY-015)
+
+- Kortti, jota tässä tarinassa ei ole nähty, tulee ennen nähtyä. Kun lajin kaikki kortit on nähty, palaavat
+  ne, joiden näkemisestä on pisin aika.
+- Joka kolmas pakan kortti haetaan niistä, jotka vastaavat aiempaan korttiin. Kortti sanoo yhteyden ja
+  kertoo päiväkirjasta, milloin aiempi tuli ja miten siinä kävi. Noppiin lanka ei vaikuta.
+- Paikat, enteet, loppuhirviö ja välitapahtumat eivät kuulu kumpaankaan.
+
 ## 4. Mieli, kauhu ja hulluus
 
 - Mielen yläraja on 3 + Maltti: +1, kun Maltti on 1, 3 ja 5 (`maxMind`). Aluksi siis 4 tai 5.
