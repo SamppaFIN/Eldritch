@@ -73,7 +73,7 @@ todennäköisyydellä löytö, hintana epäonnistuessa −1 Mieli.
 | Kohtaus | 55 % | valinnan mukaan, 1–2 | johtolanka / Mieli tai haava |
 | Olento | 18 % | Rohkeus 2 | häviö: **Seuraaja** vie −1 Mielen joka kohtauksessa, kunnes se kukistetaan tai kävelet sen karkuun (35 % per väli, reipas kävely riittää) |
 | Kauhu | 12 % | Vakaus 1–2 | häviö: −2 Mieli |
-| Löytö | 10 % | ei testiä | esine, taito tai loitsu |
+| Löytö | 10 % | ei testiä | esine, taito tai loitsu; viidellä löydöllä oma antinsa (`BRDC-LORE-012`): +2 Mieltä, kauhu pois, myytoskortti, +2 johtolankaa tai lyhty |
 | Portti | 5 % | Tarkkaavaisuus 2 | Toinen maailma: +2 johtolankaa ja löytö / −2 Mieli |
 
 **Varjo** (agenda): kasvaa yhdellä jokaisesta kohtauksesta ja epäonnistumisesta. Kynnys on 5,
@@ -96,10 +96,12 @@ pelataan ennen askelia.
 nopan lisää loppuhirviötä vastaan. Loppuhirviö kestää kahdeksan osumaa.
 
 **Kaupungin hirviöt** (`BRDC-MONSTER-002`): kymmenellä hirviöllä on kullakin yksi oma sääntö, joka
-lukee kortissa, esimerkiksi *hears no words: spells do nothing here*.
+lukee kortissa, esimerkiksi *hears no words: spells do nothing here*. Kolmella pienellä lisää
+(`BRDC-LORE-012`): hansikas vie johtolangan Mielen sijaan, kohtelias ei lyö ensimmäisellä
+kierroksella, ja lumilyhty palaa itsestään osuman verran joka kierros.
 
 **Toinen hetki** (`BRDC-LORE-011`) on jokaisella kohtauksella oma. Kauhuilla ja ikkunoilla on lajinsa
-yhteiset neljä, eikä sama tule kahdesti yhdellä kävelyllä.
+yhteiset neljä, eikä sama tule kahdesti yhdellä kävelyllä; viidellä uudella on omansa (`BRDC-LORE-012`).
 
 **Välitapahtuma** (`BRDC-EVENT-003`) on kevyt hetki: kaksi vastausta, ei noppia, ei Varjon askelta.
 Enintään yksi kävelyllä, useimmin kovan kortin jälkeen (30 %, muuten 6 %). Osa vastauksista palaa

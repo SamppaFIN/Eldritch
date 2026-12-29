@@ -55,7 +55,8 @@ export interface EncounterCard {
 /** What a monster does besides hitting (Infinite 2026-12-05, "PIENEMMÄT HIRVIÖT"). */
 export type FoeSpecial =
   | 'calls-help' | 'eats-item' | 'mist' | 'reads-on' | 'wakes' | 'shifts' | 'deep' | 'dream'
-  | 'grows' | 'brittle' | 'shy' | 'toll' | 'magnet' | 'deaf' | 'mends' | 'passes' | 'mirrors' | 'patient'; // foefx.ts
+  | 'grows' | 'brittle' | 'shy' | 'toll' | 'magnet' | 'deaf' | 'mends' | 'passes' | 'mirrors' | 'patient'
+  | 'thief' | 'polite' | 'burns'; // foefx.ts
 
 export interface Foe {
   /** Mind a blow of it costs. */

@@ -68,9 +68,13 @@ describe('a route walked before (BRDC-FAST-001)', () => {
     let gained = 0;
     for (let i = 0; i < 60; i++) {
       const s = drawEncounter(tale(), hero(), `road${i}`, 0, 0, 0, fixed(0.5), { familiar: 5 });
-      gained += s.adventurer.mythos ?? 0;
-      expect(drawEncounter(tale(), hero(), `road${i}`, 0, 0, 0, fixed(0.5)).adventurer.mythos ?? 0).toBe(0);
-      expect(drawEncounter(tale(), hero({ mythos: MYTHOS_HELD }), `road${i}`, 0, 0, 0, fixed(0.5), { familiar: 5 }).adventurer.mythos).toBe(MYTHOS_HELD);
+      gained += (s.adventurer.mythos ?? 0) - (taleCard(s.tale.current!.cardId)!.boon?.mythos ?? 0);
+      // A find of its own may be a Mythos card (`puddle-card`); the road itself gives none.
+      const fresh = drawEncounter(tale(), hero(), `road${i}`, 0, 0, 0, fixed(0.5));
+      expect(fresh.adventurer.mythos ?? 0).toBe(taleCard(fresh.tale.current!.cardId)!.boon?.mythos ?? 0);
+      expect(fresh.tale.current!.events.join()).not.toMatch(/road remembers/);
+      const full = drawEncounter(tale(), hero({ mythos: MYTHOS_HELD }), `road${i}`, 0, 0, 0, fixed(0.5), { familiar: 5 });
+      expect(full.adventurer.mythos).toBe(MYTHOS_HELD + (taleCard(full.tale.current!.cardId)!.boon?.mythos ?? 0));
     }
     expect(gained).toBeGreaterThan(15);
     expect(gained).toBeLessThan(45);

@@ -40,7 +40,7 @@ import { CASTLE_CORE_LAYER, CASTLE_HALO_LAYER, setCastleData } from '../territor
 import { QUEST_MARK_LAYER, setQuestData } from '../territory/QuestMarkers.js';
 import { useAwakening } from './useAwakening.js';
 import { useHearthTour } from './useHearthTour.js';
-import { useCameraFollow } from './useCameraFollow.js';
+import { moveTo, useCameraFollow } from './useCameraFollow.js';
 import { useNationTap } from './useNationTap.js';
 import { useAccuracyRing } from './useAccuracyRing.js';
 import { CameraControl } from './CameraControl.js';
@@ -375,7 +375,7 @@ export const MapCanvas = forwardRef<MapHandle, MapCanvasProps>(function MapCanva
     focusHere,
     focusCell: (h3, up = 0) => {
       unfollow();
-      map?.flyTo({ center: cellCentre(h3), zoom: Math.max(map.getZoom(), 17), offset: [0, -up * map.getContainer().clientHeight] });
+      map?.[moveTo()]({ center: cellCentre(h3), zoom: Math.max(map.getZoom(), 17), offset: [0, -up * map.getContainer().clientHeight] });
     },
   }), [focusHere, unfollow, map]);
 

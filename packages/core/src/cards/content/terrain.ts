@@ -57,7 +57,13 @@ export const CARD_TERRAIN: Readonly<Record<string, readonly TerrainKind[]>> = {
   'downward-telescope': ['hill', ...OPEN],
   'allotment-light': [...OPEN, 'forest'],
   'slow-clock': TOWN,
+  'stiff-washing': [...TOWN, 'plain'],
+  'unskied-track': [...WILD, ...OPEN],
+  'last-calendar-door': TOWN,
+  'ice-road-sign': [...WATER, 'marsh'],
   // monsters
+  'pocket-glove': [...TOWN, 'coast'],
+  'snow-lantern': [...WILD, ...OPEN],
   'grug-ice': WATER,
   stamp: TOWN,
   'ticket-machine': TOWN,

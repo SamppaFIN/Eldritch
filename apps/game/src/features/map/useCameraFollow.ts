@@ -20,6 +20,9 @@ const prefersReduced = (): boolean =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** The move that keeps an `offset`: with motion reduced `flyTo` turns into a jump that forgets it; `easeTo` arrives at once and keeps it. */
+export const moveTo = (): 'easeTo' | 'flyTo' => (prefersReduced() ? 'easeTo' : 'flyTo');
+
 export interface UseCameraFollowOptions {
   map: MlMap | null;
   ready: boolean;

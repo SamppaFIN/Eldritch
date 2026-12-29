@@ -60,6 +60,9 @@ export const SPECIAL_TEXT: Readonly<Record<FoeSpecial, string>> = {
   passes: 'It is here for one round only. What you knock loose is yours: a clue for every hit. It does not follow.',
   mirrors: 'Its blow is your own: as much Mind as the hits you land, unless they finish it.',
   patient: 'It never strikes. Every round it stands, the Shadow moves: +1.',
+  thief: 'It steals what you know: its blow takes a clue in place of Mind, while you have one.',
+  polite: 'After you: it does not strike in the first round.',
+  burns: 'It burns down by itself: a hit for every round it stands.',
   dream: 'Not a body: you fight it with Composure, a spell gives a die more, and holding your ground tires it: a hit.',
 };
 

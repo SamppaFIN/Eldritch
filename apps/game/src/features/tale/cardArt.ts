@@ -1,7 +1,7 @@
 /**
  * Each card's picture (Claude Design board "Eldritch – käyttöliittymädesign 2026", boards
  * 9 and 10): every monster and the three last monsters have their own scene under the
- * aurora; every other card shows its kind's. Static SVG in public/art.
+ * aurora, and so do the night's twenty cards; every other card shows its kind's. Static SVG in public/art.
  */
 const OWN: ReadonlySet<string> = new Set([
   'cultist-seven', 'hungry-ghoul', 'fog-gas', 'over-read-librarian', 'sleepless-guard', 'stamp', 'patient-one', 'ticket-machine',
@@ -9,6 +9,10 @@ const OWN: ReadonlySet<string> = new Set([
   'overdue-notice', 'icicle-chorister', 'reading-room-thing', 'toll-goose', 'mill-magnet', 'deaf-conductor', 'slush-heap',
   'last-tram', 'ice-double', 'queue-itself',
   'boss-envoy', 'boss-deep', 'boss-dream',
+  // The night's twenty (BRDC-LORE-012): every one its own, whatever its kind.
+  'lost-minute', 'uncast-shadows', 'stiff-washing', 'unskied-track', 'last-calendar-door', 'ice-road-sign', 'street-forecast',
+  'snow-on-one', 'stair-light', 'tonights-photograph', 'bottle-machine', 'square-revolving-door',
+  'warm-grating', 'doing-well', 'puddle-card', 'chalk-arrows', 'lantern-on-nail', 'pocket-glove', 'after-you', 'snow-lantern',
 ]);
 
 const KINDS: ReadonlySet<string> = new Set(['scene', 'horror', 'find', 'gate', 'monster', 'interlude']);

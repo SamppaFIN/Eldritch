@@ -117,7 +117,7 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
     s = slip.s;
     if (roll.pass || slip.fired) return done(s, card, index, roll, rng, false, 'You get away. Nothing follows. Nothing is gained, either.', events);
     // One line and one price for a failed escape (play-test 2026-12-09 v0.21.1, finding 3).
-    return lost(s, card, index, roll, rng, events, card.fail);
+    return lost(s, card, index, roll, rng, events, card.fail, foe.special !== 'polite' || f.round > 1);
   }
   if (way.id === 'defend') {
     blocked = roll.pass;
@@ -192,6 +192,8 @@ export function fight(t: TaleState, a: Adventurer, index: number, extras: Extras
   const end = roundEnds(s, foe, f, landed, events);
   s = end.s;
   f = end.f;
+  // The lantern can burn out before you put it out.
+  if (f.wounds >= f.toughness) return won(s, card, index, roll, f, rng, events);
   if (f.round >= ROUNDS) {
     events.push('It slips back into the dark.');
     return lost(s, card, index, roll, rng, events, card.fail, false);

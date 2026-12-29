@@ -18,6 +18,7 @@ import { rollTest, type Roll } from '../rules/investigator.js';
 import { THENS, type Then, type ThenKind } from './content/thens.js';
 import { SCENE_BEATS } from './content/beats.js';
 import { TOWN_BEATS } from './content/beats-town.js';
+import { NIGHT_BEATS } from './content/beats-night.js';
 import type { Beats } from './content/beat.js';
 import { XP_TEST, earn } from './growth.js';
 import { grant } from './offer.js';
@@ -29,7 +30,7 @@ import type { Adventurer, EncounterCard, PendingEncounter, TaleState } from './t
 export const twoStage = (card: Pick<EncounterCard, 'kind' | 'options'>): boolean =>
   (card.kind === 'scene' || card.kind === 'horror' || card.kind === 'gate') && card.options.length > 0;
 
-const OWN: Readonly<Record<string, Beats>> = { ...SCENE_BEATS, ...TOWN_BEATS };
+const OWN: Readonly<Record<string, Beats>> = { ...SCENE_BEATS, ...TOWN_BEATS, ...NIGHT_BEATS };
 const side = (passed: boolean): 'pass' | 'fail' => (passed ? 'pass' : 'fail');
 /** Where a card without its own beats starts in its kind's four. */
 const usual = (card: Pick<EncounterCard, 'id' | 'kind'>, passed: boolean, of: number): number => hashString(`${card.id}:${side(passed)}`) % of;

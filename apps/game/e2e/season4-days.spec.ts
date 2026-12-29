@@ -18,7 +18,8 @@ test('the day ends with its count, and the next one opens on both days', async (
   const id = await page.evaluate(() => (JSON.parse(window.localStorage.getItem('es3:tale-current')!) as { d: { tale: { id: string } } }).d.tale.id);
   const e = (n: number, cardId: string, result: string) => ({ key: `${id}:${n}`, cardId, at: null, time: Date.now(), chapter: 1, result });
   const before = { id: `${new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)}:0`, chapter: 1, cards: 8, tests: 6, passed: 3, monsters: 1, beaten: 0, places: 1, acts: 1, xp: 9, kept: ['crowbar'] };
-  await deal(page, { encounters: 5, actsDone: 2, clues: 1, current: null, xpEarned: 11, kept: ['ice-pick', 'ice-pick'] }, { acts: 3, xp: 8, levels: 1 }, {
+  // The picks are in the pack: the walk's own prize, drawn at its end, is then never a third one.
+  await deal(page, { encounters: 5, actsDone: 2, clues: 1, current: null, xpEarned: 11, kept: ['ice-pick', 'ice-pick'] }, { acts: 3, xp: 8, levels: 1, items: ['ice-pick', 'ice-pick'] }, {
     days: [before],
     journal: [e(1, '', 'pass'), e(2, '', 'fail'), e(3, 'place-window', 'pass'), e(4, 'anchor-statue', 'pass'), e(5, '', 'pass')],
   });

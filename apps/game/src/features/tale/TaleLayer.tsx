@@ -7,7 +7,7 @@
  * walker of its own and keeps its own save; the story underneath is the same code.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { cellAt, PLACE_NAME, HORROR_FLIP, INSANITY_END, auroraOn, load, saveNow, mythosFor, preludeOf, winterWeather } from '@es3/core';
+import { cellAt, PLACE_NAME, HORROR_FLIP, INSANITY_END, auroraOn, canLevel, load, saveNow, mythosFor, preludeOf, winterWeather } from '@es3/core';
 import type { Adventurer, GameRepository, LatLng, LevelChoice } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
@@ -194,6 +194,8 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
   // Tomorrow's paper: the season's own, or the coming one's from its seed (play-test finding 7).
   const tomorrow = mythosFor(api.season ?? { seed: sky.seed, opensAt: 0 }, at + DAY_MS).headline;
   const card = !packOpen && tale?.current;
+  // What else the night brought. A level already chosen is not waiting any more.
+  const news = (ending?.events ?? []).filter((e) => !e.startsWith('Tonight:') && (canLevel(a) || !e.startsWith('A level is ready')));
 
   return (
     <>
@@ -238,14 +240,14 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
         <TalePastCard entry={past} tale={tale} now={at} onRetry={api.retry} onClose={closePastCard} narrate={settings.narrator} onNarrateAlways={() => onSettings({ ...settings, narrator: true })} adventurer={a} onReplay={api.replay} />
       ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} onShelf={() => { api.walkOn(); setPackView('backshelf'); }} /> : null}
 
-      {ending && !packOpen ? (
+      {ending && !packOpen && !grown ? (
         <TaleFrame kind="epilogue" id={ending.epilogue.id} titleId="tale-end-title" head="Epilogue" side={a.name}>
           <p className={`tale-outcome tale-outcome--${ending.epilogue.won ? 'pass' : ending.verdict.startsWith('A short tale') ? 'even' : 'fail'}`}>{ending.verdict}</p>
           <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
           <p className="tale-text">{ending.epilogue.text}</p>
           {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
           <NightLedger adventurer={a} kept={kept} row={lastDay} test={testMode} />
-          {ending.events.some((e) => !e.startsWith('Tonight:')) ? <ul className="tale-events">{ending.events.filter((e) => !e.startsWith('Tonight:')).map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
+          {news.length ? <ul className="tale-events">{news.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
           <TaleLevel adventurer={a} onRaise={raise} />
           <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
           {tomorrow && !ending.storyOver ? <p className="tale-truth"><strong>Tomorrow’s paper.</strong> {tomorrow}</p> : null}

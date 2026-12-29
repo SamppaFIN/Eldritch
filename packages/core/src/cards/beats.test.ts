@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createAdventurer } from './adventurer.js';
 import { SCENE_BEATS } from './content/beats.js';
 import { TOWN_BEATS } from './content/beats-town.js';
+import { NIGHT_BEATS } from './content/beats-night.js';
 import { ENCOUNTERS } from './content/encounters.js';
 import { OMENS } from './content/omens.js';
 import { TOWN_SCENES } from './content/townscenes.js';
@@ -12,12 +13,16 @@ import { thenOf } from './twostage.js';
 /** BRDC-LORE-011: every scene has its own second beat, and an evening never repeats an ending. */
 const words = (s: string): number => s.split(/\s+/).filter(Boolean).length;
 const scenes = ENCOUNTERS.filter((c) => c.kind === 'scene');
-const beats = Object.entries({ ...SCENE_BEATS, ...TOWN_BEATS });
+const beats = Object.entries({ ...SCENE_BEATS, ...TOWN_BEATS, ...NIGHT_BEATS });
 
 describe('second beats from the card’s own world', () => {
   it('fifteen new scenes, and every scene has its own beats', () => {
     expect(TOWN_SCENES).toHaveLength(15);
-    expect(beats.map(([id]) => id).sort()).toEqual(scenes.map((c) => c.id).sort());
+    // The night's horrors and windows have their own as well (BRDC-LORE-012); the older ones share.
+    const own = beats.map(([id]) => id);
+    expect(own.filter((id) => scenes.some((c) => c.id === id)).sort()).toEqual(scenes.map((c) => c.id).sort());
+    expect(new Set(own).size).toBe(own.length);
+    expect(own.every((id) => ENCOUNTERS.some((c) => c.id === id && c.options.length > 0))).toBe(true);
     for (const c of TOWN_SCENES) {
       expect(OMENS[c.id], c.id).toBeTruthy();
       expect(c.options, c.id).toHaveLength(3);

@@ -712,6 +712,8 @@ iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
 | + | [BRDC-FAST-007](BRDC-FAST-007.md) | ✅ Päätetty kävely jatkuu samana päivänä samasta aktista | S–M | LORE-010 |
 | + | [BRDC-BALANCE-002](BRDC-BALANCE-002.md) | ✅ Kaksi ensimmäistä lukua ovat lempeämpiä | S | BALANCE-001 |
 | + | [BRDC-STATS-002](BRDC-STATS-002.md) | ✅ Välitilastot päivien väliin | S–M | FAST-007 |
+| + | [BRDC-LORE-012](BRDC-LORE-012.md) | ✅ Kaksikymmentä uutta korttia sinne, missä pakka on ohuin | M–L | LORE-011, MONSTER-002 |
+| + | [BRDC-GROW-007](BRDC-GROW-007.md) | ✅ Valittu taso näkyy heti | XS | GROW-001 |
 
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`
 

@@ -55,7 +55,10 @@ describe('what a card changed, added up (BRDC-UI2030-006)', () => {
         const e = p.events;
         expect(at(e, 'clues'), e.join(' | ')).toBe((t.gathered ?? 0) - (before.t.gathered ?? 0));
         // Mind says it whole unless it broke, was already full, or came as the card's reward.
-        const broke = a.horror !== before.a.horror || a.madness.length !== before.a.madness.length;
+        // A find can take back the horror card the Follower dealt a moment before (BRDC-LORE-012).
+        const turned = a.madness.length !== before.a.madness.length;
+        const broke = a.horror > before.a.horror || turned || e.some((x) => x.startsWith('Your mind breaks'));
+        if (a.horror < before.a.horror && !turned) expect(labels([...e]), e.join(' | ')).toContain('Horror eased');
         if (!broke && !t.offer && p.gained !== 'mind' && a.mind < maxMind(a) && before.a.mind < maxMind(a)) {
           if (a.mind < before.a.mind) hurtCards += 1;
           expect(at(e, 'mind'), e.join(' | ')).toBe(a.mind - before.a.mind);

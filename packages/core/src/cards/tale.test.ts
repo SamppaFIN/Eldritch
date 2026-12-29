@@ -70,7 +70,8 @@ describe('drawing', () => {
       if (taleCard(s.tale.current!.cardId)!.kind === 'find') found = s;
     }
     expect(found!.tale.current!.phase).toBe('result');
-    expect(found!.tale.current!.gained).toBeDefined();
+    const paid = found!.tale.current!;
+    expect(!!paid.gained || !!taleCard(paid.cardId)!.boon).toBe(true);
     const bitten = drawEncounter(tale({ follower: true, lastDistanceM: 0 }), hero(), 'k', 0, 100, 0, fixed(0.5));
     expect(bitten.adventurer.mind).toBe(maxMind(hero()) - 1);
     const fled = drawEncounter(tale({ follower: true, lastDistanceM: 0 }), hero(), 'k', 0, 400, 0, fixed(0.5));
