@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { choose, follow, createAdventurer } from '@es3/core';
+import { ANCHOR_SITES, cellAt, choose, follow, createAdventurer } from '@es3/core';
 import type { LatLng } from '@es3/core';
-import { QUIET_SKY, advance, drawNow, turnOver, type Story } from './taleFlow.js';
+import { QUIET_SKY, advance, drawNow, turnOver, visit, type Story } from './taleFlow.js';
 import { QUEUE_MAX, stack } from './pocket.js';
 import { marksOf, noteResult } from './journal.js';
+import { taleAnchorSites } from './anchorSites.js';
 
 const A: LatLng = { lat: 61.4729, lng: 23.7258 };
 const T0 = Date.UTC(2026, 11, 11, 17);
@@ -47,6 +48,38 @@ describe('pocket mode: cards stack, then turn over one by one (Infinite 2026-12-
     expect(t.saved.tale?.lastAt).toBe(before.lastAt);
     expect(t.saved.journal?.[0]?.time).toBe(T0 + 6 * 60_000);
     expect(turnOver(t, QUIET_SKY)).toBe(t); // a card on the table: nothing more turns over
+  });
+
+  it('a place passed twice is stacked once, and only a card turned over quiets it (BRDC-PLACE-002)', () => {
+    const home = { h3: cellAt(A), kind: 'mythos' as const, day: '2026-12-01', visited: '2026-12-01' };
+    const w = walking();
+    // The town's own place beside it has spoken this week: the found one is next.
+    const start: Story = { ...w, adventurer: { ...w.adventurer!, anchors: Object.fromEntries(ANCHOR_SITES.map((id) => [id, '2026-12-11'])) }, saved: { ...w.saved, places: [home] } };
+    const back = advance(advance(start, fix(400, 6, true)), fix(800, 12, true));
+    expect(back.saved.queue!.map((q) => q.where.place)).toEqual(['mythos', undefined]);
+    // Never turned over, it keeps its card; turned over, it is quiet for the week.
+    expect(back.saved.places).toEqual([home]);
+    const read = turnOver(back, QUIET_SKY);
+    expect(read.saved.tale?.current?.cardId).toBe('place-mythos');
+    expect(read.saved.places).toEqual([{ ...home, visited: '2026-12-11' }]);
+  });
+
+  it('a landmark waits in the stack once, and is not marked before it is read', () => {
+    const at = (m: number, mins: number) => ({ ...fix(m, mins, true), point: taleAnchorSites().find((s) => s.id === 'statue')!.at });
+    const one = advance(walking(), at(400, 6));
+    expect(one.saved.queue![0]!.where.anchor?.site).toBe('statue');
+    expect(one.adventurer!.anchors).toEqual({});
+    const two = advance(one, at(800, 12));
+    expect(two.saved.queue!.filter((q) => q.where.anchor?.site === 'statue')).toHaveLength(1);
+    expect(turnOver(two, QUIET_SKY).adventurer!.anchors).toEqual({ statue: '2026-12-11' });
+  });
+
+  it('a place asked in person leaves the stack: its card does not come twice', () => {
+    const STATUE = taleAnchorSites().find((s) => s.id === 'statue')!.at;
+    const one = advance(walking(), { ...fix(400, 6, true), point: STATUE });
+    const asked = visit(one, 'statue', STATUE, T0 + 7 * 60_000, QUIET_SKY);
+    expect(asked.saved.tale?.current?.cardId).toBe('anchor-statue');
+    expect(asked.saved.queue).toHaveLength(0);
   });
 
   it('stacks no more than a long evening’s worth', () => {

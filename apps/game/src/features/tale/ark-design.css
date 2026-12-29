@@ -147,7 +147,9 @@
 
 /* Quieter frames: no figure over a chapter or the adventurer's own card; tabs without counts. */
 .tale-sheet:has(.tale-chapter) .tale-sigil, .tale-sheet:has(.char) .tale-sigil, .tale-sheet:has(.pack-tabs) .tale-sigil { display: none; }
-:root[data-tale] .walk-bar__tabs small { display: none; }
+:root[data-tale] .walk-bar__tabs small:not([data-here]) { display: none; }
+/* "here" stands beside the pin, not over it (BRDC-PLACE-002). */
+:root[data-tale] .walk-bar__tabs small[data-here] { transform: translate(28px, -14px); }
 .night-ledger p span { flex: none; }
 
 /* The walk bar sits on the screen's foot, the tabs as its bottom nav (boards 1–8). */

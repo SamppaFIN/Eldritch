@@ -35,6 +35,9 @@ describe('how hard Season 4 is, over whole campaigns', () => {
     expect(careful.bossEarly + random.bossEarly).toBe(0);
     expect(careful.finales).toBeGreaterThan(20);
   });
+  it('a story of seven days hardly ever tells the same card twice (BRDC-CARD-008)', () => {
+    expect(share(careful.again, careful.dealt)).toBeLessThan(0.03);
+  });
   it('no storm card is hopeless (BRDC-WINTER-002)', () => {
     const storm = simulate({ who: 'careful', cards: 8, walkers: 60, days: 8, storm: true });
     expect(storm.hopeless).toBe(0);

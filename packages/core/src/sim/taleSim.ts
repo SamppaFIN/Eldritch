@@ -48,6 +48,9 @@ export interface Tally {
   dominated: number;
   hopeless: number;
   taken: [number, number, number];
+  /** Cards dealt over the first seven days, and those the walker had met before (BRDC-CARD-008). */
+  dealt: number;
+  again: number;
 }
 
 const RISK = { likely: 0, even: 1, 'long shot': 2, 'needs help': 3 } as const;
@@ -157,11 +160,12 @@ function outfit(a0: Adventurer, day: string): Adventurer {
 }
 
 export function simulate(setup: Setup): Tally {
-  const m: Tally = { setup, evenings: 0, won: 0, lost: 0, broke: 0, bossEarly: 0, finales: 0, finalesWon: 0, deadFirst: 0, deadBySeven: 0, dead: 0, choices: 0, dominated: 0, hopeless: 0, taken: [0, 0, 0] };
+  const m: Tally = { setup, evenings: 0, won: 0, lost: 0, broke: 0, bossEarly: 0, finales: 0, finalesWon: 0, deadFirst: 0, deadBySeven: 0, dead: 0, choices: 0, dominated: 0, hopeless: 0, taken: [0, 0, 0], dealt: 0, again: 0 };
   const { who, cards, walkers, days = 21, storm = false, cls } = setup;
   for (let k = 0; k < walkers; k += 1) {
     const rng = prng(k * 7919 + cards * 31 + 5);
     let a = createAdventurer('', cls ?? CLASSES[k % CLASSES.length]!.id, '2026-01-01');
+    const met: string[] = [];
     for (let d = 1; d <= days && !a.ended; d += 1) {
       const day = new Date(Date.UTC(2026, 0, 1 + d)).toISOString().slice(0, 10);
       a = openChapter(rest(a, day), day).adventurer;
@@ -176,7 +180,13 @@ export function simulate(setup: Setup): Tally {
         metres += stretch;
         a = addSteps(a, stretch);
         if (who !== 'random' && a.home?.length) a = bestHand(a);
-        let s = drawEncounter(t, a, `${k}:${d}:${i}`, i * 165_000, metres, 0, rng, storm ? { storm: true } : {});
+        let s = drawEncounter(t, a, `${k}:${d}:${i}`, i * 165_000, metres, 0, rng, { met, ...(storm ? { storm: true } : {}) });
+        const id = s.tale.current!.cardId;
+        if (d <= CHAPTERS.length) {
+          m.dealt += 1;
+          if (met.includes(id)) m.again += 1;
+        }
+        met.push(id);
         for (let guard = 0; s.tale.current && s.tale.current.phase !== 'result' && guard < 12; guard += 1) {
           const p = s.tale.current;
           const card = taleCard(p.cardId)!;
@@ -217,11 +227,11 @@ export function simulate(setup: Setup): Tally {
 }
 
 const pct = (n: number, of: number): string => `${((100 * n) / Math.max(1, of)).toFixed(1)} %`.padStart(8);
-const COLUMNS = ['won', 'lost', 'broke', 'dead day1', 'dead ≤ch7', 'dead', 'finale won', 'boss early', 'one best', 'hopeless', 'way 1/2/3'] as const;
+const COLUMNS = ['won', 'lost', 'broke', 'dead day1', 'dead ≤ch7', 'dead', 'finale won', 'boss early', 'one best', 'hopeless', 'met before', 'way 1/2/3'] as const;
 export const HEAD = `${'player'.padEnd(22)}${COLUMNS.map((c) => c.padStart(11)).join('')}`;
 export function line(m: Tally): string {
   const { who, cards, walkers, storm, cls } = m.setup;
   const all = m.taken.reduce((x, y) => x + y, 0);
-  const cells = [pct(m.won, m.evenings), pct(m.lost, m.evenings), pct(m.broke, m.evenings), pct(m.deadFirst, walkers), pct(m.deadBySeven, walkers), pct(m.dead, walkers), pct(m.finalesWon, m.finales), pct(m.bossEarly, m.evenings), pct(m.dominated, m.choices), pct(m.hopeless, m.choices), m.taken.map((x) => Math.round((100 * x) / Math.max(1, all))).join('/')];
+  const cells = [pct(m.won, m.evenings), pct(m.lost, m.evenings), pct(m.broke, m.evenings), pct(m.deadFirst, walkers), pct(m.deadBySeven, walkers), pct(m.dead, walkers), pct(m.finalesWon, m.finales), pct(m.bossEarly, m.evenings), pct(m.dominated, m.choices), pct(m.hopeless, m.choices), pct(m.again, m.dealt), m.taken.map((x) => Math.round((100 * x) / Math.max(1, all))).join('/')];
   return `${`${cls ?? who} · ${cards} cards${storm ? ' · storm' : ''}`.padEnd(22)}${cells.map((c) => c.padStart(11)).join('')}`;
 }
