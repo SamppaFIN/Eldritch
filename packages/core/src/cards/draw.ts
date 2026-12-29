@@ -16,6 +16,7 @@ import { mythosChance } from './route.js';
 import { seeded, weighted } from './rng.js';
 import { promised } from './itemfx.js';
 import { bossFor, isBoss } from './bosses.js';
+import { noteMet, unmetFirst } from './memory.js';
 import { noteSign, signFor } from './signs.js';
 import { applyBoon, placeCard, type TalePlaceKind } from './places.js';
 import { foeOf } from './ways.js';
@@ -51,18 +52,9 @@ export interface Where {
   familiar?: number;
   /** A place you found before, within reach (`places.ts`): it deals its own card. */
   place?: TalePlaceKind;
-  /** Every card met before, oldest first (BRDC-CARD-008): the app's Journal. */
-  met?: readonly string[];
 }
 
-/** What the deck offers of these: the ones never met; once all are, the half met longest ago (BRDC-CARD-008). */
-function unworn(cards: readonly EncounterCard[], met: readonly string[]): readonly EncounterCard[] {
-  const unmet = cards.filter((c) => !met.includes(c.id));
-  if (unmet.length) return unmet;
-  return [...cards].sort((x, y) => met.lastIndexOf(x.id) - met.lastIndexOf(y.id)).slice(0, Math.ceil(cards.length / 2));
-}
-
-function fromDeck(t: TaleState, r: () => number, { terrain, met = [] }: Where, first = false): EncounterCard {
+function fromDeck(t: TaleState, met: readonly string[] | undefined, r: () => number, terrain: TerrainKind | undefined, first = false): EncounterCard {
   // A new adventurer's first card is a scene that pays, and finds never come twice in a row (play-test 2026-12-09, finding 2).
   const last = t.seen.length ? ENCOUNTERS.find((c) => c.id === t.seen[t.seen.length - 1]) : undefined;
   const drawn = weighted(MIX, r());
@@ -71,7 +63,7 @@ function fromDeck(t: TaleState, r: () => number, { terrain, met = [] }: Where, f
   // Monsters come in tiers: small ones first, bigger ones once acts are done ("kerroksittain").
   const tiered = kind === 'monster' ? ofKind.filter((c) => foeOf(c).tier <= 1 + t.actsDone) : ofKind;
   const fresh = (tiered.length ? tiered : ofKind).filter((c) => !t.seen.includes(c.id));
-  const pool = fresh.length ? unworn(fresh, met) : ofKind.length ? ofKind : ENCOUNTERS.filter((c) => c.kind === kind);
+  const pool = unmetFirst(fresh.length ? fresh : ofKind.length ? ofKind : ENCOUNTERS.filter((c) => c.kind === kind), met);
   const weights = Object.fromEntries(pool.map((c, i) => [i, terrain && CARD_TERRAIN[c.id]?.includes(terrain) ? TERRAIN_WEIGHT : 1]));
   return pool[Number(weighted(weights, r()))]!;
 }
@@ -90,8 +82,9 @@ export function drawEncounter(
   const fixed = anchor ? anchorCard(anchor.site) : where.place ? placeCard(where.place) : undefined;
   const last = t.seen[t.seen.length - 1];
   const light = fixed ? undefined : interludeFor(t, a0, last && taleCard(last)?.kind, seeded(`${t.seed}:light:${a0.tales}:${key}:${t.encounters}`));
-  const card = fixed ?? signFor(t, a0) ?? bossFor(t, terrain) ?? light ?? fromDeck(t, r, where, a0.tales === 0 && t.encounters === 0);
-  let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : a0;
+  const set = fixed ?? signFor(t, a0) ?? bossFor(t, terrain) ?? light;
+  const card = set ?? fromDeck(t, a0.met, r, terrain, a0.tales === 0 && t.encounters === 0);
+  let a = fixed && anchor ? { ...a0, anchors: { ...a0.anchors, [anchor.site]: anchor.day } } : set ? a0 : noteMet(a0, card.id);
   const outwalk = hasAbility(t.cls, 'pace-count') ? OUTWALK_M_SURVEYOR : OUTWALK_M;
   if (card === light) {
     // A light moment (BRDC-EVENT-003): no dice, no step of the Shadow, and the Follower waits outside.

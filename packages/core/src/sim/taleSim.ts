@@ -180,7 +180,7 @@ export function simulate(setup: Setup): Tally {
         metres += stretch;
         a = addSteps(a, stretch);
         if (who !== 'random' && a.home?.length) a = bestHand(a);
-        let s = drawEncounter(t, a, `${k}:${d}:${i}`, i * 165_000, metres, 0, rng, { met, ...(storm ? { storm: true } : {}) });
+        let s = drawEncounter(t, a, `${k}:${d}:${i}`, i * 165_000, metres, 0, rng, storm ? { storm: true } : {});
         const id = s.tale.current!.cardId;
         if (d <= CHAPTERS.length) {
           m.dealt += 1;

@@ -85,9 +85,6 @@ function placesAfter(step: Step, saved: SavedTale, cell: string, day: string, de
   return { tale: { ...step.tale, current }, places: d.places };
 }
 
-/** The cards met so far, for the deck (BRDC-CARD-008): the Journal outlives the day, and the walker. */
-const metIn = (s: SavedTale): readonly string[] => (s.journal ?? []).map((e) => e.cardId);
-
 /** The day's tale, set down by an ended walk and still this walker's to go on with; or null. */
 export const waiting = (cur: Pick<Story, 'adventurer' | 'saved'>, at: number, sky: Pick<Sky, 'test'>): TaleState | null =>
   !cur.saved.tale && cur.adventurer && goesOn(cur.saved.paused, cur.adventurer, localDay(at), sky.test) ? cur.saved.paused! : null;
@@ -159,7 +156,7 @@ export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = 
     const st = stack(queue, s.tale, { key: routeKey(day, cell), where: full, at: point, cell, time: at, clockMs, walkedM, ...(where.place && place ? { place: place.h3 } : {}) });
     return { ...moved, saved: { ...saved, tale: st.tale, queue: st.queue } };
   }
-  const step = drawEncounter(s.tale, next, routeKey(day, cell), clockMs, walkedM, sky.doom, Math.random, { ...full, met: metIn(s) });
+  const step = drawEncounter(s.tale, next, routeKey(day, cell), clockMs, walkedM, sky.doom, Math.random, full);
   const after = placesAfter(step, saved, cell, day, where.place ? place : undefined);
   return { ...moved, adventurer: shopOpened(step.adventurer, day, where.place), saved: { ...saved, ...after, journal: noteDraw(saved.journal ?? [], after.tale, point, at) } };
 }
@@ -180,7 +177,7 @@ export function drawNow(cur: Story, point: LatLng | null, at: number, sky: Sky):
   const place = cell && !site ? placeNear(s.places ?? [], cell, day, placeReach(a)) : undefined;
   const where: Where = site ? { anchor: { site, day } } : cell ? { terrain: terrainAt(cell).kind, ...(place ? { place: place.kind } : {}) } : {};
   const familiar = cell ? familiarDays(s.memory ?? {}, day, cell) : 0;
-  const step = drawEncounter(tale, a, cell ? routeKey(day, cell) : `${day}:here`, s.clockMs, s.walkedM, sky.doom, Math.random, { ...where, ...weather(sky, at), familiar, met: metIn(s) });
+  const step = drawEncounter(tale, a, cell ? routeKey(day, cell) : `${day}:here`, s.clockMs, s.walkedM, sky.doom, Math.random, { ...where, ...weather(sky, at), familiar });
   const after = cell ? placesAfter(step, s, cell, day, place) : { tale: step.tale };
   return { ...cur, adventurer: shopOpened(step.adventurer, day, where.place), saved: { ...s, ...after, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
 }
@@ -213,7 +210,7 @@ export function turnOver(cur: Story, sky: Sky): Story {
   const a = cur.adventurer, s = cur.saved, tale = s.tale, q = s.queue?.[0];
   if (!a || a.ended || !tale || tale.current || !q) return cur;
   const day = localDay(q.time);
-  const step = drawEncounter(tale, a, q.key, q.clockMs, q.walkedM, sky.doom, Math.random, { ...q.where, met: metIn(s) });
+  const step = drawEncounter(tale, a, q.key, q.clockMs, q.walkedM, sky.doom, Math.random, q.where);
   const dealt = { ...step, tale: keepPace(step.tale, tale) };
   const after = q.cell ? placesAfter(dealt, s, q.cell, day, q.place ? { h3: q.place } : undefined) : { tale: dealt.tale };
   return { ...cur, adventurer: shopOpened(dealt.adventurer, day, q.where.place), saved: { ...s, ...after, queue: (s.queue ?? []).slice(1), journal: noteDraw(s.journal ?? [], after.tale, q.at, q.time) } };

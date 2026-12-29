@@ -48,4 +48,4 @@ Mikään kortti ei väitä tosiasiaa, joten yhdelläkään ei ole *True thing* -
 | Aina varma tie: voitetut päivät | 46,0 % | 49,9 % |
 | Aina varma tie: kuolee ennen lukua 7 tai siinä | 49,2 % | 40,8 % |
 
-Pakka unohti tässä versiossa yhä edellisen päivän kortit. Korjattu 0.46.0:ssa (`BRDC-CARD-008`).
+Pakka unohti tässä versiossa yhä edellisen päivän kortit. Korjattu 0.45.1:ssä (`BRDC-CARD-008`).
