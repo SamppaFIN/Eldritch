@@ -12,7 +12,7 @@
 import { REWARD_EXCLUDED, healMind, maxMind } from './adventurer.js';
 import { KEEP_CARDS } from './content/keep.js';
 import { gain, holds } from './hand.js';
-import { STRIDE_M } from './pace.js';
+import { walkOf } from './pace.js';
 import { cardEffect } from './hints.js';
 import { hashString } from './rng.js';
 import type { Adventurer, KeepKind } from './types.js';
@@ -77,7 +77,7 @@ export function shopBlock(a: Adventurer, day: string, g: Good): string | null {
   if (g.id === 'soup' && a.mind >= maxMind(a)) return 'Your Mind is whole';
   if (g.id === 'candle' && !a.horror) return 'No horror card to return';
   const short = g.price - a.steps;
-  if (short > 0) return `${short.toLocaleString('en-GB')} steps short · about ${short * STRIDE_M < 1000 ? `${Math.ceil((short * STRIDE_M) / 10) * 10} m` : `${((short * STRIDE_M) / 1000).toFixed(1)} km`}`;
+  if (short > 0) return `${short.toLocaleString('en-GB')} steps short · about ${walkOf(short)}`;
   return null;
 }
 

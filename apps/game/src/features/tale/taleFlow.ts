@@ -8,7 +8,7 @@
  */
 import {
   addSteps, anchorDue, anchorWithin, auroraOn, beginTale, cellAt, chapterOf, nemesisOf, openChapter, walkDay, chronicleOf, createAdventurer, drawEncounter, encounterDue, endTale, goesOn, pickUp,
-  PLACE_NAME, discoverPlace, familiarDays, inscribe, openBack, placeNear, placeReach, placeRows, remember, rest, routeKey, terrainAt, toneZone, visitPlace, winterWeather,
+  PLACE_NAME, discoverPlace, familiarDays, inscribe, openBack, placeNear, placeReach, placeRows, remember, rest, routeKey, terrainAt, toneZone, visitPlace, winterWeather, owedSteps, payForCard,
 } from '@es3/core';
 import type { Adventurer, Chronicle, ClassId, Ending, LatLng, Step, TaleState, Where } from '@es3/core';
 import { taleAnchorSites } from './anchorSites.js';
@@ -182,6 +182,15 @@ export function drawNow(cur: Story, point: LatLng | null, at: number, sky: Sky):
   return { ...cur, adventurer: shopOpened(step.adventurer, day, where.place), saved: { ...s, ...after, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
 }
 
+/** The next card now, for its price in steps, paid or promised (BRDC-STEPCOIN-003). No card, no price. */
+export function takeCard(cur: Story, point: LatLng | null, at: number, sky: Sky): Story {
+  if (!cur.saved.tale || cur.saved.tale.current) return cur;
+  const next = drawNow(cur, point, at, sky);
+  if (!next.adventurer || !next.saved.tale?.current) return cur;
+  const paid = payForCard({ tale: next.saved.tale, adventurer: next.adventurer });
+  return { ...next, adventurer: paid.adventurer, saved: { ...next.saved, tale: paid.tale } };
+}
+
 /** A shop that dealt its card has its back shelf open to the walker for the day (`shop.ts`). */
 const shopOpened = (a: Adventurer, day: string, kind: Where['place']): Adventurer => (kind === 'shop' ? openBack(a, day) : a);
 
@@ -217,8 +226,9 @@ export function turnOver(cur: Story, sky: Sky): Story {
 
 /** Choosing a calling is the start of the story: the first tale opens with it, the heirloom in the bag. */
 export function create(cur: Story, name: string, cls: ClassId, at: number, point: LatLng | null, sky: Sky): Story {
-  const a = createAdventurer(name, cls, localDay(at), cur.heirloom ?? undefined);
-  return openTale({ ...cur, adventurer: a, ending: null, heirloom: null, saved: { ...cur.saved, paused: null, endedAt: null, days: [] } }, at, point, sky);
+  const born = createAdventurer(name, cls, localDay(at), cur.heirloom ?? undefined);
+  const a = cur.saved.owed ? { ...born, steps: born.steps - cur.saved.owed } : born;
+  return openTale({ ...cur, adventurer: a, ending: null, heirloom: null, saved: { ...cur.saved, paused: null, endedAt: null, days: [], owed: 0 } }, at, point, sky);
 }
 
 /**
@@ -227,7 +237,7 @@ export function create(cur: Story, name: string, cls: ClassId, at: number, point
  * — distance and clock — carries on.
  */
 export const freshStory = (cur: Story): Story => ({
-  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, paused: null, endedAt: null, memory: {}, places: [], queue: [], journal: [], days: [] },
+  adventurer: null, ending: null, chronicles: [], heirloom: null, idleFrom: cur.saved.walkedM, saved: { ...cur.saved, tale: null, paused: null, endedAt: null, memory: {}, places: [], queue: [], journal: [], days: [], owed: 0 },
 });
 
 /** The story is told: one line in the Chronicles, and the item handed on (or none). */
@@ -236,6 +246,6 @@ export function retire(cur: Story, passed: string | undefined, at: number): Stor
   if (!a || !a.ended) return cur;
   return {
     ...cur, adventurer: null, ending: null, heirloom: passed ?? null, idleFrom: cur.saved.walkedM,
-    chronicles: inscribe(cur.chronicles, chronicleOf(a, localDay(at)), passed), saved: { ...cur.saved, tale: null, paused: null, endedAt: null },
+    chronicles: inscribe(cur.chronicles, chronicleOf(a, localDay(at)), passed), saved: { ...cur.saved, tale: null, paused: null, endedAt: null, owed: owedSteps(a) },
   };
 }

@@ -8,12 +8,13 @@
  */
 import { useId, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { endCost, handLimit, handSize, taleActNeed, untilNext } from '@es3/core';
+import { TAKE_STEPS, endCost, handLimit, handSize, owedAfter, owedSteps, taleActNeed, untilNext, walkOf } from '@es3/core';
 import type { Adventurer, TaleState } from '@es3/core';
 import { Liquid } from './parts.js';
 import type { DemoWalk } from './useDemoWalk.js';
 import type { PackView } from './TalePack.js';
 import { Icon } from './icons.js';
+import { TakePromise } from './TakePromise.js';
 import { LIGHT_WHY, type Light } from './ambient.js';
 
 const km = (m: number) => (m / 1000).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -64,10 +65,16 @@ export interface WalkBarProps {
   /** Pocket mode, set by hand (it also comes on by itself when the screen is off). */
   pocket?: boolean;
   onPocket?: () => void;
+  /** *Take a card* for its steps (BRDC-STEPCOIN-003), in place of the free one; absent when it is not switched on. */
+  onTake?: (() => void) | undefined;
 }
 
-export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day' }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day', onTake }: WalkBarProps) {
   const [why, setWhy] = useState(false);
+  // Asked for at this card: a card that arrives by itself meanwhile takes the question away.
+  const [askedAt, setAskedAt] = useState<number | null>(null);
+  const asking = !!onTake && !!tale && !tale.current && askedAt === tale.encounters;
+  const owes = owedSteps(a);
   const gid = useId();
   // Ending the walk while the Shadow leads has a price, said before it is paid (BRDC-BALANCE-001).
   const cost = tale && !walk ? endCost(tale, a) : null;
@@ -131,10 +138,13 @@ export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clock
       {cost && !tale?.current ? (
         <p className="walk-bar__cost">The Shadow leads {tale!.agendas}–{tale!.actsDone}. {cost === 'story' ? 'End now, and this story ends.' : 'End now, and it costs a Horror.'}</p>
       ) : null}
-      <div className="walk-bar__do">
+      {owes && !asking ? <p className="walk-bar__owed">You owe {owes.toLocaleString('en-GB')} steps · about {walkOf(owes)}</p> : null}
+      {asking ? <TakePromise adventurer={a} onPromise={() => { setAskedAt(null); onTake(); }} onCancel={() => setAskedAt(null)} /> : <div className="walk-bar__do" data-take={onTake && tale && !a.ended && !stacked ? '' : undefined}>
         {/* With cards stacked, the stack is the one card button (play-test v0.25.0). */}
-        {a.ended || (tale && !canSkip) || (tale && stacked > 0 && !tale.current) ? null : walk?.done && !tale ? (
+        {a.ended || (tale && !canSkip && !onTake) || (tale && stacked > 0 && !tale.current) ? null : walk?.done && !tale ? (
           <Liquid small onClick={onAgain}>Walk it again</Liquid>
+        ) : tale && onTake ? (
+          <Liquid small onClick={() => (owedAfter(a) ? setAskedAt(tale.encounters) : onTake())} disabled={!!tale.current}>Take a card · {TAKE_STEPS} steps</Liquid>
         ) : (
           <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : kept ? `Go on with Act ${kept.actsDone + 1}` : 'Begin now'}</Liquid>
         )}
@@ -150,7 +160,7 @@ export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clock
           <Liquid small metal="steel" onClick={onEnd}>End the walk</Liquid>
         ) : null}
         {onPocket ? <Liquid small metal="steel" onClick={onPocket} aria-pressed={pocket}>{pocket ? 'In pocket' : 'Pocket'}</Liquid> : null}
-      </div>
+      </div>}
       <nav className="walk-bar__tabs" aria-label="Your card">
         <button type="button" aria-label="Character" onClick={() => onPack('character')}><Icon name="character" />Character<small>Lv {a.levels}</small></button>
         <button type="button" aria-label="Pack" onClick={() => onPack('pack')}><Icon name="pack" />Pack<small>{handSize(a)}/{handLimit(a)}</small></button>

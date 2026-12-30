@@ -206,7 +206,7 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
         adventurer={a} tale={tale} kept={kept} ended={api.held} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
         onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} walk={walk} onAgain={onAgain} onExit={onExit}
         canSkip={demo || settings.testMode || previewOn()} testing={settings.testMode && !demo} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
-        needs={needsYou(tale, api.queue.length)} light={light}
+        needs={needsYou(tale, api.queue.length)} light={light} onTake={settings.takeCards && !demo ? api.takeCard : undefined}
       />
 
       {grown ? <TaleGrown before={grown} after={a} onClose={() => setGrown(null)} /> : packOpen ? (

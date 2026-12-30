@@ -130,7 +130,7 @@ export function TalePastCard({ entry, tale, now, onRetry, onClose, narrate = fal
       {canReplay && !again ? (
         <p className="tale-note past-retry-note">
           {replayNo ?? `Or walk back to it: play the whole card again for ${REPLAY_STEPS} steps — both beats, its reward and its harm.`}
-          {` You have ${adventurer!.steps} steps.`}
+          {` You ${adventurer!.steps < 0 ? 'owe' : 'have'} ${Math.abs(adventurer!.steps).toLocaleString('en-GB')} steps.`}
         </p>
       ) : null}
 

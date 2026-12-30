@@ -47,7 +47,8 @@ export function giveSmall(s0: Step, g: Small, rng: () => number, events: string[
     s = { ...s, adventurer: a };
   }
   if (g.steps) {
-    const steps = Math.max(0, s.adventurer.steps + g.steps);
+    // A purse below zero is a promise (`credit.ts`): a small thing never takes it further, nor wipes it.
+    const steps = Math.max(Math.min(0, s.adventurer.steps), s.adventurer.steps + g.steps);
     if (steps !== s.adventurer.steps) events.push(`${g.steps > 0 ? '+' : '−'}${Math.abs(steps - s.adventurer.steps)} steps.`);
     s = { ...s, adventurer: { ...s.adventurer, steps } };
   }

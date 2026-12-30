@@ -21,7 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { acceptRoll, buy, choose, follow, leaveHome, takeWith, replayPast, retryPast, crossReference, dismiss, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
 import type { Adventurer, ClassId, Counter, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
-import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, endWalk, freshStory, held, retire, turnOver, visit, waiting, type Sky, type Story } from './taleFlow.js';
+import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, endWalk, freshStory, held, retire, takeCard, turnOver, visit, waiting, type Sky, type Story } from './taleFlow.js';
 import { daysFrom, type DayRow } from './days.js';
 import { noteReplay, noteResult, noteRetry, replayable, retryable, type JournalEntry } from './journal.js';
 import type { QueuedCard } from './pocket.js';
@@ -98,6 +98,8 @@ export interface TaleApi {
   rename: (name: string) => void;
   /** Skip the wait: the next card now (or the tale, if none is running). */
   next: () => void;
+  /** The next card now, for its steps, on a promise if the purse is short (BRDC-STEPCOIN-003). */
+  takeCard: () => void;
   choose: (index: number, extras: Extras) => void;
   /** A way in a card's second beat (BRDC-STORY-004). */
   follow: (index: number) => void;
@@ -258,6 +260,12 @@ export function useTale({ distanceM, ready = true, at, now, point, sound, vibrat
       unlockAudio();
       const { at: t, point: pt, sky: k } = here.current;
       setStory((cur) => drawNow(cur, pt, t, k));
+    },
+    takeCard: () => {
+      unlockAudio();
+      tapped.current = true;
+      const { at: t, point: pt, sky: k } = here.current;
+      setStory((cur) => takeCard(cur, pt, t, k));
     },
     create: (name, cls) => {
       unlockAudio();

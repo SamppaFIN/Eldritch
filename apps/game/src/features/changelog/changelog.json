@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.47.0",
+    "date": "2026-12-30",
+    "notes": [
+      "Being tried out, and off unless you switch it on in Settings: take a card for 750 steps, whenever you like on a walk.",
+      "Short of steps? Promise to walk them later. The Steps tile goes below zero, and every step you walk pays it back.",
+      "Until a promise is walked, nothing else can be bought with steps."
+    ]
+  },
+  {
     "version": "0.46.0",
     "date": "2026-12-29",
     "notes": [

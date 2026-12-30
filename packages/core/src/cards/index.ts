@@ -3,6 +3,7 @@ export * from './types.js';
 export * from './classes.js';
 export { hashString, seeded, weighted } from './rng.js';
 export * from './pace.js';
+export * from './credit.js';
 export * from './adventurer.js';
 export * from './tale.js';
 export * from './deals.js';

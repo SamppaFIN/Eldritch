@@ -84,6 +84,10 @@ seuraavalla kierroksella 4, sitten 3 (`BRDC-BALANCE-001`). Kun kynnys täyttyy: 
 **Myytoskortti:** ostetaan askelilla (`BRDC-STEPCOIN-001`), hinta 500 askelta, fast modessa
 750. Antaa +2 noppaa yhteen testiin, mutta Varjo kasvaa yhdellä.
 
+**Ota kortti** (`BRDC-STEPCOIN-003`, kokeilussa, Settingsin kytkin): seuraava kortti heti, aina 750
+askelta. Jos kukkaro ei riitä, pelaaja lupaa kävellä loput. Kukkaro menee miinukselle, eikä askelilla
+voi ostaa muuta ennen kuin velka on kävelty.
+
 **Reittimuisti** (`BRDC-FAST-001`, toteutettu 2026-12-05): kun kortti nostetaan res 9 -solussa,
 jossa on kävelty edellisten seitsemän päivän aikana, mukana tulee ilmainen myytoskortti
 todennäköisyydellä 10 % per toistopäivä, enintään 50 %. Käteen mahtuu kaksi ilmaista; ilmainen

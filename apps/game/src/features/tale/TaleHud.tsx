@@ -51,7 +51,7 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
         ]
       : []),
     // The bar fills toward a Mythos card: steps are what you spend (play-test 2026-12-05, finding 5).
-    { term: 'steps', label: 'Steps', value: a.steps.toLocaleString('en-GB'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--ark-ink)' },
+    { term: 'steps', label: 'Steps', value: a.steps.toLocaleString('en-GB').replace('-', '−'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--ark-ink)' },
   ];
   setTermNow({
     ...Object.fromEntries(tiles.map((t) => [t.term, { value: t.value, share: t.share }])),

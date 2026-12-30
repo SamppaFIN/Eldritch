@@ -23,6 +23,12 @@ export const FAST_MYTHOS_MULT = 1.5;
 /** Steps for a stretch of accepted GPS distance; one function, so the APK's pedometer can replace it. */
 export const stepsFor = (metres: number): number => Math.max(0, Math.round(metres / STRIDE_M));
 
+/** How far a number of steps is, in words: `380 m`, `2.9 km`. */
+export const walkOf = (steps: number): string => {
+  const m = steps * STRIDE_M;
+  return m < 1000 ? `${Math.ceil(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+};
+
 export const mythosCost = (fast: boolean): number => Math.round(MYTHOS_STEPS * (fast ? FAST_MYTHOS_MULT : 1));
 
 export interface PaceInput {

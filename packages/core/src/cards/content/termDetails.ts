@@ -39,7 +39,7 @@ export const TERM_DETAILS: Partial<Readonly<Record<TermId, TermDetail>>> = {
   },
   steps: {
     rises: ['Every step you walk, counted as you go.'],
-    eases: ['A Mythos card costs its price in steps.', '“Play it again” on a failed card costs 750.'],
+    eases: ['A Mythos card costs its price in steps.', '“Play it again” on a failed card costs 750.', 'Below zero, they are steps you have promised to walk.'],
     edge: 'At the price, a Mythos card is yours: two more dice on any test — and the rite the Lord of the Deep needs.',
     lore: 'The pavement remembers every foot. The Department pays for the memory, in its own currency.',
   },

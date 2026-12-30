@@ -53,7 +53,7 @@ export function TalePlaces({ adventurer: a, places, sites, point, day, onVisit, 
     <>
       <button type="button" className="place-shop" onClick={() => onShop('street')}>
         <Icon name="walk" size={26} />
-        <span><strong>The step counter</strong>Four goods for steps, new every day. {a.steps >= cheapest ? `You have ${a.steps.toLocaleString('en-GB')}.` : `The cheapest is ${cheapest.toLocaleString('en-GB')}; you have ${a.steps.toLocaleString('en-GB')}.`}</span>
+        <span><strong>The step counter</strong>Four goods for steps, new every day. {a.steps >= cheapest ? `You have ${a.steps.toLocaleString('en-GB')}.` : `The cheapest is ${cheapest.toLocaleString('en-GB')}; you ${a.steps < 0 ? 'owe' : 'have'} ${Math.abs(a.steps).toLocaleString('en-GB')}.`}</span>
         <span aria-hidden="true">›</span>
       </button>
       {backOpen(a, day) ? <button type="button" className="place-shop" onClick={() => onShop('back')}><Icon name="item" size={26} /><span><strong>The back shelf</strong>Open to you until midnight.</span><span aria-hidden="true">›</span></button> : null}

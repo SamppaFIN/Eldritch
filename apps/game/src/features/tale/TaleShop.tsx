@@ -20,7 +20,7 @@ export function TaleShop({ adventurer: a, day, counter, onBuy, onBack }: { adven
   return (
     <section className="shop" aria-label={WHERE[counter].name}>
       <button type="button" className="tale-link" onClick={onBack}>‹ Places</button>
-      <h3 className="pack-head">{WHERE[counter].name} <span>you have {a.steps.toLocaleString('en-GB')} steps</span></h3>
+      <h3 className="pack-head">{WHERE[counter].name} <span>{a.steps < 0 ? 'you owe' : 'you have'} {Math.abs(a.steps).toLocaleString('en-GB')} steps</span></h3>
       <p className="tale-foot">{WHERE[counter].text}</p>
       <ul className="shop-goods">
         {goods.map((g) => {
