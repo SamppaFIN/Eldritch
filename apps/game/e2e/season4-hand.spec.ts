@@ -79,7 +79,8 @@ test('places: nearest first with a way there, and something to do when you stand
     return at.y > 150 && at.y + at.height < foot.y;
   }, { timeout: 8000 }).toBe(true);
   await shot(page, 'r3-map');
-  // Standing at one: its own card comes at once, and tomorrow is the next time.
+  // Standing at one: the button says so, its own card comes at once, and tomorrow is the next time.
+  await expect(page.getByRole('button', { name: 'Places: you are at one' })).toContainText('here');
   await page.getByRole('button', { name: 'Places' }).click();
   const here = rows.filter({ hasText: 'The Boy Asks' });
   await here.getByRole('button', { name: 'Go closer' }).click();

@@ -4,7 +4,8 @@
  *
  * A card drawn may also mark a place where you stand: a shop, a Mythos point, a lore spot,
  * a portal or a curiosity. The place stays on your map; walk back to it on a later day and
- * it deals its own card instead of the deck's — once a day each. Places are this adventure's
+ * ask it for its own card — once a day each. By itself it deals one instead of the deck's
+ * only when it has been quiet a week (BRDC-PLACE-002). Places are this adventure's
  * own (the device keeps them), not the shared world's.
  *
  * Pure: `r` draws.
@@ -12,6 +13,7 @@
 import { gridDisk } from 'h3-js';
 import { healMind } from './adventurer.js';
 import { card } from './content/build.js';
+import { walkGap } from './rhythm.js';
 import type { Adventurer, EncounterCard, TaleState } from './types.js';
 
 export type TalePlaceKind = 'shop' | 'mythos' | 'lore' | 'portal' | 'curio';
@@ -78,9 +80,21 @@ export function discoverPlace(places: readonly TalePlace[], cell: string, day: s
 export const placeReach = (a: Pick<Adventurer, 'items'>): number => (a.items.includes('home-compass') ? 2 : 1);
 export const placeWithin = (p: Pick<TalePlace, 'h3'>, cell: string, reach = 1): boolean => gridDisk(cell, reach).includes(p.h3);
 
-/** A place within reach of where you stand that has not dealt its card today. */
+/**
+ * A place that has dealt its card, found or the town's own, stays quiet for one story's seven
+ * days: a walk that starts beside it every day does not begin with the same card every day
+ * (BRDC-PLACE-002). Asked from the Places list it still answers once a day.
+ */
+export const PLACE_QUIET_DAYS = 7;
+export function speaksUp(last: string | undefined, day: string): boolean {
+  if (last === undefined) return true;
+  const gap = walkGap(last, day);
+  return !(gap >= 0 && gap < PLACE_QUIET_DAYS);
+}
+
+/** A place within reach of where you stand that deals its card by itself today. */
 export const placeNear = (places: readonly TalePlace[], cell: string, day: string, reach = 1): TalePlace | undefined =>
-  places.find((p) => p.visited !== day && placeWithin(p, cell, reach));
+  places.find((p) => speaksUp(p.visited, day) && placeWithin(p, cell, reach));
 
 export const visitPlace = (places: readonly TalePlace[], h3: string, day: string): TalePlace[] =>
   places.map((p) => (p.h3 === h3 ? { ...p, visited: day } : p));

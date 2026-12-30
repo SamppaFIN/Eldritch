@@ -156,7 +156,7 @@ export interface Adventurer {
   rested?: { day: string; mind: number };
   /** Insanity reached its end: the story goes to the Chronicles. */
   ended: boolean;
-  /** Anchor site → the local day its card was last drawn: once a day each (BRDC-ANCHOR-001). */
+  /** Anchor site → the local day its card was last drawn (BRDC-ANCHOR-001, `speaksUp`). */
   anchors: Record<string, string>;
   /** Mythos cards held for free: a route walked on earlier days remembers you (BRDC-FAST-001). */
   mythos?: number;

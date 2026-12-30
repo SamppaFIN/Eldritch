@@ -7,7 +7,7 @@
  * walker of its own and keeps its own save; the story underneath is the same code.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { cellAt, PLACE_NAME, HORROR_FLIP, INSANITY_END, auroraOn, canLevel, load, saveNow, mythosFor, preludeOf, winterWeather } from '@es3/core';
+import { cellAt, placeRows, PLACE_NAME, HORROR_FLIP, INSANITY_END, auroraOn, canLevel, load, saveNow, mythosFor, preludeOf, winterWeather } from '@es3/core';
 import type { Adventurer, GameRepository, LatLng, LevelChoice } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
 import { TaleCard, gainedLabel } from './TaleCard.js';
@@ -27,7 +27,8 @@ import { NightLedger } from './TaleSince.js';
 import './tale-choice.css';
 import { TermSheet } from './TaleTerms.js';
 import { useBackClose } from '../../lib/useBackClose.js';
-import { DEMO_NS, clearDemo, demoAsked, growthCue, previewOn } from './taleStore.js';
+import { DEMO_NS, clearDemo, demoAsked, growthCue, localDay, previewOn } from './taleStore.js';
+import { taleAnchorSites } from './anchorSites.js';
 import { useDemoWalk, type DemoWalk } from './useDemoWalk.js';
 import { useTale } from './useTale.js';
 import './tale.css';
@@ -194,6 +195,7 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
   // Tomorrow's paper: the season's own, or the coming one's from its seed (play-test finding 7).
   const tomorrow = mythosFor(api.season ?? { seed: sky.seed, opensAt: 0 }, at + DAY_MS).headline;
   const card = !packOpen && tale?.current;
+  const atPlace = !!tale && placeRows(api.places, taleAnchorSites(), a, point, localDay(at)).some((r) => r.here && !r.done);
   // What else the night brought. A level already chosen is not waiting any more.
   const news = (ending?.events ?? []).filter((e) => !e.startsWith('Tonight:') && (canLevel(a) || !e.startsWith('A level is ready')));
 
@@ -204,7 +206,7 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
       <TaleHud adventurer={a} tale={tale ?? kept} weather={weather} aurora={aurora} />
       <WalkBar
         adventurer={a} tale={tale} kept={kept} ended={api.held} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
-        onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} walk={walk} onAgain={onAgain} onExit={onExit}
+        onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} atPlace={atPlace} walk={walk} onAgain={onAgain} onExit={onExit}
         canSkip={demo || settings.testMode || previewOn()} testing={settings.testMode && !demo} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
         needs={needsYou(tale, api.queue.length)} light={light} onTake={settings.takeCards && !demo ? api.takeCard : undefined}
       />

@@ -156,6 +156,7 @@ halvempi, kaksi esinettä ja kynttilä.
 
 **Paikat** (`BRDC-PLACE-001`): lista on järjestetty lähimmästä, ja kaupungin omat paikat ovat mukana
 5 km:n säteeltä. Perillä riviltä saa paikan oman kortin heti, kerran päivässä.
+Itsestään paikka antaa korttinsa korkeintaan kerran seitsemässä päivässä (`BRDC-PLACE-002`).
 
 ## 6. Kausi
 

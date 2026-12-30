@@ -716,6 +716,7 @@ iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
 | + | [BRDC-GROW-007](BRDC-GROW-007.md) | ✅ Valittu taso näkyy heti | XS | GROW-001 |
 | + | [BRDC-CARD-008](BRDC-CARD-008.md) | ✅ Pakka muistaa koko tarinan kortit | S | LORE-012 |
 | + | [BRDC-STORY-015](BRDC-STORY-015.md) | ✅ Punainen lanka: kortti vastaa aiempaan | M | CARD-008 |
+| + | [BRDC-PLACE-002](BRDC-PLACE-002.md) | ✅ Sama paikka ei aloita joka päivää | S–M | PLACE-001 |
 | + | [BRDC-STEPCOIN-003](BRDC-STEPCOIN-003.md) | ✅ Ota kortti 750 askeleella, tarvittaessa lupausta vastaan | S | STEPCOIN-001 |
 
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`

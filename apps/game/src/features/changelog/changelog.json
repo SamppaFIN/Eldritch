@@ -9,6 +9,15 @@
     ]
   },
   {
+    "version": "0.46.1",
+    "date": "2026-12-29",
+    "notes": [
+      "If you set out from the same door every day, the same place no longer opens every walk. A place that has given you its card stays quiet for a week by itself.",
+      "You can still ask it: stand there and open Places, once a day as before. The Places button now says “here” when you are at one.",
+      "In pocket mode a place you pass twice waits in the stack once."
+    ]
+  },
+  {
     "version": "0.46.0",
     "date": "2026-12-29",
     "notes": [

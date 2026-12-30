@@ -45,6 +45,8 @@ export interface WalkBarProps {
   onPack: (view: PackView) => void;
   /** Places found, for the Places button's count. */
   placeCount?: number;
+  /** You stand at a place that has something to give today (BRDC-PLACE-002). */
+  atPlace?: boolean;
   /**
    * "Next card →" skips the wait: the demo, test mode, and the tester's `?s4` preview. A real walk in a
    * cards season waits for its feet (play-test 2026-12-05, finding 6).
@@ -69,7 +71,7 @@ export interface WalkBarProps {
   onTake?: (() => void) | undefined;
 }
 
-export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day', onTake }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, atPlace = false, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day', onTake }: WalkBarProps) {
   const [why, setWhy] = useState(false);
   // Asked for at this card: a card that arrives by itself meanwhile takes the question away.
   const [askedAt, setAskedAt] = useState<number | null>(null);
@@ -164,7 +166,7 @@ export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clock
       <nav className="walk-bar__tabs" aria-label="Your card">
         <button type="button" aria-label="Character" onClick={() => onPack('character')}><Icon name="character" />Character<small>Lv {a.levels}</small></button>
         <button type="button" aria-label="Pack" onClick={() => onPack('pack')}><Icon name="pack" />Pack<small>{handSize(a)}/{handLimit(a)}</small></button>
-        <button type="button" aria-label="Places" onClick={() => onPack('places')}><Icon name="places" />Places<small>{placeCount}</small></button>
+        <button type="button" aria-label={atPlace ? 'Places: you are at one' : 'Places'} onClick={() => onPack('places')}><Icon name="places" />Places{atPlace ? <small data-here="">here</small> : <small>{placeCount}</small>}</button>
         <button type="button" aria-label="Journal" onClick={() => onPack('journal')}><Icon name="journal" />Journal</button>
       </nav>
     </div>

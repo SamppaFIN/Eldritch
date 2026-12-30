@@ -30,8 +30,11 @@ describe('places that stay on the map (design plan: "PAIKKATYYPIT")', () => {
     expect(cut[cut.length - 1]!.h3).toBe(cell);
   });
 
-  it('deals its card once a day when you come back', () => {
-    const places: TalePlace[] = [{ h3: cell, kind: 'mythos', day: '2026-12-08', visited: '2026-12-08' }];
+  it('deals its card by itself once a week, and when asked once a day (BRDC-PLACE-002)', () => {
+    const places: TalePlace[] = [{ h3: cell, kind: 'mythos', day: '2026-12-02', visited: '2026-12-02' }];
+    const asked = (day: string) => placeRows(places, [], hero(), { lat: 61.4729, lng: 23.7259 }, day)[0];
+    expect(placeNear(places, cell, '2026-12-03')).toBeUndefined();
+    expect(asked('2026-12-03')).toMatchObject({ here: true, done: false });
     expect(placeNear(places, cell, '2026-12-09')!.kind).toBe('mythos');
     expect(placeNear(places, far, '2026-12-09')).toBeUndefined();
     expect(placeNear(visitPlace(places, cell, '2026-12-09'), cell, '2026-12-09')).toBeUndefined();

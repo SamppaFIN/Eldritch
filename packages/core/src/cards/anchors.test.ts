@@ -45,7 +45,14 @@ describe('anchor cards (BRDC-ANCHOR-001)', () => {
     expect(anchorWithin(hero(), DAY, destination(STATUE, 270, ANCHOR_RADIUS_M - 1), sites)).toBe('statue');
     expect(anchorWithin(hero(), DAY, destination(STATUE, 270, ANCHOR_RADIUS_M + 2), sites)).toBeNull();
     expect(anchorWithin(hero({ anchors: { statue: DAY } }), DAY, STATUE, sites)).toBe('hermit');
-    expect(anchorWithin(hero({ anchors: { statue: '2026-11-30' } }), DAY, STATUE, sites)).toBe('statue');
+  });
+
+  it('a place that has spoken lets the next days begin without it (BRDC-PLACE-002)', () => {
+    expect(anchorWithin(hero({ anchors: { statue: '2026-11-30' } }), DAY, STATUE, sites)).toBe('hermit');
+    expect(anchorWithin(hero({ anchors: { statue: '2026-11-25' } }), DAY, STATUE, sites)).toBe('hermit');
+    expect(anchorWithin(hero({ anchors: { statue: '2026-11-24' } }), DAY, STATUE, sites)).toBe('statue');
+    // A day noted with the clock ahead does not silence it.
+    expect(anchorWithin(hero({ anchors: { statue: '2026-12-24' } }), DAY, STATUE, sites)).toBe('statue');
   });
 
   it('an anchor card may come early, but never on top of the last one', () => {

@@ -13,6 +13,8 @@ export interface QueuedCard {
   at: LatLng | null;
   /** The res-9 cell, for a place's visit and the journal. */
   cell: string | null;
+  /** The found place that deals it (its hex): marked visited when the card is turned over. */
+  place?: string;
   /** Wall time, the tale's clock and the walked metres when it fell due. */
   time: number;
   clockMs: number;
