@@ -22,7 +22,7 @@ test('the same day goes on from the act and the clues it was left at', async ({ 
   await deal(page, { encounters: 6, actsDone: 1, clues: 2, shadow: 3, current: null });
   await act(page, 'Act 22/4');
   const epilogue = await endWalk(page);
-  await expect(epilogue.locator('.night-ledger')).toContainText('Later todayAct 2 goes on from 2/4 clues');
+  await expect(epilogue.locator('.night-ledger')).toContainText('Until midnightAct 2 goes on from 2/4 clues');
   await expect(epilogue.locator('.night-ledger')).toContainText('TomorrowChapter 2 of 7');
   await epilogue.locator('.night-ledger').scrollIntoViewIfNeeded();
   await shot(page, 'goon-epilogue');
@@ -56,7 +56,7 @@ test('the next morning opens the next chapter, though the last step on the trail
   await (await endWalk(page)).getByRole('button', { name: 'Close' }).click();
   await page.clock.setSystemTime(Date.now() + 86_400_000);
   await page.reload();
-  await page.getByRole('button', { name: 'Begin now' }).click();
+  await page.getByRole('button', { name: 'Begin Chapter 2' }).click();
   await expect(page.locator('.tale-chapter')).toHaveAttribute('aria-label', 'Chapter 2 of 7');
   await expect(page.locator('.tale-chapter__day')).toHaveText('A new day, a new chapter, from its first act. The next opens tomorrow.');
   await shot(page, 'goon-morning');

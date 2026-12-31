@@ -35,6 +35,8 @@ export interface Story {
   adventurer: Adventurer | null;
   saved: SavedTale;
   ending: Ending | null;
+  /** The ending on show is a walk the night ended (`nightfall`). */
+  overnight?: boolean;
   /** Where the walker stood when the last tale ended (or the app opened). */
   idleFrom: number;
   /** Stories already told, newest first. */
@@ -97,7 +99,24 @@ export function endWalk(cur: Story, at: number, rng: () => number = Math.random)
   const days = dayEnded(cur.saved.days ?? [], cur.saved.journal ?? [], cur.saved.tale, e.adventurer);
   // The pocket's stack ends with its walk (Infinite 2026-12-15: cards left waiting kept
   // the next walk's button from coming back).
-  return { ...cur, adventurer: e.adventurer, ending: e, saved: { ...cur.saved, tale: null, queue: [], paused: e.paused, endedAt: at, days }, idleFrom: cur.saved.walkedM };
+  return { ...cur, adventurer: e.adventurer, ending: e, overnight: false, saved: { ...cur.saved, tale: null, queue: [], paused: e.paused, endedAt: at, days }, idleFrom: cur.saved.walkedM };
+}
+
+/** Nothing walked and no card taken for this long, and a new day come: the walk was over last night. */
+export const NIGHT_MS = 3 * 3_600_000;
+const nightCame = (s: SavedTale, at: number): boolean => !!s.tale && localDay(at) > s.tale.id.slice(0, 10) && at - (s.seenAt ?? s.prevAt) >= NIGHT_MS;
+
+/**
+ * A walk nobody ended ends with its night (BRDC-FAST-008): it used to go on in yesterday's chapter,
+ * day after day, and the next one never came. A walk over midnight is still one walk, and a card on
+ * the table is played first. A tale that met no card is not told, only begun again.
+ */
+export function nightfall(cur: Story, at: number, rng: () => number = Math.random): Story {
+  const s = cur.saved;
+  if (!cur.adventurer || !s.tale || s.tale.current || !nightCame(s, at)) return cur;
+  const seen = s.seenAt ?? s.prevAt;
+  if (!s.tale.encounters) return { ...cur, saved: { ...s, tale: null, queue: [], paused: null, endedAt: seen }, idleFrom: s.walkedM };
+  return { ...endWalk(cur, seen, rng), overnight: true };
 }
 
 /** A tale opens: today's own, where it was set down; or the next, after the night's rest if a new day has come. */
@@ -107,7 +126,7 @@ function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story
   const kept = waiting(cur, at, sky);
   if (kept) {
     const up = pickUp(kept, a0, cur.saved.clockMs, cur.saved.walkedM);
-    return { ...cur, adventurer: up.adventurer, saved: { ...cur.saved, tale: up.tale, paused: null, endedAt: null } };
+    return { ...cur, adventurer: up.adventurer, saved: { ...cur.saved, tale: up.tale, paused: null, endedAt: null, seenAt: at } };
   }
   const day = localDay(at);
   // The day's rhythm (BRDC-GROW-004): the first walk brings a clue, the seventh day a relic.
@@ -119,11 +138,12 @@ function openTale(cur: Story, at: number, point: LatLng | null, sky: Sky): Story
     cls: a.cls, seed: sky.seed, day, zone: point ? toneZone(point.lat) : 'northern', fast: true, now: cur.saved.clockMs, distanceM: cur.saved.walkedM,
     ...(sky.winter ? { aurora: auroraOn(sky.seed, at).spell } : {}), ...(sky.reckoning ? { reckoning: true } : {}),
   });
-  return { ...cur, adventurer: a, saved: { ...cur.saved, tale, paused: null, endedAt: null } };
+  return { ...cur, adventurer: a, saved: { ...cur.saved, tale, paused: null, endedAt: null, seenAt: at } };
 }
 
 /** A new fix: steps for the purse, the road remembered, a tale begun after 20 m, a card when one is due. */
-export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = false }: Fix): Story {
+export function advance(before: Story, { distanceM, at, point, calm, sky, pocket = false }: Fix): Story {
+  const cur = nightfall(before, at);
   const s = cur.saved;
   if (s.prevDistanceM === distanceM && s.prevAt === at) return cur;
   const delta = walkedDelta(s.prevDistanceM, distanceM, at - s.prevAt);
@@ -132,7 +152,7 @@ export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = 
   const day = localDay(at);
   const cell = point ? cellAt(point) : null;
   const memory = s.memory ?? {};
-  const saved: SavedTale = { ...s, walkedM, clockMs, prevDistanceM: distanceM, prevAt: at, memory: cell && delta > 0 ? remember(memory, day, cell) : memory };
+  const saved: SavedTale = { ...s, walkedM, clockMs, prevDistanceM: distanceM, prevAt: at, ...(delta > 0 && !nightCame(s, at) ? { seenAt: at } : {}), memory: cell && delta > 0 ? remember(memory, day, cell) : memory };
   const a = cur.adventurer;
   const next = a && delta > 0 ? addSteps(a, delta) : a;
   const moved = { ...cur, adventurer: next, saved };
@@ -167,6 +187,8 @@ export function advance(cur: Story, { distanceM, at, point, calm, sky, pocket = 
  * from here, so the card after comes at the usual distance.
  */
 export function drawNow(cur: Story, point: LatLng | null, at: number, sky: Sky): Story {
+  const night = nightfall(cur, at);
+  if (night !== cur) return night;
   const a = cur.adventurer, s = cur.saved, tale = s.tale;
   if (!a || a.ended) return cur;
   if (!tale) return openTale(cur, at, point, sky);
@@ -179,14 +201,14 @@ export function drawNow(cur: Story, point: LatLng | null, at: number, sky: Sky):
   const familiar = cell ? familiarDays(s.memory ?? {}, day, cell) : 0;
   const step = drawEncounter(tale, a, cell ? routeKey(day, cell) : `${day}:here`, s.clockMs, s.walkedM, sky.doom, Math.random, { ...where, ...weather(sky, at), familiar });
   const after = cell ? placesAfter(step, s, cell, day, place) : { tale: step.tale };
-  return { ...cur, adventurer: shopOpened(step.adventurer, day, where.place), saved: { ...s, ...after, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
+  return { ...cur, adventurer: shopOpened(step.adventurer, day, where.place), saved: { ...s, ...after, seenAt: at, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
 }
 
 /** The next card now, for its price in steps, paid or promised (BRDC-STEPCOIN-003). No card, no price. */
 export function takeCard(cur: Story, point: LatLng | null, at: number, sky: Sky): Story {
   if (!cur.saved.tale || cur.saved.tale.current) return cur;
   const next = drawNow(cur, point, at, sky);
-  if (!next.adventurer || !next.saved.tale?.current) return cur;
+  if (!next.adventurer || !next.saved.tale?.current) return next;
   const paid = payForCard({ tale: next.saved.tale, adventurer: next.adventurer });
   return { ...next, adventurer: paid.adventurer, saved: { ...next.saved, tale: paid.tale } };
 }
@@ -211,7 +233,7 @@ export function visit(cur: Story, id: string, point: LatLng | null, at: number, 
   const after = placesAfter(step, s, cell, day, row.town ? undefined : { h3: id });
   // Asked in person, its card leaves the pocket's stack: it does not come twice (BRDC-PLACE-002).
   const queue = (s.queue ?? []).filter((q) => (row.town ? q.where.anchor?.site : q.place) !== id);
-  return { ...cur, adventurer: step.adventurer, saved: { ...s, ...after, queue, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
+  return { ...cur, adventurer: step.adventurer, saved: { ...s, ...after, queue, seenAt: at, journal: noteDraw(s.journal ?? [], after.tale, point, at) } };
 }
 
 /** Turn over the oldest stacked card, dealt as it would have been where it fell due (`pocket.ts`). */

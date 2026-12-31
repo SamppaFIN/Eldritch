@@ -7,23 +7,21 @@
  * walker of its own and keeps its own save; the story underneath is the same code.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { cellAt, placeRows, PLACE_NAME, HORROR_FLIP, INSANITY_END, auroraOn, canLevel, load, saveNow, mythosFor, preludeOf, winterWeather } from '@es3/core';
+import { cellAt, placeRows, PLACE_NAME, auroraOn, chapterOf, load, saveNow, mythosFor, nextOpen, preludeOf, winterWeather } from '@es3/core';
 import type { Adventurer, GameRepository, LatLng, LevelChoice } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
-import { TaleCard, gainedLabel } from './TaleCard.js';
+import { TaleCard } from './TaleCard.js';
+import { TaleEpilogue } from './TaleEpilogue.js';
 import { TaleHud } from './TaleHud.js';
 import { TalePack, type PackView } from './TalePack.js';
 import { TaleSuccession } from './TaleSuccession.js';
 import { WalkBar } from './WalkBar.js';
 import { TaleOpening } from './TaleOpening.js';
-import { Liquid, TaleFrame } from './parts.js';
 import { TaleWelcome } from './TaleWelcome.js';
-import { TaleLevel } from './TaleLevel.js';
 import { TaleGrown } from './TaleGrown.js';
 import { usePocket } from './usePocket.js';
 import { OPEN_PAST, closePast, marksOf } from './journal.js';
 import type { JournalMark, PlaceMark } from './useJournalMarks.js';
-import { NightLedger } from './TaleSince.js';
 import './tale-choice.css';
 import { TermSheet } from './TaleTerms.js';
 import { useBackClose } from '../../lib/useBackClose.js';
@@ -118,6 +116,8 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
   useSoundscape(tale, settings); // the drone, the bells and the narrator (BRDC-SOUND-001)
   const [preludeRead, setPreludeRead] = useState<string | null>(null);
   const [daysRead, setDaysRead] = useState<string | null>(null);
+  // On to the next chapter from the day's last page, without a look at the map between.
+  const [straight, setStraight] = useState(false);
   const [packView, setPackView] = useState<PackView | null>(null);
   const [grown, setGrown] = useState<Adventurer | null>(null);
   // A level chosen gets its moment: a card, a cue (BRDC-GROW-006).
@@ -194,10 +194,9 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
   const aurora = sky.winter ? auroraOn(sky.seed, at) : null;
   // Tomorrow's paper: the season's own, or the coming one's from its seed (play-test finding 7).
   const tomorrow = mythosFor(api.season ?? { seed: sky.seed, opensAt: 0 }, at + DAY_MS).headline;
-  const card = !packOpen && tale?.current;
-  const atPlace = !!tale && placeRows(api.places, taleAnchorSites(), a, point, localDay(at)).some((r) => r.here && !r.done);
-  // What else the night brought. A level already chosen is not waiting any more.
-  const news = (ending?.events ?? []).filter((e) => !e.startsWith('Tonight:') && (canLevel(a) || !e.startsWith('A level is ready')));
+  const card = !packOpen && !ending && tale?.current;
+  const today = localDay(at);
+  const atPlace = !!tale && placeRows(api.places, taleAnchorSites(), a, point, today).some((r) => r.here && !r.done);
 
   return (
     <>
@@ -206,7 +205,7 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
       <TaleHud adventurer={a} tale={tale ?? kept} weather={weather} aurora={aurora} />
       <WalkBar
         adventurer={a} tale={tale} kept={kept} ended={api.held} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
-        onNext={api.next} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} atPlace={atPlace} walk={walk} onAgain={onAgain} onExit={onExit}
+        onNext={api.next} chapter={!demo && nextOpen(a, today, testMode) ? chapterOf(a).n : null} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} atPlace={atPlace} walk={walk} onAgain={onAgain} onExit={onExit}
         canSkip={demo || settings.testMode || previewOn()} testing={settings.testMode && !demo} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
         needs={needsYou(tale, api.queue.length)} light={light} onTake={settings.takeCards && !demo ? api.takeCard : undefined}
       />
@@ -224,8 +223,8 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
         <TaleWelcome adventurer={a} tale={tale} calm={calm} seasoned={api.chronicles.length > 0} onReady={(name) => { if (name !== a.name) api.rename(name); saveNow(`${ns}tale-welcomed`, welcomeKey); setWelcomed(welcomeKey); }} />
       ) : null}
 
-      {prelude && tale && !packOpen && !welcome ? between && daysRead !== tale.id ? (
-        <TaleDays adventurer={a} tale={tale} days={api.days} onGo={() => setDaysRead(tale.id)} />
+      {prelude && tale && !packOpen && !welcome && !ending ? between && daysRead !== tale.id ? (
+        <TaleDays adventurer={a} tale={tale} days={api.days} straight={straight} onGo={() => setDaysRead(tale.id)} />
       ) : (
         <TalePrelude
           brief={between}
@@ -234,7 +233,7 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
             onSettings({ ...settings, calmPace: k.calm, narrator: k.narrator });
             if (pocket.byHand !== k.pocket) pocket.toggle();
           }}
-          onMonster={() => setPackView('nemesis')} onWalk={() => setPreludeRead(tale.id)}
+          onMonster={() => setPackView('nemesis')} onWalk={() => { setPreludeRead(tale.id); setStraight(false); }}
         />
       ) : null}
 
@@ -243,20 +242,10 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
       ) : card && tale ? <TaleCard tale={tale} adventurer={a} api={api} now={at} onShelf={() => { api.walkOn(); setPackView('backshelf'); }} /> : null}
 
       {ending && !packOpen && !grown ? (
-        <TaleFrame kind="epilogue" id={ending.epilogue.id} titleId="tale-end-title" head="Epilogue" side={a.name}>
-          <p className={`tale-outcome tale-outcome--${ending.epilogue.won ? 'pass' : ending.verdict.startsWith('A short tale') ? 'even' : 'fail'}`}>{ending.verdict}</p>
-          <h2 id="tale-end-title" className="tale-title">{ending.epilogue.title}</h2>
-          <p className="tale-text">{ending.epilogue.text}</p>
-          {gainedLabel(ending.gained) ? <p className="tale-note">{gainedLabel(ending.gained)}</p> : null}
-          <NightLedger adventurer={a} kept={kept} row={lastDay} test={testMode} />
-          {news.length ? <ul className="tale-events">{news.map((e, i) => <li key={i}>{e}</li>)}</ul> : null}
-          <TaleLevel adventurer={a} onRaise={raise} />
-          <p className="tale-foot">Tales told {a.tales} · XP {a.xp} · Horror {a.horror}/{HORROR_FLIP} · Insanity {a.insanity}/{INSANITY_END}</p>
-          {tomorrow && !ending.storyOver ? <p className="tale-truth"><strong>Tomorrow’s paper.</strong> {tomorrow}</p> : null}
-          <div className="tale-actions tale-actions--stick">
-            <Liquid onClick={api.closeEnding}>{ending.storyOver ? 'To the Chronicles' : 'Close'}</Liquid>
-          </div>
-        </TaleFrame>
+        <TaleEpilogue
+          adventurer={a} ending={ending} kept={kept} row={lastDay} today={today} paper={tomorrow} overnight={api.overnight} test={testMode} demo={demo}
+          onRaise={raise} onClose={api.closeEnding} onNext={() => { setStraight(true); api.closeEnding(); if (!tale) api.next(); }}
+        />
       ) : null}
     </>
   );

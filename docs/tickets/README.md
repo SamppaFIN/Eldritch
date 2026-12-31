@@ -718,6 +718,7 @@ iPhonen kuvake ja ohje voi tehdä missä välissä tahansa.
 | + | [BRDC-STORY-015](BRDC-STORY-015.md) | ✅ Punainen lanka: kortti vastaa aiempaan | M | CARD-008 |
 | + | [BRDC-PLACE-002](BRDC-PLACE-002.md) | ✅ Sama paikka ei aloita joka päivää | S–M | PLACE-001 |
 | + | [BRDC-STEPCOIN-003](BRDC-STEPCOIN-003.md) | ✅ Ota kortti 750 askeleella, tarvittaessa lupausta vastaan | S | STEPCOIN-001 |
+| + | [BRDC-FAST-008](BRDC-FAST-008.md) | ✅ Päivästä seuraavaan: unohtunut kävely päättyy yöhön | S–M | FAST-007 |
 
 ## Käytettävyys (katselmus 2026-10-09) → haara `season-3`
 

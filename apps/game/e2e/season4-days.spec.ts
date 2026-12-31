@@ -32,7 +32,7 @@ test('the day ends with its count, and the next one opens on both days', async (
 
   await page.clock.setSystemTime(Date.now() + 86_400_000);
   await page.reload();
-  await page.getByRole('button', { name: 'Begin now' }).click();
+  await page.getByRole('button', { name: 'Begin Chapter 2' }).click();
   await expect(page.getByRole('heading', { name: '2 days behind you' })).toBeVisible();
   const row = (name: string) => page.locator('.day-table').getByRole('row', { name: new RegExp(`^${name}`) });
   await expect(page.locator('.day-table thead')).toHaveText('YesterdayIn all');

@@ -40,6 +40,8 @@ export interface WalkBarProps {
   /** The *calm pace*: 80 m between cards, not 130. */
   calm: boolean;
   onNext: () => void;
+  /** Between walks: the chapter that can be opened now (BRDC-FAST-008), or none yet. */
+  chapter?: number | null;
   onEnd: () => void;
   /** The adventurer's own card, at one of its three views (BRDC-HUD-015). */
   onPack: (view: PackView) => void;
@@ -71,7 +73,7 @@ export interface WalkBarProps {
   onTake?: (() => void) | undefined;
 }
 
-export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clockMs, walkedM, calm, onNext, onEnd, onPack, placeCount = 0, atPlace = false, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day', onTake }: WalkBarProps) {
+export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clockMs, walkedM, calm, onNext, chapter = null, onEnd, onPack, placeCount = 0, atPlace = false, canSkip, testing = false, walk, onAgain, onExit, stacked = 0, onTurnOver, pocket = false, onPocket, needs = null, light = 'day', onTake }: WalkBarProps) {
   const [why, setWhy] = useState(false);
   // Asked for at this card: a card that arrives by itself meanwhile takes the question away.
   const [askedAt, setAskedAt] = useState<number | null>(null);
@@ -122,7 +124,7 @@ export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clock
         ) : !tale && kept ? (
           <p className="walk-bar__next">Act {kept.actsDone + 1} waits at {kept.clues}/{taleActNeed(kept)} clues</p>
         ) : !tale && ended ? null : !tale && !a.ended ? (
-          <p className="walk-bar__next">Walk, and a tale begins.</p>
+          <p className="walk-bar__next">{chapter ? `Walk, and Chapter ${chapter} begins.` : 'Walk, and a tale begins.'}</p>
         ) : a.ended && tale ? (
           <p className="walk-bar__next">The story is told. End the walk.</p>
         ) : null}
@@ -148,7 +150,7 @@ export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clock
         ) : tale && onTake ? (
           <Liquid small onClick={() => (owedAfter(a) ? setAskedAt(tale.encounters) : onTake())} disabled={!!tale.current}>Take a card · {TAKE_STEPS} steps</Liquid>
         ) : (
-          <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : kept ? `Go on with Act ${kept.actsDone + 1}` : 'Begin now'}</Liquid>
+          <Liquid small onClick={onNext} disabled={!!tale?.current}>{tale ? 'Next card →' : kept ? `Go on with Act ${kept.actsDone + 1}` : chapter ? `Begin Chapter ${chapter}` : 'Begin now'}</Liquid>
         )}
         {walk && !walk.done ? (
           <>
@@ -159,7 +161,7 @@ export function WalkBar({ adventurer: a, tale, kept = null, ended = false, clock
         {walk ? (
           <Liquid small metal="steel" onClick={onExit}>Exit demo</Liquid>
         ) : tale ? (
-          <Liquid small metal="steel" onClick={onEnd}>End the walk</Liquid>
+          <Liquid small metal="steel" onClick={onEnd}>{testing ? 'End the day' : 'End the walk'}</Liquid>
         ) : null}
         {onPocket ? <Liquid small metal="steel" onClick={onPocket} aria-pressed={pocket}>{pocket ? 'In pocket' : 'Pocket'}</Liquid> : null}
       </div>}

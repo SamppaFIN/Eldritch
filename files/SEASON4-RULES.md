@@ -47,6 +47,8 @@ Saman päivän seuraava kävely jatkaa samasta aktista: johtolangat, Varjo, haav
 käytetyt kyvyt säilyvät. Jokainen päätös maksaa vain sen, mikä on uutta edellisen jälkeen, joten
 viisi lyhyttä kävelyä antaa saman kuin yksi pitkä. Uusi päivä avaa seuraavan luvun, ja sen aktit
 alkavat ensimmäisestä. Päätetty kävely ei jatku itsestään 30 minuuttiin, jotta kotimatka on rauhassa.
+Jos kävelyä ei päätetä, yö päättää sen (`BRDC-FAST-008`): päivä on vaihtunut, eikä kolmeen tuntiin ole
+kävelty tai otettu korttia.
 
 **Päivien välissä** (`BRDC-STATS-002`, `days.ts`): uuden päivän ensimmäinen kävely avaa ennen lukua
 sivun, jolla edellinen päivä on koko tarinan vieressä: kohdatut kortit, läpäistyt testit, voitetut

@@ -33,9 +33,12 @@ export function openChapter(a: Adventurer, day: string, free = false): { adventu
   return { adventurer: { ...a, chapterOn: { day, told } }, again: false };
 }
 
-/** Between walks: today's chapter is told, so the next one waits for another day. */
-export const nextIsTomorrow = (a: Pick<Adventurer, 'tales' | 'retold' | 'chapterOn'>): boolean =>
-  !!a.chapterOn && toldOf(a) > a.chapterOn.told && toldOf(a) % CHAPTERS.length !== 0;
+/** Between walks: `today`'s chapter is told, so the next one waits for another day. */
+export const nextIsTomorrow = (a: Pick<Adventurer, 'tales' | 'retold' | 'chapterOn'>, today: string): boolean =>
+  !!a.chapterOn && a.chapterOn.day === today && toldOf(a) > a.chapterOn.told && toldOf(a) % CHAPTERS.length !== 0;
+
+/** Between walks: the next chapter can be opened at once. `free`: test mode. */
+export const nextOpen = (a: Pick<Adventurer, 'tales' | 'retold' | 'chapterOn' | 'ended'>, today: string, free = false): boolean => !a.ended && (free || !nextIsTomorrow(a, today));
 
 /** The chapter the adventurer's next (or current) tale tells: one per walking day (`openChapter`). */
 export function chapterOf(a: Pick<Adventurer, 'tales' | 'lastNight' | 'retold'>): ChapterLine {

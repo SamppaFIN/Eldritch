@@ -27,7 +27,7 @@ describe('the same day goes on (BRDC-FAST-007)', () => {
     expect(chapterOf(adventurer).n).toBe(1);
     expect(adventurer.tales).toBe(0);
     expect(chapterOf(end({ a: adventurer, t: tale }).adventurer).n).toBe(2);
-    expect(nextIsTomorrow(e.adventurer)).toBe(true);
+    expect(nextIsTomorrow(e.adventurer, DAY)).toBe(true);
   });
 
   it('pays once: no second reward, night or Horror for the same acts', () => {

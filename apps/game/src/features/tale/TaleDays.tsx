@@ -15,11 +15,13 @@ export interface TaleDaysProps {
   tale: TaleState;
   days: readonly DayRow[];
   onGo: () => void;
+  /** Straight from the day's last page: no welcome back, and its verdict was read just now. */
+  straight?: boolean;
 }
 
 const nameOf = (id: string): string => KEEP_CARDS.find((k) => k.id === id)?.title ?? id;
 
-export function TaleDays({ adventurer: a, tale, days, onGo }: TaleDaysProps) {
+export function TaleDays({ adventurer: a, tale, days, onGo, straight = false }: TaleDaysProps) {
   const last = days[days.length - 1]!;
   const when = dayWord(dayOf(last), tale.id.slice(0, 10)).replace(/^On /, '');
   const night = a.lastNight?.day === dayOf(last) ? a.lastNight : undefined;
@@ -27,7 +29,7 @@ export function TaleDays({ adventurer: a, tale, days, onGo }: TaleDaysProps) {
   return (
     <TaleFrame kind="prelude" id={`days:${tale.id}`} titleId="tale-days-title" head="Between the days" side={`Level ${a.levels}`}>
       <h2 id="tale-days-title" className="tale-title">{days.length === 1 ? 'One day' : `${days.length} days`} behind you</h2>
-      <p className="tale-text">Welcome back, {a.name.replace(/^The /, '')}.{night?.line ? ` ${when}: ${night.line}` : ''}</p>
+      {straight ? null : <p className="tale-text">Welcome back, {a.name.replace(/^The /, '')}.{night?.line ? ` ${when}: ${night.line}` : ''}</p>}
       <table className="day-table">
         <thead>
           <tr><td /><th scope="col">{when}</th><th scope="col">In all</th></tr>

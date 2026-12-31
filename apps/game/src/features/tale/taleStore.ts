@@ -64,6 +64,8 @@ export interface SavedTale {
   journal?: JournalEntry[];
   /** The walking days behind this walker, one row each (`days.ts`); absent in a save from before them. */
   days?: DayRow[];
+  /** When the walker last walked, or took a card, in the open tale: hours after it, the night ends the walk (BRDC-FAST-008). */
+  seenAt?: number;
   /** Steps the last walker promised and never walked (`credit.ts`): the promise was the player's, so the next one starts with it. */
   owed?: number;
 }
@@ -91,7 +93,7 @@ export function loadTale(distanceM: number, at: number, ns = ''): SavedTale {
     tale: s.tale ?? null, paused: s.paused ?? null, endedAt: s.endedAt ?? null, walkedM: s.walkedM ?? 0, prevDistanceM: s.prevDistanceM ?? distanceM, clockMs: s.clockMs ?? 0, prevAt: s.prevAt ?? at, memory: s.memory ?? {},
     // Cards stacked in the pocket belong to their tale: with no tale, no stack. A walk ended
     // while cards waited left them behind and hid the Begin button (Infinite 2026-12-15).
-    places: s.places ?? [], queue: s.tale ? (s.queue ?? []) : [], journal: s.journal ?? [], ...(s.days ? { days: s.days } : {}), ...(s.owed ? { owed: s.owed } : {}),
+    places: s.places ?? [], queue: s.tale ? (s.queue ?? []) : [], journal: s.journal ?? [], ...(s.days ? { days: s.days } : {}), ...(s.owed ? { owed: s.owed } : {}), ...(s.seenAt ? { seenAt: s.seenAt } : {}),
   };
 }
 export const saveTale = (s: SavedTale, ns = ''): void => void saveNow(ns + CURRENT, s);

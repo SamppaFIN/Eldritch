@@ -60,12 +60,12 @@ async function evening(page: Page, cards: number): Promise<{ verdict: string; ac
     await next.click();
     acts += await playCard(page);
   }
-  const end = page.getByRole('button', { name: 'End the walk' });
+  const end = page.getByRole('button', { name: 'End the day' });
   const epilogue = page.locator('.tale-sheet[data-kind="epilogue"]');
   if (!(await epilogue.isVisible())) await end.click();
   const verdict = (await epilogue.locator('.tale-outcome').innerText()).trim();
   await shot(page, 'r1-epilogue');
-  await epilogue.getByRole('button', { name: 'Close' }).click();
+  await epilogue.getByRole('button', { name: 'Later' }).click();
   return { verdict, acts };
 }
 
@@ -90,13 +90,13 @@ test('test mode deals cards without a step; the verdict is said again; a new gam
   await page.getByRole('button', { name: 'Walk', exact: true }).click();
   await setTestMode(page);
   await expect(page.locator('.walk-bar__where')).toHaveText('Test mode');
-  await page.getByRole('button', { name: 'End the walk' }).click();
-  await page.locator('.tale-sheet[data-kind="epilogue"]').getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'End the day' }).click();
+  await page.locator('.tale-sheet[data-kind="epilogue"]').getByRole('button', { name: 'Later' }).click();
 
-  await page.getByRole('button', { name: 'Begin now' }).click();
+  await page.getByRole('button', { name: 'Begin Chapter 2' }).click();
   await expect(page.locator('.tale-chapter')).toHaveAttribute('aria-label', 'Chapter 2 of 7');
   const first = await evening(page, 9);
-  await page.getByRole('button', { name: 'Begin now' }).click();
+  await page.getByRole('button', { name: 'Begin Chapter 3' }).click();
   // Between the tales, what the last one came to (BRDC-STATS-002).
   const between = page.locator('.tale-sheet[data-kind="prelude"]');
   await expect(between).toContainText(`Earlier today: ${first.verdict}`);

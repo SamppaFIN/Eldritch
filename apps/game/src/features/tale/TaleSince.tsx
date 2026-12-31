@@ -59,7 +59,7 @@ export function TaleStreak({ adventurer: a }: { adventurer: Adventurer }) {
 
 /** What a day is, in one line under the chapter (BRDC-LORE-010). */
 function dayRule(n: number, of: number, again: boolean, test: boolean): string {
-  if (test) return 'Test mode: every tale opens a new chapter, from its first act.';
+  if (test) return 'Test mode: every walk is a day. End the day, and the next one opens at once.';
   if (n === of) return 'The last day. Tonight it wakes.';
   if (again) return 'Same day, same chapter. The next opens tomorrow.';
   if (n > 1) return 'A new day, a new chapter, from its first act. The next opens tomorrow.';
@@ -91,7 +91,7 @@ export function tally(names: readonly string[]): string {
 }
 
 /** The night's ledger (Claude Design board 5): what the walk paid, and the level bar. */
-export function NightLedger({ adventurer: a, kept = null, row, test = false }: { adventurer: Adventurer; /** The day's cards, counted (BRDC-STATS-002). */ row?: DayRow | undefined; /** Today's tale, when it can still go on (BRDC-FAST-007). */ kept?: TaleState | null; test?: boolean }) {
+export function NightLedger({ adventurer: a, kept = null, row, today, test = false }: { adventurer: Adventurer; today: string; /** The day's cards, counted (BRDC-STATS-002). */ row?: DayRow | undefined; /** Today's tale, when it can still go on (BRDC-FAST-007). */ kept?: TaleState | null; test?: boolean }) {
   const n = a.lastNight;
   if (!n) return null;
   const need = xpForNext(a);
@@ -99,8 +99,8 @@ export function NightLedger({ adventurer: a, kept = null, row, test = false }: {
   // The tale is counted by now: this is the chapter the next walk tells (BRDC-ONBOARD-010).
   const next = chapterOf(a);
   return (
-    <section className="night-ledger" aria-label="What you got today">
-      <p className="night-ledger__head">What you got today</p>
+    <section className="night-ledger" aria-label="What you got">
+      <p className="night-ledger__head">{n.day === today ? 'What you got today' : 'What you got'}</p>
       {row?.cards ? <p><span>Cards met</span><strong>{row.cards}</strong></p> : null}
       {row?.tests ? <p><span>Tests passed</span><strong>{row.passed} of {row.tests}</strong></p> : null}
       <p><span>Experience</span><strong>+{n.xp} XP</strong></p>
@@ -108,8 +108,8 @@ export function NightLedger({ adventurer: a, kept = null, row, test = false }: {
       {n.kept.length ? <p><span>Kept tonight</span><strong className="night-ledger__gold">{tally(n.kept.map(title))}</strong></p> : null}
       <p className="night-ledger__level"><span>Level {a.levels}</span><strong className="night-ledger__gold">{a.xp} / {need} XP{a.xp >= need ? ' · a level waits' : ''}</strong></p>
       <div className="pack-xp" aria-hidden="true" style={{ '--share': `${Math.min(100, Math.round((a.xp / need) * 100))}%` } as CSSProperties} />
-      {kept ? <p className="night-ledger__next"><span>Later today</span><strong>Act {kept.actsDone + 1} goes on from {kept.clues}/{taleActNeed(kept)} clues</strong></p> : null}
-      {a.ended ? null : <p className="night-ledger__next"><span>{!test && nextIsTomorrow(a) ? 'Tomorrow' : 'Next walk'}</span><strong>Chapter {next.n} of {next.of} · {next.chapter.title}</strong></p>}
+      {kept ? <p className="night-ledger__next"><span>Until midnight</span><strong>Act {kept.actsDone + 1} goes on from {kept.clues}/{taleActNeed(kept)} clues</strong></p> : null}
+      {a.ended ? null : <p className="night-ledger__next"><span>{!test && nextIsTomorrow(a, today) ? 'Tomorrow' : 'Next walk'}</span><strong>Chapter {next.n} of {next.of} · {next.chapter.title}</strong></p>}
     </section>
   );
 }

@@ -21,7 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { acceptRoll, buy, choose, follow, leaveHome, takeWith, replayPast, retryPast, crossReference, dismiss, pressOn, rerollWithClue, raiseLevel, rest, rulesetOf, takeOffer } from '@es3/core';
 import type { Adventurer, ClassId, Counter, Ending, Extras, GameRepository, LatLng, LevelChoice, Retried, Season, TaleState, TalePlace } from '@es3/core';
 import { seasonOnce } from '../../data/season.js';
-import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, endWalk, freshStory, held, retire, takeCard, turnOver, visit, waiting, type Sky, type Story } from './taleFlow.js';
+import { PREVIEW_SEED, QUIET_SKY, advance, create, drawNow, endWalk, freshStory, held, nightfall, retire, takeCard, turnOver, visit, waiting, type Sky, type Story } from './taleFlow.js';
 import { daysFrom, type DayRow } from './days.js';
 import { noteReplay, noteResult, noteRetry, replayable, retryable, type JournalEntry } from './journal.js';
 import type { QueuedCard } from './pocket.js';
@@ -75,6 +75,8 @@ export interface TaleApi {
   /** Just ended: the next walk waits for a tap. */
   held: boolean;
   ending: Ending | null;
+  /** The ending is a walk the night ended: nobody else did (BRDC-FAST-008). */
+  overnight: boolean;
   walkedM: number;
   /** The tale's own clock, for "how long until the next card". */
   clockMs: number;
@@ -181,6 +183,20 @@ export function useTale({ distanceM, ready = true, at, now, point, sound, vibrat
     setStory((cur) => advance(cur, { distanceM, at, point, calm, pocket, sky: { seed, doom, winter, reckoning, test } }));
   }, [ready, distanceM, at, point, calm, pocket, seed, doom, winter, reckoning, test]);
 
+  // A new day comes to a phone left alone as well: looked at again, or lying open.
+  const onTable = !!story.saved.tale?.current;
+  useEffect(() => {
+    if (!ready || ns) return;
+    const look = () => setStory((cur) => nightfall(cur, here.current.at));
+    look();
+    const id = setInterval(look, 60_000);
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, [ready, ns, onTable]);
+
   // A card stacked in the pocket: one short buzz, so the walker knows one waits.
   const stacked = story.saved.queue?.length ?? 0;
   const lastStacked = useRef(stacked);
@@ -242,6 +258,7 @@ export function useTale({ distanceM, ready = true, at, now, point, sound, vibrat
     kept: waiting(story, tapAt, sky),
     held: !tale && held(story.saved, tapAt),
     ending: story.ending,
+    overnight: !!story.overnight,
     walkedM: story.saved.walkedM,
     clockMs: story.saved.clockMs,
     season,

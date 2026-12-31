@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createAdventurer } from './adventurer.js';
 import { RELICS, giveRelic, hasRelic } from './relics.js';
 import { STREAK_WEEK, dayWord, streakDots, walkDay } from './rhythm.js';
-import { CHAPTERS, chapterOf, nextIsTomorrow, openChapter } from './story.js';
+import { CHAPTERS, chapterOf, nextIsTomorrow, nextOpen, openChapter } from './story.js';
 import { endTale } from './ending.js';
 import { OVERNIGHT_MIND, rest } from './adventurer.js';
 import { beginTale, taleActNeed, taleShadowThreshold } from './tale.js';
@@ -86,7 +86,9 @@ describe('one walking day, one chapter (BRDC-LORE-010)', () => {
     const three = evening(two.a, '2026-12-09');
     expect([one.n, two.n, three.n]).toEqual([1, 1, 1]);
     expect([one.again, two.again, three.again]).toEqual([false, true, true]);
-    expect(nextIsTomorrow(three.a)).toBe(true);
+    expect(nextIsTomorrow(three.a, '2026-12-09')).toBe(true);
+    // Told yesterday, the next one is open: no waiting for another tomorrow (BRDC-FAST-008).
+    expect([nextIsTomorrow(three.a, '2026-12-10'), nextOpen(three.a, '2026-12-10'), nextOpen(three.a, '2026-12-09'), nextOpen(three.a, '2026-12-09', true)]).toEqual([false, true, false, true]);
     expect(evening(three.a, '2026-12-10').n).toBe(2);
   });
   it('two tales begun without a step between them are two tales (BRDC-SIM-004)', () => {
@@ -111,7 +113,7 @@ describe('one walking day, one chapter (BRDC-LORE-010)', () => {
     expect(told.n).toBe(7);
     expect(chapterOf(openChapter(told.a, '2026-12-09').adventurer)).toMatchObject({ n: 1, cycle: 2 });
     const unmet = evening(last, '2026-12-09');
-    expect(nextIsTomorrow(unmet.a)).toBe(false);
+    expect(nextIsTomorrow(unmet.a, '2026-12-09')).toBe(false);
     expect(evening(unmet.a, '2026-12-09').n).toBe(7);
     expect(CHAPTERS).toHaveLength(7);
   });
