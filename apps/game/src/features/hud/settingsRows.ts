@@ -19,7 +19,6 @@ export const CARD_WALKING: [keyof Settings, string][] = [
   ['calmPace', 'Calm pace · 80\u00a0m a card'],
   ['daylight', 'Daylight mode'],
   ['testMode', 'Test mode · free cards, every walk a new day'],
-  ['takeCards', 'Test · take a card for 750 steps'],
 ];
 
 export const MAP: [keyof Settings, string][] = [

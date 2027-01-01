@@ -107,8 +107,10 @@ details.tale-new summary { display: flex; align-items: center; flex-wrap: wrap; 
 /* Death is seen coming (BRDC-BALANCE-001). */
 .tale-peril { margin: 0; padding: 8px 12px; border-left: 3px solid var(--ark-blood); border-radius: 4px; background: var(--ark-night); color: var(--ark-blood); font-weight: 700; }
 .walk-bar__cost { margin: 0; font-size: 0.95rem; color: var(--ark-blood); }
-/* Steps promised for a card (BRDC-STEPCOIN-003). */
-.walk-bar__owed, .walk-bar__promise p { margin: 0; font-size: 0.95rem; }
-.walk-bar__owed { color: var(--ark-ochre); }
-.walk-bar__promise { display: grid; gap: var(--space-2); }
-.walk-bar__do[data-take] > .liquid:first-child { flex-basis: 100%; }
+/* Steps promised for a card (BRDC-STEPCOIN-003), and a card bought from the Steps tile (BRDC-STEPCOIN-004). */
+.walk-bar__owed { margin: 0; font-size: 0.95rem; color: var(--ark-ochre); }
+.step-buy { display: grid; gap: var(--space-2); margin-bottom: var(--space-2); }
+.step-buy p { margin: 0; color: var(--ark-ink); }
+/* The price is in the purse: the tile says it can be tapped for a card. */
+:root[data-tale] .tale-tile[data-buy] { border-color: var(--ark-brass); }
+.tale-tile[data-buy] dt::after { content: ' +'; content: ' +' / ''; font-weight: 800; letter-spacing: 0; color: var(--ark-brass); }

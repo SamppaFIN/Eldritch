@@ -34,7 +34,8 @@ export function Term({ id, children, className = '', label }: { id: TermId; chil
   );
 }
 
-export function TermSheet() {
+/** `steps`: what can be done on the Steps page, first on it (`StepBuy`). */
+export function TermSheet({ steps = null }: { steps?: ReactNode }) {
   const id = useSyncExternalStore(subscribe, () => open, () => null);
   // Focus Close without scrolling to it: a detail page opens at its top.
   const close = useRef<HTMLButtonElement>(null);
@@ -61,6 +62,7 @@ export function TermSheet() {
             <span>Now</span><strong>{now[id]!.value}</strong>
           </p>
         ) : null}
+        {id === 'steps' ? steps : null}
         <p className="tale-text">{t.text}</p>
         {d ? (
           <>

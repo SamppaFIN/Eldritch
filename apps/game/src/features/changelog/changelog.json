@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.48.0",
+    "date": "2027-01-01",
+    "notes": [
+      "Buy a card with your steps: tap Steps at the top of the screen. The next card comes at once, for 750.",
+      "Short of steps? Promise to walk them later. Steps goes below zero, every step you walk pays it back, and nothing else can be bought until then.",
+      "A plus on the Steps tile says you can afford one. The trial switch in Settings is gone."
+    ]
+  },
+  {
     "version": "0.47.1",
     "date": "2026-12-31",
     "notes": [

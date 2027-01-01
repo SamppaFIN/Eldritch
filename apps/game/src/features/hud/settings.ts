@@ -57,11 +57,6 @@ export interface Settings {
    * chapter for every tale instead of one a day. Off by default; the walk bar says when it is on.
    */
   testMode: boolean;
-  /**
-   * *Take a card · 750 steps* on a real walk, on a promise when the purse is short
-   * (BRDC-STEPCOIN-003). Still being tried out: off by default, and kept on this phone alone.
-   */
-  takeCards: boolean;
 }
 
 const KEY = 'settings';
@@ -81,7 +76,6 @@ export const DEFAULT_SETTINGS: Settings = {
   music: false,
   narrator: false,
   testMode: false,
-  takeCards: false,
 };
 
 export function loadSettings(): Settings {
@@ -99,7 +93,6 @@ export function loadSettings(): Settings {
     music: stored.music ?? DEFAULT_SETTINGS.music,
     narrator: stored.narrator ?? DEFAULT_SETTINGS.narrator,
     testMode: stored.testMode ?? DEFAULT_SETTINGS.testMode,
-    takeCards: stored.takeCards ?? DEFAULT_SETTINGS.takeCards,
   };
 }
 

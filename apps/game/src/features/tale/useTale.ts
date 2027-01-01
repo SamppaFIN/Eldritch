@@ -100,7 +100,7 @@ export interface TaleApi {
   rename: (name: string) => void;
   /** Skip the wait: the next card now (or the tale, if none is running). */
   next: () => void;
-  /** The next card now, for its steps, on a promise if the purse is short (BRDC-STEPCOIN-003). */
+  /** The next card now, for its steps, on a promise if the purse is short (BRDC-STEPCOIN-003), from the Steps tile. */
   takeCard: () => void;
   choose: (index: number, extras: Extras) => void;
   /** A way in a card's second beat (BRDC-STORY-004). */

@@ -24,9 +24,11 @@ export interface TaleHudProps {
   /** Winter's sky (BRDC-WINTER-001): null outside a winter season. */
   weather?: Weather | null;
   aurora?: AuroraDay | null;
+  /** The purse holds a card's price, and one can be bought now (BRDC-STEPCOIN-004): the Steps tile shows it. */
+  canBuy?: boolean;
 }
 
-export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: TaleHudProps) {
+export function TaleHud({ adventurer: a, tale, weather = null, aurora = null, canBuy = false }: TaleHudProps) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = document.documentElement;
@@ -50,7 +52,7 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
           { term: 'act' as const, label: `Act ${tale.actsDone + 1}`, value: `${tale.clues}/${taleActNeed(tale)}`, share: tale.clues / taleActNeed(tale), colour: 'var(--ark-ochre)' },
         ]
       : []),
-    // The bar fills toward a Mythos card: steps are what you spend (play-test 2026-12-05, finding 5).
+    // The bar fills toward a card's price, the deck's or a Mythos: steps are what you spend (play-test 2026-12-05, finding 5).
     { term: 'steps', label: 'Steps', value: a.steps.toLocaleString('en-GB').replace('-', '−'), share: a.steps / mythosCost(tale?.fast ?? true), colour: 'var(--ark-ink)' },
   ];
   setTermNow({
@@ -65,10 +67,10 @@ export function TaleHud({ adventurer: a, tale, weather = null, aurora = null }: 
     <div className="tale-hud" ref={box} aria-label="Season 4 tale" role="group">
       <dl className="tale-tiles" data-count={tiles.length}>
         {tiles.map((t) => (
-          <div key={t.label} className="tale-tile" style={{ '--tile': t.colour, '--share': `${Math.round(Math.max(0, Math.min(1, t.share)) * 100)}%` } as CSSProperties}>
+          <div key={t.label} className="tale-tile" data-buy={(t.term === 'steps' && canBuy) || undefined} style={{ '--tile': t.colour, '--share': `${Math.round(Math.max(0, Math.min(1, t.share)) * 100)}%` } as CSSProperties}>
             <dt>{t.label}</dt>
             <dd>{t.value}</dd>
-            <Term id={t.term} className="tale-tile__hit" label={`${t.label} ${t.value}: what is this?`}>{''}</Term>
+            <Term id={t.term} className="tale-tile__hit" label={`${t.label} ${t.value}: ${t.term === 'steps' ? 'buy a card' : 'what is this?'}`}>{''}</Term>
           </div>
         ))}
       </dl>

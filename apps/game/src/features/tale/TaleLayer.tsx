@@ -7,9 +7,10 @@
  * walker of its own and keeps its own save; the story underneath is the same code.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { cellAt, placeRows, PLACE_NAME, auroraOn, chapterOf, load, saveNow, mythosFor, nextOpen, preludeOf, winterWeather } from '@es3/core';
+import { TAKE_STEPS, cellAt, placeRows, PLACE_NAME, auroraOn, chapterOf, load, saveNow, mythosFor, nextOpen, preludeOf, winterWeather } from '@es3/core';
 import type { Adventurer, GameRepository, LatLng, LevelChoice } from '@es3/core';
 import type { Settings } from '../hud/settings.js';
+import { StepBuy, buyBlock } from './StepBuy.js';
 import { TaleCard } from './TaleCard.js';
 import { TaleEpilogue } from './TaleEpilogue.js';
 import { TaleHud } from './TaleHud.js';
@@ -201,13 +202,13 @@ function TaleStage({ ns, distanceM, ready, at: fixAt, now, point, settings, onSe
   return (
     <>
       <div className="ark-fog" aria-hidden="true" />
-      <TermSheet />
-      <TaleHud adventurer={a} tale={tale ?? kept} weather={weather} aurora={aurora} />
+      <TermSheet steps={demo ? null : <StepBuy adventurer={a} tale={tale} stacked={api.queue.length} onBuy={api.takeCard} />} />
+      <TaleHud canBuy={!demo && a.steps >= TAKE_STEPS && !buyBlock(a, tale, api.queue.length)} adventurer={a} tale={tale ?? kept} weather={weather} aurora={aurora} />
       <WalkBar
         adventurer={a} tale={tale} kept={kept} ended={api.held} clockMs={api.clockMs} walkedM={api.walkedM} calm={calm}
         onNext={api.next} chapter={!demo && nextOpen(a, today, testMode) ? chapterOf(a).n : null} onEnd={api.end} onPack={setPackView} placeCount={api.places.length} atPlace={atPlace} walk={walk} onAgain={onAgain} onExit={onExit}
         canSkip={demo || settings.testMode || previewOn()} testing={settings.testMode && !demo} stacked={api.queue.length} onTurnOver={api.turnOver} pocket={pocket.byHand} onPocket={pocket.toggle}
-        needs={needsYou(tale, api.queue.length)} light={light} onTake={settings.takeCards && !demo ? api.takeCard : undefined}
+        needs={needsYou(tale, api.queue.length)} light={light}
       />
 
       {grown ? <TaleGrown before={grown} after={a} onClose={() => setGrown(null)} /> : packOpen ? (

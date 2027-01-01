@@ -21,7 +21,7 @@ export function payForCard(s: Step): Step {
   const cur = s.tale.current;
   if (!cur) return { ...s, adventurer };
   const owed = owedSteps(adventurer);
-  const line = `−${TAKE_STEPS} steps: you took this card.${owed ? ` You have promised to walk ${owed.toLocaleString('en-GB')}.` : ''}`;
+  const line = `−${TAKE_STEPS} steps: you bought this card.${owed ? ` You have promised to walk ${owed.toLocaleString('en-GB')}.` : ''}`;
   const events = [...cur.events, line];
   return { adventurer, tale: { ...s.tale, current: { ...cur, events, ...(cur.phase === 'choose' ? { arrived: events.length } : {}) } } };
 }

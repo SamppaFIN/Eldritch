@@ -24,10 +24,10 @@ describe('a card taken for steps', () => {
   });
   it('the card says the price, and the promise only when there is one', () => {
     const paid = payForCard({ tale: table(), adventurer: hero(800) }).tale.current!;
-    expect(paid.events).toEqual(['The Follower catches up.', '−750 steps: you took this card.']);
+    expect(paid.events).toEqual(['The Follower catches up.', '−750 steps: you bought this card.']);
     expect(paid.arrived).toBe(2);
     const owed = payForCard({ tale: table('result'), adventurer: hero(-400) }).tale.current!;
-    expect(owed.events[1]).toBe('−750 steps: you took this card. You have promised to walk 1,150.');
+    expect(owed.events[1]).toBe('−750 steps: you bought this card. You have promised to walk 1,150.');
     expect(owed.arrived).toBeUndefined();
   });
   it('walking pays it back, and until then nothing else can be bought', () => {

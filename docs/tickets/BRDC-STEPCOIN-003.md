@@ -8,6 +8,9 @@
 | **Riippuvuudet** | STEPCOIN-001, SIM-004 |
 | **Status** | `done` 2026-12-30 — kentällä kokeilematta |
 
+> Kytkin ja kävelypalkin nappi poistettiin 2027-01-01: kortti ostetaan Steps-ruudusta
+> ([BRDC-STEPCOIN-004](BRDC-STEPCOIN-004.md)). Hinta ja velka ovat yhä tämän tiketin.
+
 ## 🔴 RED
 
 Kortin saa oikealla kävelyllä vain odottamalla. Testitila antaa sen heti, mutta ilmaiseksi, ja vaihtaa

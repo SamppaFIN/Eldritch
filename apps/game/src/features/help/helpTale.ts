@@ -8,7 +8,7 @@
  */
 import {
   ATTRIBUTES, ATTRIBUTE_NAME, ACT_NEEDS, GENTLE_CHAPTERS, HORROR_FLIP, HORROR_PER_TALE, INSANITY_END, HAND_MAX, MIND_BASE, OVERNIGHT_MIND, PACE_M, PACE_M_CALM, SHADOW_TURNS,
-  SHOP_PRICES, STREAK_WEEK, XP_ACT, XP_BOSS, XP_FIRST, XP_NIGHT, XP_STEP, XP_TEST, mythosCost,
+  SHOP_PRICES, STREAK_WEEK, XP_ACT, XP_BOSS, XP_FIRST, XP_NIGHT, XP_STEP, XP_TEST, TAKE_STEPS, mythosCost,
 } from '@es3/core';
 import type { HelpEntry } from './help.js';
 
@@ -96,6 +96,7 @@ export const TALE_HELP: Readonly<Record<TaleTopic, HelpEntry>> = {
       'The walk bar has three buttons: Character (attributes, Mind, level and talents), Pack (what you carry) and Places.',
       `Only what is with you works. How many cards fit depends on the calling and grows with levels, up to ${HAND_MAX}; the rest wait at home, and nothing is lost. Swap them in the Pack when no card is open.`,
       `The step counter in Places sells four things a day for steps, from ${SHOP_PRICES.skill.toLocaleString('en-GB')} (about a kilometre) to ${SHOP_PRICES.item.toLocaleString('en-GB')} (about three).`,
+      `Tap Steps at the top to buy the next card at once, for ${TAKE_STEPS} steps. With too few you promise to walk them later: Steps goes below zero, and nothing else can be bought until it is walked.`,
       `Mythos cards are bought with steps — ${mythosCost(true).toLocaleString('en-GB')} for one — or come free on a road you walk often.`,
       'Some cards mark a place on your map: a shop with a back shelf, a Mythos point, a place that remembers, a window that opens, something curious. Walk back to it another day and it has its own card for you. Places lists them with the town’s own, nearest first.',
       'Sound, vibration and the calm pace switch on and off in the pack too.',
